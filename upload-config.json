@@ -1,0 +1,28 @@
+{
+  "uploads": [
+    {
+      "name": "AWS Cloud Foundations",
+      "courseId": "aws",
+      "sectionId": "aws-sec-001",
+      "path": "./simulations/aws/cloud-foundations"
+    },
+    {
+      "name": "AWS Compute Services",
+      "courseId": "aws",
+      "sectionId": "aws-sec-003",
+      "path": "./simulations/aws/compute"
+    },
+    {
+      "name": "AWS Storage Services",
+      "courseId": "aws",
+      "sectionId": "aws-sec-004",
+      "path": "./simulations/aws/storage"
+    },
+    {
+      "name": "SQL Basics",
+      "courseId": "sql",
+      "sectionId": "sql-sec-001",
+      "path": "./simulations/sql/basics"
+    }
+  ]
+}
