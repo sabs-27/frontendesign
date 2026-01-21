@@ -22,10 +22,10 @@ export default {
 
     try {
       // ===== ROUTE HANDLING =====
-      
+
       // 1. Get course structure (sections + simulations)
       // GET /api/courses/:courseId
-      if (path.match(/^\/api\/courses\/[a-z-]+$/)) {
+      if (path.match(/^\/api\/courses\/[a-z0-9-]+$/)) {
         const courseId = path.split('/').pop();
         return await handleGetCourse(courseId, env, corsHeaders);
       }
@@ -79,6 +79,20 @@ export default {
         return await handleServeSimulation(path, env, corsHeaders);
       }
 
+      // 9. Serve Website.html from R2
+      // GET / or /Website.html
+      if (path === '/' || path === '/Website.html') {
+        const object = await env.R2.get('Website.html');
+        if (object) {
+          return new Response(object.body, {
+            headers: {
+              ...corsHeaders,
+              'Content-Type': 'text/html',
+            }
+          });
+        }
+      }
+
       // 404 - Route not found
       return jsonResponse({ error: 'Not found' }, 404, corsHeaders);
 
@@ -108,13 +122,13 @@ export default {
       // Process in batches of 50
       for (let i = 0; i < simulations.length; i += 50) {
         const batch = simulations.slice(i, i + 50);
-        
+
         await Promise.all(batch.map(async (sim) => {
           try {
             // Fetch current counts from KV
             const viewsKey = `view:${sim.id}`;
             const likesKey = `likes:${sim.id}`;
-            
+
             const views = parseInt(await env.KV.get(viewsKey) || '0');
             const likes = parseInt(await env.KV.get(likesKey) || '0');
 
@@ -160,7 +174,7 @@ export default {
  */
 async function handleGetCourse(courseId, env, corsHeaders) {
   const cacheKey = `metadata:${courseId}`;
-  
+
   // Try KV cache first
   const cached = await env.KV.get(cacheKey, { type: 'json' });
   if (cached) {
@@ -300,17 +314,17 @@ async function handleGetSimulation(slug, env, corsHeaders) {
  */
 async function handleIncrementView(simId, env, corsHeaders) {
   const kvKey = `view:${simId}`;
-  
+
   // Get current count from KV
   const currentViews = parseInt(await env.KV.get(kvKey) || '0');
   const newViews = currentViews + 1;
-  
+
   // Update KV (eventually consistent)
   await env.KV.put(kvKey, String(newViews));
 
-  return jsonResponse({ 
-    simId, 
-    views: newViews 
+  return jsonResponse({
+    simId,
+    views: newViews
   }, 200, corsHeaders);
 }
 
@@ -331,22 +345,22 @@ async function handleToggleLike(simId, ip, env, corsHeaders) {
     const currentLikes = parseInt(await env.KV.get(likesKey) || '0');
     await env.KV.put(likesKey, String(Math.max(0, currentLikes - 1)));
     await env.KV.delete(trackKey);
-    
-    return jsonResponse({ 
-      simId, 
-      liked: false, 
-      likes: Math.max(0, currentLikes - 1) 
+
+    return jsonResponse({
+      simId,
+      liked: false,
+      likes: Math.max(0, currentLikes - 1)
     }, 200, corsHeaders);
   } else {
     // Like: increment
     const currentLikes = parseInt(await env.KV.get(likesKey) || '0');
     await env.KV.put(likesKey, String(currentLikes + 1));
     await env.KV.put(trackKey, '1', { expirationTtl: 86400 }); // 24h expiry
-    
-    return jsonResponse({ 
-      simId, 
-      liked: true, 
-      likes: currentLikes + 1 
+
+    return jsonResponse({
+      simId,
+      liked: true,
+      likes: currentLikes + 1
     }, 200, corsHeaders);
   }
 }
@@ -410,7 +424,7 @@ async function handleSearch(query, courseId, env, corsHeaders) {
  */
 async function handleGetRecent(limit, env, corsHeaders) {
   const cacheKey = 'recent:all';
-  
+
   // Try cache
   const cached = await env.KV.get(cacheKey, { type: 'json' });
   if (cached) {
@@ -445,7 +459,7 @@ async function handleGetRecent(limit, env, corsHeaders) {
  */
 async function handleGetAllCourses(env, corsHeaders) {
   const cacheKey = 'courses:all';
-  
+
   const cached = await env.KV.get(cacheKey, { type: 'json' });
   if (cached) {
     return jsonResponse(cached, 200, corsHeaders);
@@ -467,14 +481,14 @@ async function handleGetAllCourses(env, corsHeaders) {
 async function handleServeSimulation(path, env, corsHeaders) {
   // Remove leading slash
   const key = path.substring(1);
-  
+
   // Fetch from R2
   const object = await env.R2.get(key);
-  
+
   if (!object) {
-    return new Response('Simulation not found', { 
+    return new Response('Simulation not found', {
       status: 404,
-      headers: corsHeaders 
+      headers: corsHeaders
     });
   }
 
@@ -483,7 +497,9 @@ async function handleServeSimulation(path, env, corsHeaders) {
     headers: {
       ...corsHeaders,
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=31536000', // 1 year
+      'Cache-Control': 'no-cache',
+      'X-Frame-Options': 'ALLOWALL',
+      'Content-Security-Policy': "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; frame-ancestors *;",
     }
   });
 }
