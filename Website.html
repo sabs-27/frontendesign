@@ -603,7 +603,7 @@
         body[data-theme="nvidia"] .chapter-title {
             color: #E6EAE6;
         }
-        
+
         /* NVIDIA: Selected item text should be white for contrast */
         body[data-theme="nvidia"] .chapter-item.selected .chapter-title {
             color: #FFFFFF !important;
@@ -756,26 +756,26 @@
             height: 0px;
             background: transparent;
         }
-        
+
         /* Firefox */
         * {
             scrollbar-width: none;
         }
-        
+
         /* Show thin scrollbar only on hover for chapter-sidebar */
         .chapter-sidebar {
             scrollbar-width: thin;
-            scrollbar-color: rgba(128,128,128,0.3) transparent;
+            scrollbar-color: rgba(128, 128, 128, 0.3) transparent;
         }
-        
+
         .chapter-sidebar::-webkit-scrollbar {
             width: 4px;
         }
-        
+
         .chapter-sidebar::-webkit-scrollbar-track {
             background: transparent;
         }
-        
+
         .chapter-sidebar::-webkit-scrollbar-thumb {
             background: rgba(128, 128, 128, 0.3);
             border-radius: 4px;
@@ -2090,9 +2090,15 @@
 
         /* Loading spinner animation */
         @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
         }
+
         .spinning {
             animation: spin 1s linear infinite;
         }
@@ -2516,13 +2522,13 @@
         /* ============================================
            WHITE SPACE FIX - FINAL SOLUTION
            ============================================ */
-        
+
         /* Course container must fill viewport */
         .course-container {
             height: calc(100vh - 72px) !important;
             min-height: calc(100vh - 72px) !important;
         }
-        
+
         /* Chapter sidebar fixed width */
         .chapter-sidebar {
             width: 300px !important;
@@ -2530,7 +2536,7 @@
             height: 100% !important;
             overflow-y: auto !important;
         }
-        
+
         /* Viewer pane fills remaining space */
         .viewer-pane {
             flex: 1 !important;
@@ -2539,7 +2545,7 @@
             height: 100% !important;
             min-width: 0 !important;
         }
-        
+
         /* Viewer screen takes all available space */
         .viewer-screen {
             flex: 1 !important;
@@ -2548,13 +2554,13 @@
             background: #f3f4f6 !important;
             margin-bottom: 0 !important;
         }
-        
+
         /* Action bars fixed at bottom */
         .viewer-action-bar,
         .viewer-meta-bar {
             flex-shrink: 0 !important;
         }
-        
+
         /* WHEN NO IFRAME: Hide viewer pane completely */
         .viewer-pane:not(:has(iframe)) {
             display: none !important;
@@ -2619,143 +2625,143 @@
                             </li>
                         </ul>
                     </div>
-                
-<!-- Theme Picker Button -->
-                <button class="theme-picker-btn" id="theme-picker-btn">
-                    <i data-lucide="palette" width="16" height="16"></i>
-                    Choose Theme
-                </button>
 
-                <!-- Theme Picker Popover -->
-                <div class="theme-picker-popover" id="theme-picker-popover">
-                    <div class="theme-picker-header">
-                        <span>Choose Theme</span>
-                        <button class="theme-picker-close" id="theme-picker-close">
-                            <i data-lucide="x" width="16" height="16"></i>
-                        </button>
+                    <!-- Theme Picker Button -->
+                    <button class="theme-picker-btn" id="theme-picker-btn">
+                        <i data-lucide="palette" width="16" height="16"></i>
+                        Choose Theme
+                    </button>
+
+                    <!-- Theme Picker Popover -->
+                    <div class="theme-picker-popover" id="theme-picker-popover">
+                        <div class="theme-picker-header">
+                            <span>Choose Theme</span>
+                            <button class="theme-picker-close" id="theme-picker-close">
+                                <i data-lucide="x" width="16" height="16"></i>
+                            </button>
+                        </div>
+                        <div class="theme-options">
+                            <!-- Theme 1: Azure Light (Default) -->
+                            <div class="theme-option selected" data-theme="azure">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg"
+                                        style="background: linear-gradient(180deg, rgba(240, 244, 248, 0.98), rgba(230, 237, 243, 0.95));">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #0078d4;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Azure Light</div>
+                                    <div class="theme-desc">Default Blue-Gray</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 2: Classic Navy -->
+                            <div class="theme-option" data-theme="navy">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg"
+                                        style="background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(10, 20, 40, 0.92));">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #38bdf8;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Classic Navy</div>
+                                    <div class="theme-desc">High Contrast Dark</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 3: Facebook Blue -->
+                            <div class="theme-option" data-theme="facebook">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg" style="background: #1877F2;">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Facebook Blue</div>
+                                    <div class="theme-desc">Clean light theme</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 4: Cloudflare Dark -->
+                            <div class="theme-option" data-theme="cloudflare">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg"
+                                        style="background: linear-gradient(180deg, rgba(21, 30, 48, 0.95), rgba(15, 23, 42, 0.92));">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #f6821f;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">AWS Dark</div>
+                                    <div class="theme-desc">Orange accent</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 5: Airbnb Red -->
+                            <div class="theme-option" data-theme="airbnb">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg" style="background: #FF385C;">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Airbnb Red</div>
+                                    <div class="theme-desc">Friendly light theme</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 6: NVIDIA Green -->
+                            <div class="theme-option" data-theme="nvidia">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg" style="background: #0F1311;">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #76B900;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">NVIDIA Green</div>
+                                    <div class="theme-desc">GPU console dark</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 7: Instagram Gradient -->
+                            <div class="theme-option" data-theme="instagram">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg"
+                                        style="background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #E1306C;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Instagram</div>
+                                    <div class="theme-desc">Vibrant Gradient</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+
+                        </div>
                     </div>
-                    <div class="theme-options">
-                        <!-- Theme 1: Azure Light (Default) -->
-                        <div class="theme-option selected" data-theme="azure">
-                            <div class="theme-swatch">
-                                <div class="theme-swatch-bg"
-                                    style="background: linear-gradient(180deg, rgba(240, 244, 248, 0.98), rgba(230, 237, 243, 0.95));">
-                                </div>
-                                <div class="theme-swatch-accent" style="background: #0078d4;"></div>
-                            </div>
-                            <div class="theme-info">
-                                <div class="theme-name">Azure Light</div>
-                                <div class="theme-desc">Default Blue-Gray</div>
-                            </div>
-                            <div class="theme-check">
-                                <i data-lucide="check" width="12" height="12"></i>
-                            </div>
-                        </div>
 
-                        <!-- Theme 2: Classic Navy -->
-                        <div class="theme-option" data-theme="navy">
-                            <div class="theme-swatch">
-                                <div class="theme-swatch-bg"
-                                    style="background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(10, 20, 40, 0.92));">
-                                </div>
-                                <div class="theme-swatch-accent" style="background: #38bdf8;"></div>
-                            </div>
-                            <div class="theme-info">
-                                <div class="theme-name">Classic Navy</div>
-                                <div class="theme-desc">High Contrast Dark</div>
-                            </div>
-                            <div class="theme-check">
-                                <i data-lucide="check" width="12" height="12"></i>
-                            </div>
-                        </div>
-
-                        <!-- Theme 3: Facebook Blue -->
-                        <div class="theme-option" data-theme="facebook">
-                            <div class="theme-swatch">
-                                <div class="theme-swatch-bg" style="background: #1877F2;">
-                                </div>
-                                <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
-                            </div>
-                            <div class="theme-info">
-                                <div class="theme-name">Facebook Blue</div>
-                                <div class="theme-desc">Clean light theme</div>
-                            </div>
-                            <div class="theme-check">
-                                <i data-lucide="check" width="12" height="12"></i>
-                            </div>
-                        </div>
-
-                        <!-- Theme 4: Cloudflare Dark -->
-                        <div class="theme-option" data-theme="cloudflare">
-                            <div class="theme-swatch">
-                                <div class="theme-swatch-bg"
-                                    style="background: linear-gradient(180deg, rgba(21, 30, 48, 0.95), rgba(15, 23, 42, 0.92));">
-                                </div>
-                                <div class="theme-swatch-accent" style="background: #f6821f;"></div>
-                            </div>
-                            <div class="theme-info">
-                                <div class="theme-name">AWS Dark</div>
-                                <div class="theme-desc">Orange accent</div>
-                            </div>
-                            <div class="theme-check">
-                                <i data-lucide="check" width="12" height="12"></i>
-                            </div>
-                        </div>
-
-                        <!-- Theme 5: Airbnb Red -->
-                        <div class="theme-option" data-theme="airbnb">
-                            <div class="theme-swatch">
-                                <div class="theme-swatch-bg" style="background: #FF385C;">
-                                </div>
-                                <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
-                            </div>
-                            <div class="theme-info">
-                                <div class="theme-name">Airbnb Red</div>
-                                <div class="theme-desc">Friendly light theme</div>
-                            </div>
-                            <div class="theme-check">
-                                <i data-lucide="check" width="12" height="12"></i>
-                            </div>
-                        </div>
-
-                        <!-- Theme 6: NVIDIA Green -->
-                        <div class="theme-option" data-theme="nvidia">
-                            <div class="theme-swatch">
-                                <div class="theme-swatch-bg" style="background: #0F1311;">
-                                </div>
-                                <div class="theme-swatch-accent" style="background: #76B900;"></div>
-                            </div>
-                            <div class="theme-info">
-                                <div class="theme-name">NVIDIA Green</div>
-                                <div class="theme-desc">GPU console dark</div>
-                            </div>
-                            <div class="theme-check">
-                                <i data-lucide="check" width="12" height="12"></i>
-                            </div>
-                        </div>
-
-                        <!-- Theme 7: Instagram Gradient -->
-                        <div class="theme-option" data-theme="instagram">
-                            <div class="theme-swatch">
-                                <div class="theme-swatch-bg"
-                                    style="background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);">
-                                </div>
-                                <div class="theme-swatch-accent" style="background: #E1306C;"></div>
-                            </div>
-                            <div class="theme-info">
-                                <div class="theme-name">Instagram</div>
-                                <div class="theme-desc">Vibrant Gradient</div>
-                            </div>
-                            <div class="theme-check">
-                                <i data-lucide="check" width="12" height="12"></i>
-                            </div>
-                        </div>
-
-
-                    </div>
-                </div>
-            
-</aside>
+                </aside>
 
                 <!-- MAIN CONTENT -->
                 <main class="main-content">
@@ -3059,10 +3065,16 @@
                     try {
                         const courseData = await window.LearningAPI.cachedAPI.getCourse(courseId);
                         console.log(`Course data for ${courseId}:`, courseData);  // DEBUG
+                        console.log('DIAGNOSIS - courseData:', courseData);  // DIAGNOSIS
+                        console.log('DIAGNOSIS - sections:', courseData?.sections);  // DIAGNOSIS
+                        console.log('DIAGNOSIS - sections.length:', courseData?.sections?.length);  // DIAGNOSIS
                         renderCourseView(courseData, containerId, title, iconClass, courseId);
                         return courseData.totalItems || 0;
                     } catch (error) {
                         console.error(`Failed to load ${courseId}:`, error);
+                        console.error('DIAGNOSIS - error object:', error);  // DIAGNOSIS
+                        console.error('DIAGNOSIS - error.message:', error?.message);  // DIAGNOSIS
+                        console.error('DIAGNOSIS - error type:', typeof error);  // DIAGNOSIS
                         container.innerHTML = `
                     <div class="course-header">
                         <div class="course-logo"><i class="${iconClass}"></i></div>
@@ -3483,69 +3495,69 @@
                 };
 
                 // --- THEME PICKER LOGIC ---
-            const initThemePicker = () => {
-                const themePickerBtn = document.getElementById('theme-picker-btn');
-                const themePickerPopover = document.getElementById('theme-picker-popover');
-                const themePickerClose = document.getElementById('theme-picker-close');
-                const themeOptions = document.querySelectorAll('.theme-option');
+                const initThemePicker = () => {
+                    const themePickerBtn = document.getElementById('theme-picker-btn');
+                    const themePickerPopover = document.getElementById('theme-picker-popover');
+                    const themePickerClose = document.getElementById('theme-picker-close');
+                    const themeOptions = document.querySelectorAll('.theme-option');
 
-                // Load saved theme from localStorage
-                const savedTheme = localStorage.getItem('selectedTheme') || 'navy';
-                applyTheme(savedTheme);
+                    // Load saved theme from localStorage
+                    const savedTheme = localStorage.getItem('selectedTheme') || 'navy';
+                    applyTheme(savedTheme);
 
-                // Toggle popover
-                themePickerBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    themePickerPopover.classList.toggle('show');
-                });
-
-                // Close popover
-                themePickerClose.addEventListener('click', () => {
-                    themePickerPopover.classList.remove('show');
-                });
-
-                // Close popover when clicking outside
-                document.addEventListener('click', (e) => {
-                    if (!themePickerPopover.contains(e.target) && !themePickerBtn.contains(e.target)) {
-                        themePickerPopover.classList.remove('show');
-                    }
-                });
-
-                // Handle theme selection
-                themeOptions.forEach(option => {
-                    option.addEventListener('click', () => {
-                        const theme = option.getAttribute('data-theme');
-                        applyTheme(theme);
-                        localStorage.setItem('selectedTheme', theme);
-
-                        // Update selected state
-                        themeOptions.forEach(opt => opt.classList.remove('selected'));
-                        option.classList.add('selected');
-
-                        // Close popover after selection
-                        setTimeout(() => {
-                            themePickerPopover.classList.remove('show');
-                        }, 200);
+                    // Toggle popover
+                    themePickerBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        themePickerPopover.classList.toggle('show');
                     });
-                });
 
-                function applyTheme(theme) {
-                    // Always apply the theme attribute explicitly
-                    document.body.setAttribute('data-theme', theme);
+                    // Close popover
+                    themePickerClose.addEventListener('click', () => {
+                        themePickerPopover.classList.remove('show');
+                    });
 
-                    // Update selected state in UI
-                    themeOptions.forEach(opt => {
-                        if (opt.getAttribute('data-theme') === theme) {
-                            opt.classList.add('selected');
-                        } else {
-                            opt.classList.remove('selected');
+                    // Close popover when clicking outside
+                    document.addEventListener('click', (e) => {
+                        if (!themePickerPopover.contains(e.target) && !themePickerBtn.contains(e.target)) {
+                            themePickerPopover.classList.remove('show');
                         }
                     });
-                }
-            };
 
-            
-            // --- INITIALIZATION ---
+                    // Handle theme selection
+                    themeOptions.forEach(option => {
+                        option.addEventListener('click', () => {
+                            const theme = option.getAttribute('data-theme');
+                            applyTheme(theme);
+                            localStorage.setItem('selectedTheme', theme);
+
+                            // Update selected state
+                            themeOptions.forEach(opt => opt.classList.remove('selected'));
+                            option.classList.add('selected');
+
+                            // Close popover after selection
+                            setTimeout(() => {
+                                themePickerPopover.classList.remove('show');
+                            }, 200);
+                        });
+                    });
+
+                    function applyTheme(theme) {
+                        // Always apply the theme attribute explicitly
+                        document.body.setAttribute('data-theme', theme);
+
+                        // Update selected state in UI
+                        themeOptions.forEach(opt => {
+                            if (opt.getAttribute('data-theme') === theme) {
+                                opt.classList.add('selected');
+                            } else {
+                                opt.classList.remove('selected');
+                            }
+                        });
+                    }
+                };
+
+
+                // --- INITIALIZATION ---
                 // Store item counts for each course
                 window.courseItemCounts = {};
 
@@ -3553,7 +3565,7 @@
                     console.log('Learning Platform initializing...');
 
                     setupSearch('service-search', 'clear-service-search');
-                initThemePicker();
+                    initThemePicker();
 
                     try {
                         // 1. Fetch all courses from API
@@ -3613,9 +3625,9 @@
                         // 4. Load course content for each course
                         for (const course of courses) {
                             const itemCount = await loadAndRenderCourse(
-                                course.id, 
-                                `view-${course.id}`, 
-                                course.title, 
+                                course.id,
+                                `view-${course.id}`,
+                                course.title,
                                 course.icon_class
                             );
                             window.courseItemCounts[course.id] = itemCount;

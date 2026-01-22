@@ -74,7 +74,7 @@ export default {
       }
 
       // ===== ADMIN ROUTES =====
-      
+
       // POST /api/admin/courses - Add new course
       if (path === '/api/admin/courses' && request.method === 'POST') {
         const data = await request.json();
@@ -109,10 +109,27 @@ export default {
         return await handleAdminBulkImport(data, env, corsHeaders);
       }
 
-      // DELETE /api/admin/courses/:id
+      // DELETE /api/admin/courses/:id (soft delete)
       if (path.match(/^\/api\/admin\/courses\/[a-z0-9-]+$/) && request.method === 'DELETE') {
         const id = path.split('/').pop();
         return await handleAdminDeleteCourse(id, env, corsHeaders);
+      }
+
+      // POST /api/admin/courses/:id/restore
+      if (path.match(/^\/api\/admin\/courses\/[a-z0-9-]+\/restore$/) && request.method === 'POST') {
+        const id = path.split('/')[4];
+        return await handleAdminRestoreCourse(id, env, corsHeaders);
+      }
+
+      // DELETE /api/admin/courses/:id/permanent
+      if (path.match(/^\/api\/admin\/courses\/[a-z0-9-]+\/permanent$/) && request.method === 'DELETE') {
+        const id = path.split('/')[4];
+        return await handleAdminPermanentDeleteCourse(id, env, corsHeaders);
+      }
+
+      // GET /api/admin/courses/deleted
+      if (path === '/api/admin/courses/deleted' && request.method === 'GET') {
+        return await handleGetDeletedCourses(env, corsHeaders);
       }
 
       // PUT /api/admin/courses - Update course
@@ -292,7 +309,7 @@ async function handleGetAllCourses(env, corsHeaders) {
       COUNT(DISTINCT sim.id) as simulation_count
     FROM courses c
     LEFT JOIN simulations sim ON c.id = sim.course_id
-    WHERE c.is_active = 1
+    WHERE c.is_active = 1 AND c.is_deleted = 0
     GROUP BY c.id
     ORDER BY c.display_order ASC
   `).all();
@@ -352,16 +369,16 @@ async function handleGetCourse(courseId, env, corsHeaders) {
     LEFT JOIN sections sec ON c.id = sec.course_id
     LEFT JOIN simulations sim ON sec.id = sim.section_id
     LEFT JOIN statistics st ON sim.id = st.simulation_id
-    WHERE c.id = ? AND c.is_active = 1
+    WHERE c.id = ? AND c.is_active = 1 AND c.is_deleted = 0
     ORDER BY sec.display_order, sim.display_order
   `).bind(courseId).all();
 
   if (results.length === 0) {
     // Check if course exists but has no data
     const courseCheck = await env.DB.prepare(`
-      SELECT id, title, icon_class, description FROM courses WHERE id = ? AND is_active = 1
+      SELECT id, title, icon_class, description FROM courses WHERE id = ? AND is_active = 1 AND c.is_deleted = 0
     `).bind(courseId).first();
-    
+
     if (courseCheck) {
       // Course exists but has no sections - return empty structure
       const emptyResponse = {
@@ -891,25 +908,87 @@ async function handleAdminBulkUpload(request, env, corsHeaders) {
 async function handleAdminDeleteCourse(id, env, corsHeaders) {
   if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
   try {
+    await env.DB.prepare(
+      'UPDATE courses SET is_deleted = 1, deleted_at = datetime(\'now\') WHERE id = ?'
+    ).bind(id).run();
+
+    await env.KV.delete('courses:all');
+    await env.KV.delete(`metadata:${id}`);
+    return jsonResponse({ success: true, message: 'Course moved to recycle bin' }, 200, corsHeaders);
+  } catch (err) {
+    console.error('Delete course error:', err);
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+async function handleAdminRestoreCourse(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    const course = await env.DB.prepare(
+      'SELECT id, is_deleted FROM courses WHERE id = ?'
+    ).bind(id).first();
+
+    if (!course) return jsonResponse({ error: 'Course not found' }, 404, corsHeaders);
+    if (course.is_deleted === 0) return jsonResponse({ error: 'Course is not deleted' }, 400, corsHeaders);
+
+    await env.DB.prepare(
+      'UPDATE courses SET is_deleted = 0, deleted_at = NULL WHERE id = ?'
+    ).bind(id).run();
+
+    await env.KV.delete('courses:all');
+    await env.KV.delete(`metadata:${id}`);
+    return jsonResponse({ success: true, message: 'Course restored' }, 200, corsHeaders);
+  } catch (err) {
+    console.error('Restore course error:', err);
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+async function handleAdminPermanentDeleteCourse(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
     await env.DB.prepare('DELETE FROM courses WHERE id = ?').bind(id).run();
 
     await env.KV.delete('courses:all');
     await env.KV.delete(`metadata:${id}`);
-    return jsonResponse({ success: true }, 200, corsHeaders);
-  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+    return jsonResponse({ success: true, message: 'Course permanently deleted' }, 200, corsHeaders);
+  } catch (err) {
+    console.error('Permanent delete error:', err);
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+async function handleGetDeletedCourses(env, corsHeaders) {
+  try {
+    const { results } = await env.DB.prepare(`
+      SELECT id, title, icon_class, category, display_order, deleted_at
+      FROM courses
+      WHERE is_deleted = 1
+      ORDER BY deleted_at DESC
+    `).all();
+
+    return jsonResponse({ courses: results, total: results.length }, 200, corsHeaders);
+  } catch (err) {
+    console.error('Get deleted courses error:', err);
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
 }
 
 async function handleAdminUpdateCourse(data, env, corsHeaders) {
-  const { id, title, icon_class, display_order } = data;
+  const { id, title, icon_class, category, display_order } = data;
   if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
   try {
-    await env.DB.prepare('UPDATE courses SET title = ?, icon_class = ?, display_order = ? WHERE id = ?')
-      .bind(title, icon_class, display_order, id).run();
+    await env.DB.prepare(
+      'UPDATE courses SET title = ?, icon_class = ?, category = ?, display_order = ? WHERE id = ?'
+    ).bind(title, icon_class, category, display_order, id).run();
 
     await env.KV.delete('courses:all');
     await env.KV.delete(`metadata:${id}`);
     return jsonResponse({ success: true }, 200, corsHeaders);
-  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+  } catch (err) {
+    console.error('Update course error:', err);
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
 }
 
 async function handleAdminDeleteSection(id, env, corsHeaders) {
