@@ -426,7 +426,8 @@
         async function loadCourses() {
             try {
                 const res = await fetch(`${API_BASE}/api/courses`);
-                coursesCache = await res.json();
+                const data = await res.json();
+                coursesCache = data.courses || data; // Handle both formats
 
                 const selects = ['section-course-select', 'sim-course-select', 'bulk-course-select'];
                 selects.forEach(selectId => {

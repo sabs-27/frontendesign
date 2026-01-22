@@ -11,7 +11,7 @@ export default {
     // CORS headers for all responses
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
     };
 
@@ -22,6 +22,12 @@ export default {
 
     try {
       // ===== ROUTE HANDLING =====
+
+      // 0. List ALL courses (for dynamic sidebar)
+      // GET /api/courses
+      if (path === '/api/courses' && request.method === 'GET') {
+        return await handleGetAllCourses(env, corsHeaders);
+      }
 
       // 1. Get course structure (sections + simulations)
       // GET /api/courses/:courseId
@@ -65,6 +71,104 @@ export default {
       if (path === '/api/recent') {
         const limit = parseInt(url.searchParams.get('limit') || '10');
         return await handleGetRecent(limit, env, corsHeaders);
+      }
+
+      // ===== ADMIN ROUTES =====
+      
+      // POST /api/admin/courses - Add new course
+      if (path === '/api/admin/courses' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAdminAddCourse(data, env, corsHeaders);
+      }
+
+      // POST /api/admin/sections - Add new section
+      if (path === '/api/admin/sections' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAdminAddSection(data, env, corsHeaders);
+      }
+
+      // POST /api/admin/simulations - Add new simulation (JSON only, no file)
+      if (path === '/api/admin/simulations' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAdminAddSimulation(data, env, corsHeaders);
+      }
+
+      // POST /api/admin/upload-simulation - Upload simulation with file
+      if (path === '/api/admin/upload-simulation' && request.method === 'POST') {
+        return await handleAdminUploadSimulation(request, env, corsHeaders);
+      }
+
+      // POST /api/admin/bulk-upload - Upload multiple files
+      if (path === '/api/admin/bulk-upload' && request.method === 'POST') {
+        return await handleAdminBulkUpload(request, env, corsHeaders);
+      }
+
+      // POST /api/admin/bulk-import - Import JSON data
+      if (path === '/api/admin/bulk-import' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAdminBulkImport(data, env, corsHeaders);
+      }
+
+      // DELETE /api/admin/courses/:id
+      if (path.match(/^\/api\/admin\/courses\/[a-z0-9-]+$/) && request.method === 'DELETE') {
+        const id = path.split('/').pop();
+        return await handleAdminDeleteCourse(id, env, corsHeaders);
+      }
+
+      // PUT /api/admin/courses - Update course
+      if (path === '/api/admin/courses' && request.method === 'PUT') {
+        const data = await request.json();
+        return await handleAdminUpdateCourse(data, env, corsHeaders);
+      }
+
+      // DELETE /api/admin/sections/:id
+      if (path.match(/^\/api\/admin\/sections\/[a-z0-9-]+$/) && request.method === 'DELETE') {
+        const id = path.split('/').pop();
+        return await handleAdminDeleteSection(id, env, corsHeaders);
+      }
+
+      // PUT /api/admin/sections - Update section
+      if (path === '/api/admin/sections' && request.method === 'PUT') {
+        const data = await request.json();
+        return await handleAdminUpdateSection(data, env, corsHeaders);
+      }
+
+      // DELETE /api/admin/simulations/:id
+      if (path.match(/^\/api\/admin\/simulations\/[a-z0-9-]+$/) && request.method === 'DELETE') {
+        const id = path.split('/').pop();
+        return await handleAdminDeleteSimulation(id, env, corsHeaders);
+      }
+
+      // PUT /api/admin/simulations - Update simulation
+      if (path === '/api/admin/simulations' && request.method === 'PUT') {
+        const data = await request.json();
+        return await handleAdminUpdateSimulation(data, env, corsHeaders);
+      }
+
+      // Serve Admin.html from R2
+      if (path === '/Admin.html' || path === '/admin.html') {
+        const object = await env.R2.get('Admin.html');
+        if (object) {
+          return new Response(object.body, {
+            headers: {
+              ...corsHeaders,
+              'Content-Type': 'text/html',
+            }
+          });
+        }
+      }
+
+      // Serve admin-edit.html from R2
+      if (path === '/admin-edit.html') {
+        const object = await env.R2.get('admin-edit.html');
+        if (object) {
+          return new Response(object.body, {
+            headers: {
+              ...corsHeaders,
+              'Content-Type': 'text/html',
+            }
+          });
+        }
       }
 
       // 8. Serve simulation HTML from R2
@@ -163,6 +267,57 @@ export default {
 // ===== HANDLER FUNCTIONS =====
 
 /**
+ * GET /api/courses
+ * Returns list of all active courses (for dynamic sidebar)
+ */
+async function handleGetAllCourses(env, corsHeaders) {
+  const cacheKey = 'courses:all';
+
+  // Try KV cache first (5 minute TTL)
+  const cached = await env.KV.get(cacheKey, { type: 'json' });
+  if (cached) {
+    return jsonResponse(cached, 200, corsHeaders);
+  }
+
+  // Query D1 database for all active courses with counts
+  const { results } = await env.DB.prepare(`
+    SELECT 
+      c.id,
+      c.title,
+      c.icon_class,
+      c.description,
+      c.color_theme,
+      c.category,
+      c.display_order,
+      COUNT(DISTINCT sim.id) as simulation_count
+    FROM courses c
+    LEFT JOIN simulations sim ON c.id = sim.course_id
+    WHERE c.is_active = 1
+    GROUP BY c.id
+    ORDER BY c.display_order ASC
+  `).all();
+
+  const response = {
+    courses: results.map(row => ({
+      id: row.id,
+      title: row.title,
+      icon_class: row.icon_class,
+      description: row.description,
+      color_theme: row.color_theme,
+      category: row.category || 'skill',
+      display_order: row.display_order,
+      simulation_count: row.simulation_count || 0
+    })),
+    total: results.length
+  };
+
+  // Cache for 5 minutes
+  await env.KV.put(cacheKey, JSON.stringify(response), { expirationTtl: 300 });
+
+  return jsonResponse(response, 200, corsHeaders);
+}
+
+/**
  * GET /api/courses/:courseId
  * Returns complete course structure with sections and simulations
  */
@@ -202,6 +357,23 @@ async function handleGetCourse(courseId, env, corsHeaders) {
   `).bind(courseId).all();
 
   if (results.length === 0) {
+    // Check if course exists but has no data
+    const courseCheck = await env.DB.prepare(`
+      SELECT id, title, icon_class, description FROM courses WHERE id = ? AND is_active = 1
+    `).bind(courseId).first();
+    
+    if (courseCheck) {
+      // Course exists but has no sections - return empty structure
+      const emptyResponse = {
+        id: courseCheck.id,
+        title: courseCheck.title,
+        icon: courseCheck.icon_class,
+        description: courseCheck.description,
+        sections: [],
+        totalItems: 0
+      };
+      return jsonResponse(emptyResponse, 200, corsHeaders);
+    }
     return jsonResponse({ error: 'Course not found' }, 404, corsHeaders);
   }
 
@@ -448,27 +620,6 @@ async function handleGetRecent(limit, env, corsHeaders) {
 }
 
 /**
- * GET /api/courses
- * Returns all courses overview
- */
-async function handleGetAllCourses(env, corsHeaders) {
-  const cacheKey = 'courses:all';
-
-  const cached = await env.KV.get(cacheKey, { type: 'json' });
-  if (cached) {
-    return jsonResponse(cached, 200, corsHeaders);
-  }
-
-  const { results } = await env.DB.prepare(`
-    SELECT * FROM v_course_overview
-  `).all();
-
-  await env.KV.put(cacheKey, JSON.stringify(results), { expirationTtl: 300 });
-
-  return jsonResponse(results, 200, corsHeaders);
-}
-
-/**
  * GET /simulations/*
  * Serves simulation HTML files from R2
  */
@@ -505,7 +656,7 @@ async function handleServeSimulation(path, env, corsHeaders) {
  * Add a new course
  */
 async function handleAdminAddCourse(data, env, corsHeaders) {
-  const { id, title, icon_class, display_order = 0 } = data;
+  const { id, title, icon_class, category = 'skill', display_order = 0 } = data;
 
   if (!id || !title || !icon_class) {
     return jsonResponse({ error: 'Missing required fields: id, title, icon_class' }, 400, corsHeaders);
@@ -513,9 +664,9 @@ async function handleAdminAddCourse(data, env, corsHeaders) {
 
   try {
     await env.DB.prepare(`
-      INSERT INTO courses (id, title, icon_class, display_order, is_active)
-      VALUES (?, ?, ?, ?, 1)
-    `).bind(id, title, icon_class, display_order).run();
+      INSERT INTO courses (id, title, icon_class, category, display_order, is_active)
+      VALUES (?, ?, ?, ?, ?, 1)
+    `).bind(id, title, icon_class, category, display_order).run();
 
     // Invalidate cache
     await env.KV.delete('courses:all');

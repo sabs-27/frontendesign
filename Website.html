@@ -2088,6 +2088,15 @@
             /* Dark background behind canvas */
         }
 
+        /* Loading spinner animation */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinning {
+            animation: spin 1s linear infinite;
+        }
+
         /* Viewer Screen Fixed Positioning */
         body.canvas-mode .viewer-screen {
             position: fixed !important;
@@ -2593,40 +2602,20 @@
                             </li>
                         </ul>
 
-                        <!-- ROLE BASED -->
+                        <!-- ROLE BASED - DYNAMIC FROM API -->
                         <div class="sidebar-header">Role Based</div>
-                        <ul class="sidebar-menu">
-                            <li class="sidebar-item"><i data-lucide="bot"></i> Machine Learning</li>
-                            <li class="sidebar-item"><i data-lucide="database-zap"></i> Data Engineer</li>
-                            <li class="sidebar-item"><i data-lucide="bar-chart-3"></i> Data Analyst</li>
-                            <li class="sidebar-item"><i data-lucide="infinity"></i> DevOps</li>
-                            <li class="sidebar-item"><i class="fa-brands fa-android"></i> Android</li>
-                            <li class="sidebar-item"><i data-lucide="server"></i> Backend</li>
+                        <ul class="sidebar-menu" id="role-based-menu">
+                            <li class="sidebar-item" style="color: var(--text-muted); font-size: 12px;">
+                                <i data-lucide="loader" class="spinning"></i> Loading...
+                            </li>
                         </ul>
 
-                        <!-- SKILL BASED -->
+                        <!-- SKILL BASED - DYNAMIC FROM API -->
                         <div class="sidebar-header">Skill Based</div>
-                        <ul class="sidebar-menu">
-                            <li class="sidebar-item" id="nav-aws" onclick="switchProvider('aws')">
-                                <i class="fa-brands fa-aws"></i> AWS Services
-                            </li>
-                            <li class="sidebar-item" id="nav-gcp" onclick="switchProvider('gcp')">
-                                <i class="fa-brands fa-google"></i> Google Cloud
-                            </li>
-                            <li class="sidebar-item">
-                                <i class="fa-brands fa-linux"></i> Linux
-                            </li>
-                            <li class="sidebar-item">
-                                <i class="fa-brands fa-docker"></i> Docker
-                            </li>
-                            <li class="sidebar-item" id="nav-sql" onclick="switchProvider('sql')">
-                                <i class="fa-solid fa-database"></i> SQL
-                            </li>
-                            <li class="sidebar-item" id="nav-cloudflare" onclick="switchProvider('cloudflare')">
-                                <i class="fa-brands fa-cloudflare"></i> Cloudflare
-                            </li>
-                            <li class="sidebar-item" id="nav-math5" onclick="switchProvider('math5')">
-                                <i class="fa-solid fa-calculator"></i> 5th Grade Math
+                        <ul class="sidebar-menu" id="dynamic-courses-menu">
+                            <!-- Courses loaded dynamically from API -->
+                            <li class="sidebar-item" style="color: var(--text-muted); font-size: 12px;">
+                                <i data-lucide="loader" class="spinning"></i> Loading courses...
                             </li>
                         </ul>
                     </div>
@@ -2913,29 +2902,9 @@
                         </div>
                     </div>
 
-                    <!-- AWS COURSE VIEW -->
-                    <div id="view-aws" class="view-section hidden">
-                        <!-- Dynamic Content -->
-                    </div>
-
-                    <!-- GCP COURSE VIEW -->
-                    <div id="view-gcp" class="view-section hidden">
-                        <!-- Dynamic Content -->
-                    </div>
-
-                    <!-- SQL COURSE VIEW -->
-                    <div id="view-sql" class="view-section hidden">
-                        <!-- Dynamic Content -->
-                    </div>
-
-                    <!-- CLOUDFLARE COURSE VIEW -->
-                    <div id="view-cloudflare" class="view-section hidden">
-                        <!-- Dynamic Content -->
-                    </div>
-
-                    <!-- 5TH GRADE MATH VIEW -->
-                    <div id="view-math5" class="view-section hidden">
-                        <!-- Dynamic Content -->
+                    <!-- DYNAMIC COURSE VIEWS - Generated from API -->
+                    <div id="dynamic-course-views">
+                        <!-- Course view sections created dynamically -->
                     </div>
 
                     <!-- FOOTER -->
@@ -3115,6 +3084,24 @@
                     if (!container) return;
 
                     const viewerId = `viewer-screen-${courseId}`; // Unique ID
+
+                    // Handle empty courses (no sections)
+                    if (!courseData.sections || courseData.sections.length === 0) {
+                        container.innerHTML = `
+                            <div class="course-header">
+                                <div class="course-logo"><i class="${iconClass}"></i></div>
+                                <div class="course-title">${title}</div>
+                            </div>
+                            <div style="padding: 60px 40px; text-align: center; color: #666;">
+                                <i data-lucide="folder-open" style="width: 48px; height: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                                <h3 style="margin-bottom: 8px; color: #333;">No Content Yet</h3>
+                                <p style="margin-bottom: 20px;">This course doesn't have any sections yet.</p>
+                                <a href="/admin-edit.html" style="display: inline-block; padding: 10px 20px; background: #4f46e5; color: white; border-radius: 8px; text-decoration: none;">Add Content in Admin</a>
+                            </div>
+                        `;
+                        if (window.lucide) lucide.createIcons();
+                        return;
+                    }
 
                     let chapterHtml = '';
                     courseData.sections.forEach((section, sIdx) => {
@@ -3444,12 +3431,14 @@
                         document.body.classList.remove('is-course-view');
                     }
 
-                    // Update Footer
+                    // Update Footer with dynamic count
                     const footerSpan = document.querySelector('.footer span:first-child');
-                    if (provider === 'home') footerSpan.textContent = 'Welcome Home';
-                    else if (provider === 'aws') footerSpan.textContent = `Course Contents: ${awsItemCount}`;
-                    else if (provider === 'gcp') footerSpan.textContent = 'Course Contents: 10';
-                    else if (provider === 'sql') footerSpan.textContent = `Course Contents: ${sqlItemCount}`;
+                    if (provider === 'home') {
+                        footerSpan.textContent = 'Welcome Home';
+                    } else {
+                        const count = window.courseItemCounts?.[provider] || 0;
+                        footerSpan.textContent = `Course Contents: ${count}`;
+                    }
                 }
 
                 // --- CAROUSEL SCROLL LOGIC ---
@@ -3557,8 +3546,8 @@
 
             
             // --- INITIALIZATION ---
-                let awsItemCount = 0;
-                let sqlItemCount = 0;
+                // Store item counts for each course
+                window.courseItemCounts = {};
 
                 document.addEventListener('DOMContentLoaded', async () => {
                     console.log('Learning Platform initializing...');
@@ -3567,13 +3556,72 @@
                 initThemePicker();
 
                     try {
-                        awsItemCount = await loadAndRenderCourse('aws', 'view-aws', 'AWS Service Catalog', 'fa-brands fa-aws');
-                        sqlItemCount = await loadAndRenderCourse('sql', 'view-sql', 'SQL Learning Path', 'fa-solid fa-database');
-                        await loadAndRenderCourse('gcp', 'view-gcp', 'Google Cloud Catalog', 'fa-brands fa-google');
-                        await loadAndRenderCourse('cloudflare', 'view-cloudflare', 'Cloudflare Platform', 'fa-brands fa-cloudflare');
-                        await loadAndRenderCourse('math5', 'view-math5', '5th Grade Math', 'fa-solid fa-calculator');
+                        // 1. Fetch all courses from API
+                        const API_BASE = 'https://learning-platform-api.sabareeshrao.workers.dev';
+                        const coursesResponse = await fetch(`${API_BASE}/api/courses`);
+                        const coursesData = await coursesResponse.json();
+                        const courses = coursesData.courses || [];
 
-                        // Load recent simulations
+                        console.log(`Loaded ${courses.length} courses from API`);
+
+                        // Separate courses by category (role vs skill)
+                        const roleCourses = courses.filter(c => c.category === 'role');
+                        const skillCourses = courses.filter(c => c.category !== 'role');
+
+                        // Helper function to create course sidebar item
+                        function createCourseItem(course) {
+                            const li = document.createElement('li');
+                            li.className = 'sidebar-item';
+                            li.id = `nav-${course.id}`;
+                            li.onclick = () => switchProvider(course.id);
+                            li.innerHTML = `<i class="${course.icon_class}"></i> ${course.title}`;
+                            return li;
+                        }
+
+                        // 2a. Populate Role Based menu
+                        const roleMenu = document.getElementById('role-based-menu');
+                        roleMenu.innerHTML = '';
+                        if (roleCourses.length === 0) {
+                            roleMenu.innerHTML = '<li class="sidebar-item" style="color:var(--text-muted);font-size:12px;">No role-based courses</li>';
+                        } else {
+                            roleCourses.forEach(course => roleMenu.appendChild(createCourseItem(course)));
+                        }
+
+                        // 2b. Populate Skill Based menu
+                        const sidebarMenu = document.getElementById('dynamic-courses-menu');
+                        sidebarMenu.innerHTML = '';
+                        if (skillCourses.length === 0) {
+                            sidebarMenu.innerHTML = '<li class="sidebar-item" style="color:var(--text-muted);font-size:12px;">No skill-based courses</li>';
+                        } else {
+                            skillCourses.forEach(course => sidebarMenu.appendChild(createCourseItem(course)));
+                        }
+
+                        // Re-initialize Lucide icons for new elements
+                        if (window.lucide) lucide.createIcons();
+
+                        // 3. Create view sections dynamically
+                        const viewsContainer = document.getElementById('dynamic-course-views');
+                        viewsContainer.innerHTML = '';
+
+                        courses.forEach(course => {
+                            const viewDiv = document.createElement('div');
+                            viewDiv.id = `view-${course.id}`;
+                            viewDiv.className = 'view-section hidden';
+                            viewsContainer.appendChild(viewDiv);
+                        });
+
+                        // 4. Load course content for each course
+                        for (const course of courses) {
+                            const itemCount = await loadAndRenderCourse(
+                                course.id, 
+                                `view-${course.id}`, 
+                                course.title, 
+                                course.icon_class
+                            );
+                            window.courseItemCounts[course.id] = itemCount;
+                        }
+
+                        // 5. Load recent simulations
                         const recentData = await window.LearningAPI.cachedAPI.getRecentSimulations(5);
                         const tableBody = document.querySelector('.recent-table tbody');
                         if (tableBody && recentData) {
@@ -3593,6 +3641,15 @@
                         console.log('Learning Platform ready!');
                     } catch (error) {
                         console.error('Failed to initialize:', error);
+                        // Show error in sidebar
+                        const sidebarMenu = document.getElementById('dynamic-courses-menu');
+                        if (sidebarMenu) {
+                            sidebarMenu.innerHTML = `
+                                <li class="sidebar-item" style="color: #ef4444; font-size: 12px;">
+                                    <i data-lucide="alert-circle"></i> Failed to load courses
+                                </li>
+                            `;
+                        }
                     }
 
                     document.querySelector('.footer span:first-child').textContent = 'Welcome Home';
