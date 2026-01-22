@@ -81,6 +81,647 @@
             --card-glass-blur: blur(16px) saturate(155%) contrast(120%);
             --card-glass-border: 1px solid rgba(255, 255, 255, 0.28);
             --card-glass-shadow: 0 10px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            /* Theme System Variables - Apply to Dark UI Areas Only */
+            /* Default Theme: Navy (Current) */
+            --sidebar-bg: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 20, 40, 0.92) 100%);
+            --header-bg: #1e3a5f;
+            --bottom-bar-bg: #1e3a5f;
+            --accent-color: #38bdf8;
+            --text-on-dark: rgba(255, 255, 255, 0.88);
+        }
+
+        /* Theme 2: Facebook Blue - LIGHT THEME */
+        body[data-theme="facebook"] {
+            --sidebar-bg: #0866FF;
+            --header-bg: #0866FF;
+            --bottom-bar-bg: #FFFFFF;
+            --accent-color: #0654D3;
+            --text-on-dark: #1C1E21;
+
+            /* Facebook-specific colors */
+            --fb-primary: #0866FF;
+            --fb-primary-dark: #0654D3;
+            --fb-primary-soft: #E7F0FF;
+            --fb-bg-main: #F5F6F7;
+            --fb-bg-panel: #FFFFFF;
+            --fb-border: #DADDE1;
+            --fb-text-primary: #1C1E21;
+            --fb-text-secondary: #65676B;
+            --fb-hover: #F0F2F5;
+        }
+
+        /* Theme 3: Cloudflare Dark */
+        body[data-theme="cloudflare"] {
+            --sidebar-bg: linear-gradient(180deg, rgba(21, 30, 48, 0.95) 0%, rgba(15, 23, 42, 0.92) 100%);
+            --header-bg: #1a2332;
+            --bottom-bar-bg: #1a2332;
+            --accent-color: #f6821f;
+            --text-on-dark: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Theme 4: Azure Light - LIGHT CONSOLE */
+        body[data-theme="azure"] {
+            --sidebar-bg: linear-gradient(180deg, rgba(240, 244, 248, 0.98) 0%, rgba(230, 237, 243, 0.95) 100%);
+            --header-bg: #e8eff5;
+            --bottom-bar-bg: #e8eff5;
+            --accent-color: #0078d4;
+            --text-on-dark: rgba(50, 49, 48, 0.95);
+        }
+
+        /* Theme 5: Airbnb Red - LIGHT THEME */
+        body[data-theme="airbnb"] {
+            --sidebar-bg: #FF385C;
+            --header-bg: #FF385C;
+            --bottom-bar-bg: #FFFFFF;
+            --accent-color: #E31C5F;
+            --text-on-dark: #222222;
+
+            /* Airbnb-specific colors */
+            --ab-primary: #FF385C;
+            --ab-primary-dark: #E31C5F;
+            --ab-primary-soft: #FFECEF;
+            --ab-bg-main: #F7F7F7;
+            --ab-bg-panel: #FFFFFF;
+            --ab-border: #DDDDDD;
+            --ab-text-primary: #222222;
+            --ab-text-secondary: #717171;
+            --ab-hover: #F7F7F7;
+        }
+
+        /* Theme 6: NVIDIA Green - DARK THEME */
+        body[data-theme="nvidia"] {
+            --sidebar-bg: #0F1311;
+            --header-bg: #0B0F0C;
+            --bottom-bar-bg: #0F1311;
+            --accent-color: #76B900;
+            --text-on-dark: #E6EAE6;
+
+            /* NVIDIA-specific colors */
+            --nv-primary: #76B900;
+            --nv-primary-hover: #8EDC00;
+            --nv-primary-soft: rgba(118, 185, 0, 0.18);
+            --nv-bg-main: #0B0F0C;
+            --nv-bg-panel: #111614;
+            --nv-bg-elevated: #161B18;
+            --nv-border: rgba(255, 255, 255, 0.08);
+            --nv-text-primary: #E6EAE6;
+            --nv-text-secondary: #9FA6A0;
+            --nv-text-muted: #6E756F;
+        }
+
+        /* Theme 7: Instagram Gradient - LIGHT THEME */
+        body[data-theme="instagram"] {
+            --sidebar-bg: linear-gradient(45deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            --header-bg: #FFFFFF;
+            --bottom-bar-bg: #FFFFFF;
+            --accent-color: #E1306C;
+            --text-on-dark: #FFFFFF;
+            --ig-gradient: linear-gradient(45deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+        }
+
+
+
+        /* Facebook Blue Theme - Complete Light Theme Overrides */
+
+        /* Sidebar - Facebook Blue Background */
+        body[data-theme="facebook"] .sidebar {
+            background: #0866FF !important;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        body[data-theme="facebook"] .sidebar-item {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .sidebar-item.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+            border-left: 2px solid #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .sidebar-header {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        body[data-theme="facebook"] .sidebar-search-box {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        body[data-theme="facebook"] .sidebar-search-box input {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .sidebar-search-box input::placeholder {
+            color: #E4E6EB;
+        }
+
+        body[data-theme="facebook"] .sidebar-search-box i,
+        body[data-theme="facebook"] .sidebar-search-box svg {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Headers - Facebook Blue Background with White Text */
+        body[data-theme="facebook"] .course-header {
+            background: #0866FF !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body[data-theme="facebook"] .course-title {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .course-logo {
+            color: #FFFFFF;
+        }
+
+        /* Section Headers - Darker Blue Text for Better Contrast */
+
+
+        /* Chapter Items - White Background */
+        body[data-theme="facebook"] .chapter-item {
+            background: #FFFFFF;
+            border: 1px solid #DADDE1;
+        }
+
+        body[data-theme="facebook"] .chapter-item:hover {
+            background: #F0F2F5;
+        }
+
+        body[data-theme="facebook"] .chapter-item.selected {
+            background: #E7F0FF;
+            border: 1px solid #0654D3;
+        }
+
+        body[data-theme="facebook"] .chapter-badge {
+            background: #E7F0FF;
+            color: #0654D3;
+        }
+
+        body[data-theme="facebook"] .chapter-item.selected .chapter-badge {
+            background: #0654D3;
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .chapter-title {
+            color: #1C1E21;
+        }
+
+        /* Bottom Bar - White Background with Blue Text */
+
+
+        body[data-theme="facebook"] .icon-btn {
+            background: #FFFFFF;
+            border: 1px solid #DADDE1;
+            color: #65676B;
+        }
+
+        body[data-theme="facebook"] .icon-btn:hover {
+            background: #F0F2F5;
+            color: #0654D3;
+        }
+
+        /* Theme Picker Button */
+        body[data-theme="facebook"] .theme-picker-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .theme-picker-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #FFFFFF;
+        }
+
+        /* Chapter Sidebar Background */
+        body[data-theme="facebook"] .chapter-sidebar {
+            background: #F5F6F7;
+        }
+
+        /* Azure Light Theme Overrides */
+        body[data-theme="azure"] .sidebar-item,
+        body[data-theme="azure"] .sidebar-item {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .sidebar-item:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--accent-color);
+        }
+
+        body[data-theme="azure"] .sidebar-item.active {
+            background-color: rgba(9, 105, 218, 0.1);
+            color: var(--accent-color);
+            border-left: 2px solid var(--accent-color);
+        }
+
+        body[data-theme="azure"] .sidebar-header {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .sidebar-search-box {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+        }
+
+        body[data-theme="azure"] .sidebar-search-box input {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .sidebar-search-box input::placeholder {
+            color: rgba(0, 0, 0, 0.4);
+        }
+
+        body[data-theme="azure"] .course-title {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .course-logo {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .action-center {
+            color: var(--text-on-dark);
+        }
+
+
+
+        body[data-theme="azure"] .theme-picker-btn {
+            background: rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .theme-picker-btn:hover {
+            background: rgba(0, 0, 0, 0.12);
+            border-color: var(--accent-color);
+        }
+
+        /* Airbnb Red Theme - Complete Light Theme Overrides */
+
+        /* Sidebar - Airbnb Red Background */
+        body[data-theme="airbnb"] .sidebar,
+        body[data-theme="airbnb2"] .sidebar {
+            background: #FF385C !important;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        body[data-theme="airbnb"] .sidebar-item,
+        body[data-theme="airbnb2"] .sidebar-item {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-item:hover,
+        body[data-theme="airbnb2"] .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-item.active,
+        body[data-theme="airbnb2"] .sidebar-item.active {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+            border-left: 2px solid #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-header,
+        body[data-theme="airbnb2"] .sidebar-header {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        body[data-theme="airbnb"] .sidebar-search-box,
+        body[data-theme="airbnb2"] .sidebar-search-box {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        body[data-theme="airbnb"] .sidebar-search-box input,
+        body[data-theme="airbnb2"] .sidebar-search-box input {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-search-box input::placeholder,
+        body[data-theme="airbnb2"] .sidebar-search-box input::placeholder {
+            color: #FFECEF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-search-box i,
+        body[data-theme="airbnb"] .sidebar-search-box svg,
+        body[data-theme="airbnb2"] .sidebar-search-box i,
+        body[data-theme="airbnb2"] .sidebar-search-box svg {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Headers - Airbnb Red Background with White Text */
+        body[data-theme="airbnb"] .course-header,
+        body[data-theme="airbnb2"] .course-header {
+            background: #FF385C !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body[data-theme="airbnb"] .course-title,
+        body[data-theme="airbnb2"] .course-title {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .course-logo,
+        body[data-theme="airbnb2"] .course-logo {
+            color: #FFFFFF;
+        }
+
+        /* Section Headers - Red Text Labels */
+
+
+        /* Chapter Items - White Background */
+        body[data-theme="airbnb"] .chapter-item,
+        body[data-theme="airbnb2"] .chapter-item {
+            background: #FFFFFF;
+            border: 1px solid #DDDDDD;
+            border-radius: 12px;
+        }
+
+        body[data-theme="airbnb"] .chapter-item:hover,
+        body[data-theme="airbnb2"] .chapter-item:hover {
+            background: #F7F7F7;
+        }
+
+        body[data-theme="airbnb"] .chapter-item.selected,
+        body[data-theme="airbnb2"] .chapter-item.selected {
+            background: #FFECEF;
+            border: 1px solid #E31C5F;
+        }
+
+        body[data-theme="airbnb"] .chapter-badge,
+        body[data-theme="airbnb2"] .chapter-badge {
+            background: #FFECEF;
+            color: #E31C5F;
+        }
+
+        body[data-theme="airbnb"] .chapter-item.selected .chapter-badge,
+        body[data-theme="airbnb2"] .chapter-item.selected .chapter-badge {
+            background: #E31C5F;
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .chapter-title,
+        body[data-theme="airbnb2"] .chapter-title {
+            color: #222222;
+        }
+
+        /* Bottom Bar - White Background with Red Text */
+
+
+        body[data-theme="airbnb"] .icon-btn,
+        body[data-theme="airbnb2"] .icon-btn {
+            background: #FFFFFF;
+            border: 1px solid #DDDDDD;
+            color: #717171;
+        }
+
+        body[data-theme="airbnb"] .icon-btn:hover,
+        body[data-theme="airbnb2"] .icon-btn:hover {
+            background: #F7F7F7;
+            color: #E31C5F;
+        }
+
+        /* Theme Picker Button */
+        body[data-theme="airbnb"] .theme-picker-btn,
+        body[data-theme="airbnb2"] .theme-picker-btn {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .theme-picker-btn:hover,
+        body[data-theme="airbnb2"] .theme-picker-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+            border-color: #FFFFFF;
+        }
+
+        /* Chapter Sidebar Background */
+        body[data-theme="airbnb"] .chapter-sidebar {
+            background: #F7F7F7;
+        }
+
+        /* NVIDIA Green Theme - Complete Dark Theme Overrides */
+
+        /* Sidebar - Dark Graphite Background */
+        body[data-theme="nvidia"] .sidebar {
+            background: #0F1311 !important;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        body[data-theme="nvidia"] .sidebar-item {
+            color: #E6EAE6;
+        }
+
+        body[data-theme="nvidia"] .sidebar-item:hover {
+            background-color: rgba(118, 185, 0, 0.10);
+            color: #E6EAE6;
+        }
+
+        body[data-theme="nvidia"] .sidebar-item.active {
+            background-color: rgba(118, 185, 0, 0.18);
+            color: #76B900;
+            border-left: 2px solid #76B900;
+        }
+
+        body[data-theme="nvidia"] .sidebar-header {
+            color: #76B900;
+        }
+
+        body[data-theme="nvidia"] .sidebar-search-box {
+            background: #111614;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        body[data-theme="nvidia"] .sidebar-search-box input {
+            color: #E6EAE6;
+        }
+
+        body[data-theme="nvidia"] .sidebar-search-box input::placeholder {
+            color: #6E756F;
+        }
+
+        body[data-theme="nvidia"] .sidebar-search-box i,
+        body[data-theme="nvidia"] .sidebar-search-box svg {
+            color: #9FA6A0;
+        }
+
+        /* Headers - Dark Background with Green Text */
+        body[data-theme="nvidia"] .course-header {
+            background: #0B0F0C !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        body[data-theme="nvidia"] .course-title {
+            color: #76B900;
+        }
+
+        body[data-theme="nvidia"] .course-logo {
+            color: #76B900;
+        }
+
+        /* Section Headers - Green Text Labels */
+
+
+        /* Chapter Items - Dark Background */
+        body[data-theme="nvidia"] .chapter-item {
+            background: #111614;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+
+        body[data-theme="nvidia"] .chapter-item:hover {
+            background: rgba(118, 185, 0, 0.08);
+        }
+
+        body[data-theme="nvidia"] .chapter-item.selected {
+            background: #3d4a3a !important;
+            border: 1px solid #76B900 !important;
+            border-radius: 10px !important;
+        }
+
+        body[data-theme="nvidia"] .chapter-badge {
+            background: rgba(118, 185, 0, 0.18);
+            color: #76B900;
+        }
+
+        body[data-theme="nvidia"] .chapter-item.selected .chapter-badge {
+            background: #76B900 !important;
+            color: #0B0F0C !important;
+        }
+
+        body[data-theme="nvidia"] .chapter-title {
+            color: #E6EAE6;
+        }
+        
+        /* NVIDIA: Selected item text should be white for contrast */
+        body[data-theme="nvidia"] .chapter-item.selected .chapter-title {
+            color: #FFFFFF !important;
+        }
+
+        /* Bottom Bar - Dark Background with Green Text */
+
+
+        body[data-theme="nvidia"] .icon-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #9FA6A0;
+        }
+
+        body[data-theme="nvidia"] .icon-btn:hover {
+            background: rgba(118, 185, 0, 0.08);
+            color: #76B900;
+        }
+
+        /* Theme Picker Button */
+        body[data-theme="nvidia"] .theme-picker-btn {
+            background: rgba(118, 185, 0, 0.10);
+            border: 1px solid rgba(118, 185, 0, 0.25);
+            color: #E6EAE6;
+        }
+
+        body[data-theme="nvidia"] .theme-picker-btn:hover {
+            background: rgba(118, 185, 0, 0.18);
+            border-color: #76B900;
+        }
+
+        /* Chapter Sidebar Background */
+        body[data-theme="nvidia"] .chapter-sidebar {
+            background: #0B0F0C;
+        }
+
+        /* Instagram Theme Overrides */
+        body[data-theme="instagram"] .chapter-item.selected .chapter-badge {
+            background-color: var(--accent-color) !important;
+            color: #FFFFFF;
+        }
+
+        body[data-theme="instagram"] .course-header {
+            background: var(--ig-gradient) !important;
+            color: white;
+        }
+
+        body[data-theme="instagram"] .course-title,
+        body[data-theme="instagram"] .course-logo {
+            color: white;
+        }
+
+        /* Cloudflare Theme - Badge Color Fix */
+        body[data-theme="cloudflare"] .chapter-item.selected .chapter-badge {
+            background-color: var(--accent-color) !important;
+            color: #FFFFFF;
+        }
+
+        /* Navy Theme - Darker Blue Text for White Areas (Section Headers & Action Bar) */
+        body[data-theme="navy"] .chapter-section-header,
+        body[data-theme="navy"] .action-center {
+            color: #1e40af !important;
+            /* Dark Blue */
+        }
+
+        /* === FINAL GLOBAL OVERRIDES (After All Themes) === */
+        /* These override ALL theme-specific styling for clean, borderless design */
+
+        /* Remove ALL borders from ALL chapter items (both selected and unselected) */
+        body[data-theme="navy"] .chapter-item,
+        body[data-theme="facebook"] .chapter-item,
+        body[data-theme="cloudflare"] .chapter-item,
+        body[data-theme="azure"] .chapter-item,
+        body[data-theme="airbnb"] .chapter-item,
+        body[data-theme="nvidia"] .chapter-item,
+        body[data-theme="instagram"] .chapter-item,
+
+        .chapter-item {
+            border: none !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-top: none !important;
+            border-bottom: none !important;
+        }
+
+        /* Extra specific: Remove ALL borders from selected items */
+        /* CRITICAL FIX: Also remove inset box-shadow (the actual source of the blue left bar) */
+        body[data-theme="navy"] .chapter-item.selected,
+        body[data-theme="facebook"] .chapter-item.selected,
+        body[data-theme="cloudflare"] .chapter-item.selected,
+        body[data-theme="azure"] .chapter-item.selected,
+        body[data-theme="airbnb"] .chapter-item.selected,
+        body[data-theme="nvidia"] .chapter-item.selected,
+        body[data-theme="instagram"] .chapter-item.selected,
+
+        .chapter-item.selected {
+            border: none !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-top: none !important;
+            border-bottom: none !important;
+            box-shadow: none !important;
+            /* This removes the blue left indicator bar */
+        }
+
+        /* Remove ALL borders and boxes from badges */
+        body[data-theme="navy"] .chapter-badge,
+        body[data-theme="facebook"] .chapter-badge,
+        body[data-theme="cloudflare"] .chapter-badge,
+        body[data-theme="azure"] .chapter-badge,
+        body[data-theme="airbnb"] .chapter-badge,
+        body[data-theme="nvidia"] .chapter-badge,
+        body[data-theme="instagram"] .chapter-badge,
+
+        .chapter-badge {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
         }
 
         * {
@@ -109,22 +750,77 @@
         }
 
         /* --- SCROLLBAR --- */
+        /* Hide scrollbar but keep functionality */
         ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
+            width: 0px;
+            height: 0px;
             background: transparent;
         }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 10px;
+        
+        /* Firefox */
+        * {
+            scrollbar-width: none;
+        }
+        
+        /* Show thin scrollbar only on hover for chapter-sidebar */
+        .chapter-sidebar {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(128,128,128,0.3) transparent;
+        }
+        
+        .chapter-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .chapter-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chapter-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(128, 128, 128, 0.3);
+            border-radius: 4px;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--text-muted);
+        /* === GLOBAL CONTENT LIST OVERRIDES === */
+        /* These apply to ALL themes to ensure consistent, compact information density */
+        /* Azure-style layout: Keep section headers large, make content items compact */
+
+        /* Section Header - NO font-size override (preserve existing size) */
+        .chapter-section-header {
+            /* Font size intentionally not overridden - keeps existing design */
+        }
+
+        /* Content Items - Reduced Font Size (13px) for Compact Azure-style Layout */
+        .chapter-item {
+            font-size: 13px !important;
+            line-height: 1.4 !important;
+            padding: 8px 12px !important;
+            margin-bottom: 8px !important;
+        }
+
+        /* Selected Item - NO left border (clean background-only selection) */
+        .chapter-item.selected {
+            border-left: none !important;
+        }
+
+        /* Index Badge - Smaller, NO border/box */
+        .chapter-badge {
+            min-width: 28px !important;
+            width: 28px !important;
+            height: 28px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            border-radius: 8px !important;
+            margin-right: 10px !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Chapter Title - Match Reduced Content Font Size */
+        .chapter-title {
+            font-size: 13px !important;
+            line-height: 1.4 !important;
+            font-weight: 500;
         }
 
         /* Loading Spinner Animation */
@@ -158,14 +854,8 @@
         .sidebar {
             width: 230px;
             /* Reduced from 260px */
-            /* Deep Navy Blue Glass Stack - NO PURPLE */
-            background:
-                linear-gradient(180deg,
-                    rgba(15, 23, 42, 0.95) 0%,
-                    /* Slate 900+ (Deep Navy) */
-                    rgba(10, 20, 40, 0.92) 100%
-                    /* Darker Navy */
-                ) !important;
+            /* Use theme variable for background */
+            background: var(--sidebar-bg) !important;
 
             backdrop-filter: var(--sidebar-glass-blur);
             -webkit-backdrop-filter: var(--sidebar-glass-blur);
@@ -190,7 +880,7 @@
         .sidebar-scroll-content {
             overflow-y: auto;
             flex-grow: 1;
-            padding-right: 16px;
+            padding-right: 0;
             background: transparent !important;
             /* Transparent for glass effect */
         }
@@ -226,12 +916,11 @@
 
         .sidebar-item.active {
             background-color: rgba(14, 165, 233, 0.15);
-            /* Light Sky Blue tint for active - definitely not purple */
-            color: #38bdf8;
-            /* Sky 400 */
+            /* Light tint for active */
+            color: var(--accent-color);
             font-weight: 600;
-            border-left: 2px solid #38bdf8;
-            /* Left border indicator instead of shadow */
+            border-left: 2px solid var(--accent-color);
+            /* Left border indicator */
         }
 
         .sidebar-item i,
@@ -269,9 +958,8 @@
 
         .sidebar-search-box:focus-within {
             background: rgba(15, 23, 42, 0.6);
-            border-color: rgba(56, 189, 248, 0.4);
-            /* Sky blue focus */
-            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.1);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 10%, transparent);
         }
 
         .sidebar-search-box input {
@@ -915,8 +1603,8 @@
             display: flex;
             align-items: center;
             padding: 0 32px;
-            background: #1e3a5f;
-            /* Deep Navy Blue (Matches Section Headers) */
+            background: var(--header-bg);
+            /* Use theme variable */
             /* Removed glass-white vars to ensure contrast */
             position: sticky;
             top: 0;
@@ -975,8 +1663,8 @@
             background: var(--bg-body);
             /* Match background to prevent gaps */
             margin: 0;
-            border-right: 1px solid var(--border-color);
-            /* Add border if needed */
+            border-right: none;
+            /* Removed border - causes ugly line on colored themes */
             display: flex;
             flex-direction: column;
         }
@@ -1031,18 +1719,21 @@
         .chapter-section-header {
             font-size: 13px;
             font-weight: 700;
-            color: #FFFFFF;
-            /* White text */
-            text-transform: none;
-            /* Changed from uppercase */
-            letter-spacing: 0.02em;
+            color: var(--accent-color);
+            /* Use theme accent color for better contrast */
+            text-transform: uppercase;
+            /* Azure-style uppercase headers */
+            letter-spacing: 0.05em;
+            /* Slightly increased for uppercase */
             margin-top: 24px;
             /* Reduced from 32px */
             margin-bottom: 8px;
             /* Reduced from 16px */
             padding: 10px 16px;
-            background: #1e3a5f;
-            /* Dark navy blue background */
+            background: #FFFFFF;
+            /* White background for all themes */
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            /* Subtle gray border */
             border-radius: 8px;
             /* Rounded corners */
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -1051,8 +1742,8 @@
             width: 100%;
             /* Uniform width for all sections */
             box-sizing: border-box;
-            box-shadow: 0 1px 3px rgba(30, 58, 95, 0.3);
-            /* Subtle shadow */
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            /* Subtle shadow for depth */
         }
 
         .chapter-section-header:first-child {
@@ -1083,14 +1774,9 @@
             background: var(--course-hover-bg);
         }
 
-        /* Selected Topic Styling - Modern Blue Theme */
+        /* Selected Topic Styling - Modern Blue Theme (REMOVED BORDERS/SHADOWS) */
         .chapter-item.selected {
-            background: #eff6ff;
-            /* Light blue background */
-            border: 1px solid #bfdbfe;
-            /* Blue border */
-            box-shadow: inset 4px 0 0 #3b82f6;
-            /* Blue left accent */
+            background: var(--course-selected-bg) !important;
         }
 
         .chapter-badge {
@@ -1147,6 +1833,8 @@
             /* Fill available width */
             max-width: 100%;
             /* Prevent overflow */
+            height: 100%;
+            /* Ensure full height */
         }
 
         /* Empty Viewer Box */
@@ -1154,7 +1842,9 @@
             flex: 1;
             /* Take up all available space */
             min-height: 0;
-            /* Allow flex shrinking */
+            /* Allow collapse when empty */
+            height: auto;
+            /* Auto height - expands with content */
             background: #f3f4f6;
             /* Light grey background like presentation mode */
             border: none;
@@ -1166,7 +1856,8 @@
             /* For positioning of content */
             padding: 0;
             /* No padding - iframe fills container */
-            display: block;
+            display: flex;
+            flex-direction: column;
             width: 100%;
             /* Fill available width */
             max-width: 100%;
@@ -1204,8 +1895,10 @@
             /* Don't shrink */
             margin-top: auto;
             /* Push to bottom */
-            background-color: #1e3a5f;
-            /* Dark navy blue to match section headers */
+            background-color: #FFFFFF;
+            /* Light background globally */
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            /* Subtle border for separation */
         }
 
         .action-left {
@@ -1219,9 +1912,10 @@
             text-transform: uppercase;
             letter-spacing: 0.05em;
             font-size: 18px;
+            font-size: 18px;
             /* Increased from 14px */
-            color: #FFFFFF;
-            /* White text for dark blue background */
+            color: var(--accent-color);
+            /* Theme accent color */
             text-align: left;
             /* Left aligned */
             margin-right: auto;
@@ -1508,10 +2202,358 @@
         body.is-course-view .viewer-pane {
             padding-bottom: 0 !important;
         }
+
+        /* --- THEME PICKER STYLES --- */
+        .theme-picker-btn {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-md);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .theme-picker-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .theme-picker-popover {
+            position: absolute;
+            bottom: 60px;
+            left: 16px;
+            width: 280px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.95));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            padding: 16px;
+            z-index: 100;
+            display: none;
+        }
+
+        .theme-picker-popover.show {
+            display: block;
+            animation: popoverSlideUp 0.2s ease-out;
+        }
+
+        @keyframes popoverSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .theme-picker-header {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .theme-picker-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .theme-picker-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .theme-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            background: white;
+        }
+
+        .theme-option:hover {
+            background: var(--bg-hover);
+        }
+
+        .theme-option.selected {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+        }
+
+        .theme-swatch {
+            width: 48px;
+            height: 36px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .theme-swatch-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .theme-swatch-accent {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+        }
+
+        .theme-info {
+            flex: 1;
+        }
+
+        .theme-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .theme-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .theme-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .theme-option.selected .theme-check {
+            display: flex;
+        }
+
+        /* FORCE NAVY TEXT COLOR FIX - FINAL OVERRIDE */
+        html body[data-theme="navy"] .chapter-section-header,
+        html body[data-theme="navy"] .action-center {
+            color: #1e40af !important;
+            /* Dark Blue - Forcefully applied */
+        }
+
+        /* Canvas Mode Button - Theme Relevant Chip */
+        .canvas-mode-btn {
+            background-color: var(--accent-color) !important;
+            color: #ffffff !important;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .canvas-mode-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .canvas-mode-btn i {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* INSTAGRAM THEME - SIDEBAR & COURSE VIEW VISIBILITY CONTRACT */
+
+        /* 1. Force Gradient Background on Content Sidebar */
+        body[data-theme="instagram"] .chapter-sidebar {
+            background: var(--ig-gradient) !important;
+            /* Force gradient */
+            color: #ffffff !important;
+        }
+
+        /* 2. Fix Section Headers (Remove white bg, make text white) */
+        body[data-theme="instagram"] .chapter-section-header {
+            background: rgba(255, 255, 255, 0.2) !important;
+            /* Glass effect */
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 3. Fix Chapter Items (Transparent default, White text) */
+        body[data-theme="instagram"] .chapter-item {
+            background: transparent !important;
+            border: 1px solid transparent;
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+
+        /* 4. Fix Badges (Transparent/Glass bg, White text) */
+        body[data-theme="instagram"] .chapter-badge {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: #ffffff !important;
+        }
+
+        /* 5. Search Bar Visibility */
+        body[data-theme="instagram"] .chapter-search-icon {
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        /* INSTAGRAM THEME - SIDEBAR SELECTED STATE CONTRACT (User Requested Fix) */
+        body[data-theme="instagram"] .sidebar-item.active,
+        body[data-theme="instagram"] .sidebar-item.selected,
+        body[data-theme="instagram"] .chapter-item.selected {
+            color: #ffffff !important;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.18) !important;
+            border-radius: 10px;
+        }
+
+        body[data-theme="instagram"] .sidebar-item.active i,
+        body[data-theme="instagram"] .sidebar-item.active svg,
+        body[data-theme="instagram"] .sidebar-item.selected i,
+        body[data-theme="instagram"] .sidebar-item.selected svg,
+        body[data-theme="instagram"] .chapter-item.selected i,
+        body[data-theme="instagram"] .chapter-item.selected svg,
+        body[data-theme="instagram"] .chapter-item.selected .chapter-title,
+        body[data-theme="instagram"] .chapter-item.selected .chapter-badge {
+            color: #ffffff !important;
+            fill: currentcolor;
+            /* Prevent solid white blobs if fill not intended, unless user insisted. Using currentcolor matches text. */
+            stroke: #ffffff !important;
+            opacity: 1;
+        }
+
+        body[data-theme="instagram"] .chapter-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff !important;
+        }
+
+        body[data-theme="instagram"] .chapter-item.selected {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #ffffff !important;
+            border-left-color: #ffffff;
+        }
+
+        body[data-theme="instagram"] .chapter-search {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-color: rgba(255, 255, 255, 0.2) !important;
+        }
+
+        body[data-theme="instagram"] .chapter-search::placeholder {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+
+        /* === HARD KILL ALL LEFT BARS / BORDERS === */
+        .chapter-item,
+        .chapter-item.selected {
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .sidebar-item,
+        .sidebar-item.active {
+            border-left: none !important;
+        }
+
+        /* ============================================
+           WHITE SPACE FIX - FINAL SOLUTION
+           ============================================ */
+        
+        /* Course container must fill viewport */
+        .course-container {
+            height: calc(100vh - 72px) !important;
+            min-height: calc(100vh - 72px) !important;
+        }
+        
+        /* Chapter sidebar fixed width */
+        .chapter-sidebar {
+            width: 300px !important;
+            flex-shrink: 0 !important;
+            height: 100% !important;
+            overflow-y: auto !important;
+        }
+        
+        /* Viewer pane fills remaining space */
+        .viewer-pane {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100% !important;
+            min-width: 0 !important;
+        }
+        
+        /* Viewer screen takes all available space */
+        .viewer-screen {
+            flex: 1 !important;
+            min-height: 300px !important;
+            position: relative !important;
+            background: #f3f4f6 !important;
+            margin-bottom: 0 !important;
+        }
+        
+        /* Action bars fixed at bottom */
+        .viewer-action-bar,
+        .viewer-meta-bar {
+            flex-shrink: 0 !important;
+        }
+        
+        /* WHEN NO IFRAME: Hide viewer pane completely */
+        .viewer-pane:not(:has(iframe)) {
+            display: none !important;
+        }
     </style>
 </head>
 
-<body>
+<body data-theme="navy">
 
     <div class="root-container">
 
@@ -1588,7 +2630,143 @@
                             </li>
                         </ul>
                     </div>
-                </aside>
+                
+<!-- Theme Picker Button -->
+                <button class="theme-picker-btn" id="theme-picker-btn">
+                    <i data-lucide="palette" width="16" height="16"></i>
+                    Choose Theme
+                </button>
+
+                <!-- Theme Picker Popover -->
+                <div class="theme-picker-popover" id="theme-picker-popover">
+                    <div class="theme-picker-header">
+                        <span>Choose Theme</span>
+                        <button class="theme-picker-close" id="theme-picker-close">
+                            <i data-lucide="x" width="16" height="16"></i>
+                        </button>
+                    </div>
+                    <div class="theme-options">
+                        <!-- Theme 1: Azure Light (Default) -->
+                        <div class="theme-option selected" data-theme="azure">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg"
+                                    style="background: linear-gradient(180deg, rgba(240, 244, 248, 0.98), rgba(230, 237, 243, 0.95));">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #0078d4;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Azure Light</div>
+                                <div class="theme-desc">Default Blue-Gray</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 2: Classic Navy -->
+                        <div class="theme-option" data-theme="navy">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg"
+                                    style="background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(10, 20, 40, 0.92));">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #38bdf8;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Classic Navy</div>
+                                <div class="theme-desc">High Contrast Dark</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 3: Facebook Blue -->
+                        <div class="theme-option" data-theme="facebook">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg" style="background: #1877F2;">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Facebook Blue</div>
+                                <div class="theme-desc">Clean light theme</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 4: Cloudflare Dark -->
+                        <div class="theme-option" data-theme="cloudflare">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg"
+                                    style="background: linear-gradient(180deg, rgba(21, 30, 48, 0.95), rgba(15, 23, 42, 0.92));">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #f6821f;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">AWS Dark</div>
+                                <div class="theme-desc">Orange accent</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 5: Airbnb Red -->
+                        <div class="theme-option" data-theme="airbnb">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg" style="background: #FF385C;">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Airbnb Red</div>
+                                <div class="theme-desc">Friendly light theme</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 6: NVIDIA Green -->
+                        <div class="theme-option" data-theme="nvidia">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg" style="background: #0F1311;">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #76B900;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">NVIDIA Green</div>
+                                <div class="theme-desc">GPU console dark</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 7: Instagram Gradient -->
+                        <div class="theme-option" data-theme="instagram">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg"
+                                    style="background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #E1306C;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Instagram</div>
+                                <div class="theme-desc">Vibrant Gradient</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            
+</aside>
 
                 <!-- MAIN CONTENT -->
                 <main class="main-content">
@@ -2315,7 +3493,70 @@
                     }
                 };
 
-                // --- INITIALIZATION ---
+                // --- THEME PICKER LOGIC ---
+            const initThemePicker = () => {
+                const themePickerBtn = document.getElementById('theme-picker-btn');
+                const themePickerPopover = document.getElementById('theme-picker-popover');
+                const themePickerClose = document.getElementById('theme-picker-close');
+                const themeOptions = document.querySelectorAll('.theme-option');
+
+                // Load saved theme from localStorage
+                const savedTheme = localStorage.getItem('selectedTheme') || 'navy';
+                applyTheme(savedTheme);
+
+                // Toggle popover
+                themePickerBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    themePickerPopover.classList.toggle('show');
+                });
+
+                // Close popover
+                themePickerClose.addEventListener('click', () => {
+                    themePickerPopover.classList.remove('show');
+                });
+
+                // Close popover when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!themePickerPopover.contains(e.target) && !themePickerBtn.contains(e.target)) {
+                        themePickerPopover.classList.remove('show');
+                    }
+                });
+
+                // Handle theme selection
+                themeOptions.forEach(option => {
+                    option.addEventListener('click', () => {
+                        const theme = option.getAttribute('data-theme');
+                        applyTheme(theme);
+                        localStorage.setItem('selectedTheme', theme);
+
+                        // Update selected state
+                        themeOptions.forEach(opt => opt.classList.remove('selected'));
+                        option.classList.add('selected');
+
+                        // Close popover after selection
+                        setTimeout(() => {
+                            themePickerPopover.classList.remove('show');
+                        }, 200);
+                    });
+                });
+
+                function applyTheme(theme) {
+                    // Always apply the theme attribute explicitly
+                    document.body.setAttribute('data-theme', theme);
+
+                    // Update selected state in UI
+                    themeOptions.forEach(opt => {
+                        if (opt.getAttribute('data-theme') === theme) {
+                            opt.classList.add('selected');
+                        } else {
+                            opt.classList.remove('selected');
+                        }
+                    });
+                }
+            };
+
+            
+            // --- INITIALIZATION ---
                 let awsItemCount = 0;
                 let sqlItemCount = 0;
 
@@ -2323,6 +3564,7 @@
                     console.log('Learning Platform initializing...');
 
                     setupSearch('service-search', 'clear-service-search');
+                initThemePicker();
 
                     try {
                         awsItemCount = await loadAndRenderCourse('aws', 'view-aws', 'AWS Service Catalog', 'fa-brands fa-aws');

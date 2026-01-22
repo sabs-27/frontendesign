@@ -1,28 +1,52 @@
 {
   "uploads": [
     {
-      "name": "AWS Cloud Foundations",
+      "name": "AWS EC2 Basics",
       "courseId": "aws",
       "sectionId": "aws-sec-001",
-      "path": "./simulations/aws/cloud-foundations"
+      "path": "./simulations/aws/ec2-basics"
     },
     {
-      "name": "AWS Compute Services",
+      "name": "AWS S3 Basics",
       "courseId": "aws",
-      "sectionId": "aws-sec-003",
-      "path": "./simulations/aws/compute"
+      "sectionId": "aws-sec-001",
+      "path": "./simulations/aws/s3-basics"
     },
     {
-      "name": "AWS Storage Services",
+      "name": "AWS Cloudflare Architecture",
       "courseId": "aws",
-      "sectionId": "aws-sec-004",
-      "path": "./simulations/aws/storage"
+      "sectionId": "aws-sec-001",
+      "path": "./simulations/aws/cloudflare-architecture"
     },
     {
-      "name": "SQL Basics",
-      "courseId": "sql",
-      "sectionId": "sql-sec-001",
-      "path": "./simulations/sql/basics"
+      "name": "Cloudflare Phase 1 Set 1",
+      "courseId": "cloudflare",
+      "sectionId": "cf-sec-001",
+      "path": "./simulations/Cloudflare/phase1-set1"
+    },
+    {
+      "name": "Cloudflare Phase 1 Set 2",
+      "courseId": "cloudflare",
+      "sectionId": "cf-sec-001",
+      "path": "./simulations/Cloudflare/phase1-set2"
+    },
+    {
+      "name": "Cloudflare Phase 1 Set 3",
+      "courseId": "cloudflare",
+      "sectionId": "cf-sec-001",
+      "path": "./simulations/Cloudflare/phase1-set3"
+    },
+    {
+      "name": "Cloudflare Phase 1 Set 4",
+      "courseId": "cloudflare",
+      "sectionId": "cf-sec-001",
+      "path": "./simulations/Cloudflare/phase1-set4"
+    },
+    {
+      "name": "Singapore Math 1",
+      "courseId": "singapore",
+      "sectionId": "sg-sec-001",
+      "path": "./simulations/Singapore"
     }
   ]
 }

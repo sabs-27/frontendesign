@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Learning Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #22c55e;
+            --error: #ef4444;
+            --border: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1 i {
+            color: var(--accent);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 i {
+            color: var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .status.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .status.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        .bulk-import {
+            grid-column: 1 / -1;
+        }
+
+        /* File upload styling */
+        input[type="file"] {
+            padding: 8px;
+            background: var(--bg-tertiary);
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        input[type="file"]:hover {
+            border-color: var(--accent);
+        }
+
+        .file-info {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar.active {
+            display: block;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .json-preview {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 12px;
+            max-height: 200px;
+            overflow: auto;
+        }
+
+        .json-preview pre {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .nav a:hover {
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="/"><i class="fas fa-arrow-left"></i> Back to Platform</a>
+        </nav>
+
+        <h1><i class="fas fa-cog"></i> Admin Dashboard</h1>
+
+        <div class="grid">
+            <!-- ADD COURSE -->
+            <div class="card">
+                <h2><i class="fas fa-book"></i> Add Course</h2>
+                <form id="course-form">
+                    <div class="form-group">
+                        <label>Course ID (e.g., aws, sql)</label>
+                        <input type="text" name="id" required placeholder="aws">
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" name="title" required placeholder="AWS Service Catalog">
+                    </div>
+                    <div class="form-group">
+                        <label>Icon Class (FontAwesome)</label>
+                        <input type="text" name="icon_class" required placeholder="fa-brands fa-aws">
+                    </div>
+                    <div class="form-group">
+                        <label>Display Order</label>
+                        <input type="number" name="display_order" value="0">
+                    </div>
+                    <button type="submit"><i class="fas fa-plus"></i> Add Course</button>
+                    <div class="status" id="course-status"></div>
+                </form>
+            </div>
+
+            <!-- ADD SECTION -->
+            <div class="card">
+                <h2><i class="fas fa-folder"></i> Add Section</h2>
+                <form id="section-form">
+                    <div class="form-group">
+                        <label>Select Course</label>
+                        <select name="course_id" id="section-course-select" required>
+                            <option value="">Loading courses...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Section ID (e.g., aws-sec-001)</label>
+                        <input type="text" name="id" required placeholder="aws-sec-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" name="title" required placeholder="Cloud Foundations">
+                    </div>
+                    <div class="form-group">
+                        <label>Display Order</label>
+                        <input type="number" name="display_order" value="0">
+                    </div>
+                    <button type="submit"><i class="fas fa-plus"></i> Add Section</button>
+                    <div class="status" id="section-status"></div>
+                </form>
+            </div>
+
+            <!-- ADD SIMULATION WITH FILE UPLOAD -->
+            <div class="card">
+                <h2><i class="fas fa-play-circle"></i> Add Simulation</h2>
+                <form id="simulation-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>Select Course</label>
+                        <select name="course_id" id="sim-course-select" required>
+                            <option value="">Loading courses...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Section</label>
+                        <select name="section_id" id="sim-section-select" required>
+                            <option value="">Select a course first</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" name="title" required placeholder="EC2 Basics">
+                    </div>
+                    <div class="form-group">
+                        <label>Slug (URL-friendly, auto-generated if empty)</label>
+                        <input type="text" name="slug" placeholder="ec2-basics">
+                    </div>
+                    <div class="form-group">
+                        <label>HTML File</label>
+                        <input type="file" name="file" accept=".html" required>
+                        <div class="file-info">Upload the simulation HTML file</div>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" name="has_simulation" id="has-sim" checked>
+                        <label for="has-sim">Has Interactive Simulation</label>
+                    </div>
+                    <button type="submit"><i class="fas fa-upload"></i> Upload & Add</button>
+                    <div class="progress-bar" id="sim-progress">
+                        <div class="progress-bar-fill"></div>
+                    </div>
+                    <div class="status" id="simulation-status"></div>
+                </form>
+            </div>
+
+            <!-- BULK FILE UPLOAD -->
+            <div class="card bulk-import">
+                <h2><i class="fas fa-cloud-upload-alt"></i> Bulk File Upload</h2>
+                <form id="bulk-upload-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>Select Course</label>
+                        <select name="course_id" id="bulk-course-select" required>
+                            <option value="">Loading courses...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Section</label>
+                        <select name="section_id" id="bulk-section-select" required>
+                            <option value="">Select a course first</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>HTML Files (Multiple)</label>
+                        <input type="file" name="files" accept=".html" multiple required>
+                        <div class="file-info">Select multiple HTML files. Title and slug will be auto-generated from
+                            filename.</div>
+                    </div>
+                    <button type="submit"><i class="fas fa-upload"></i> Upload All Files</button>
+                    <div class="progress-bar" id="bulk-upload-progress">
+                        <div class="progress-bar-fill"></div>
+                    </div>
+                    <div class="status" id="bulk-upload-status"></div>
+                </form>
+            </div>
+
+            <!-- BULK IMPORT -->
+            <div class="card bulk-import">
+                <h2><i class="fas fa-file-import"></i> Bulk JSON Import</h2>
+                <form id="bulk-form">
+                    <div class="form-group">
+                        <label>Import Type</label>
+                        <select name="type" id="bulk-type" required>
+                            <option value="courses">Courses</option>
+                            <option value="sections">Sections</option>
+                            <option value="simulations">Simulations</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>JSON Array</label>
+                        <textarea name="data" id="bulk-data"
+                            placeholder='[{"id": "aws", "title": "AWS", "icon_class": "fa-brands fa-aws"}]'></textarea>
+                    </div>
+                    <button type="submit"><i class="fas fa-upload"></i> Import Data</button>
+                    <div class="status" id="bulk-status"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://learning-platform-api.sabareeshrao.workers.dev';
+        let coursesCache = [];
+        let sectionsCache = {};
+
+        // Utility: Show status message
+        function showStatus(elementId, success, message) {
+            const el = document.getElementById(elementId);
+            el.className = `status ${success ? 'success' : 'error'}`;
+            el.textContent = message;
+        }
+
+        // Load courses for dropdowns
+        async function loadCourses() {
+            try {
+                const res = await fetch(`${API_BASE}/api/courses`);
+                coursesCache = await res.json();
+
+                const selects = ['section-course-select', 'sim-course-select', 'bulk-course-select'];
+                selects.forEach(selectId => {
+                    const select = document.getElementById(selectId);
+                    if (!select) return;
+                    select.innerHTML = '<option value="">Select a course</option>';
+                    coursesCache.forEach(course => {
+                        const opt = document.createElement('option');
+                        opt.value = course.id;
+                        opt.textContent = course.title;
+                        select.appendChild(opt);
+                    });
+                });
+            } catch (err) {
+                console.error('Failed to load courses:', err);
+            }
+        }
+
+        // Load sections for a course (generic)
+        async function loadSectionsFor(courseId, selectId) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+
+            if (!courseId) {
+                select.innerHTML = '<option value="">Select a course first</option>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/api/courses/${courseId}`);
+                const data = await res.json();
+                sectionsCache[courseId] = data.sections || [];
+
+                select.innerHTML = '<option value="">Select a section</option>';
+                (data.sections || []).forEach(section => {
+                    const opt = document.createElement('option');
+                    opt.value = section.id;
+                    opt.textContent = section.title;
+                    select.appendChild(opt);
+                });
+            } catch (err) {
+                console.error('Failed to load sections:', err);
+            }
+        }
+
+        // Load sections for a course
+        async function loadSections(courseId) {
+            if (!courseId) {
+                document.getElementById('sim-section-select').innerHTML = '<option value="">Select a course first</option>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/api/courses/${courseId}`);
+                const data = await res.json();
+                sectionsCache[courseId] = data.sections || [];
+
+                const select = document.getElementById('sim-section-select');
+                select.innerHTML = '<option value="">Select a section</option>';
+                (data.sections || []).forEach(section => {
+                    const opt = document.createElement('option');
+                    opt.value = section.id;
+                    opt.textContent = section.title;
+                    select.appendChild(opt);
+                });
+            } catch (err) {
+                console.error('Failed to load sections:', err);
+            }
+        }
+
+        // Course select change handlers
+        document.getElementById('sim-course-select').addEventListener('change', (e) => {
+            loadSectionsFor(e.target.value, 'sim-section-select');
+        });
+
+        document.getElementById('bulk-course-select').addEventListener('change', (e) => {
+            loadSectionsFor(e.target.value, 'bulk-section-select');
+        });
+
+        // Form: Add Course
+        document.getElementById('course-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                id: form.id.value,
+                title: form.title.value,
+                icon_class: form.icon_class.value,
+                display_order: parseInt(form.display_order.value) || 0
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/courses`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+
+                if (res.ok) {
+                    showStatus('course-status', true, 'Course added successfully!');
+                    form.reset();
+                    loadCourses(); // Refresh dropdowns
+                } else {
+                    showStatus('course-status', false, result.error || 'Failed to add course');
+                }
+            } catch (err) {
+                showStatus('course-status', false, err.message);
+            }
+        });
+
+        // Form: Add Section
+        document.getElementById('section-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                id: form.id.value,
+                course_id: form.course_id.value,
+                title: form.title.value,
+                display_order: parseInt(form.display_order.value) || 0
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/sections`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+
+                if (res.ok) {
+                    showStatus('section-status', true, 'Section added successfully!');
+                    form.reset();
+                } else {
+                    showStatus('section-status', false, result.error || 'Failed to add section');
+                }
+            } catch (err) {
+                showStatus('section-status', false, err.message);
+            }
+        });
+
+        // Form: Add Simulation with File Upload
+        document.getElementById('simulation-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const fileInput = form.querySelector('input[type="file"]');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showStatus('simulation-status', false, 'Please select a file');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('course_id', form.course_id.value);
+            formData.append('section_id', form.section_id.value);
+            formData.append('title', form.title.value);
+            formData.append('slug', form.slug.value || '');
+            formData.append('has_simulation', form.has_simulation.checked ? '1' : '0');
+
+            const progressBar = document.getElementById('sim-progress');
+            progressBar.classList.add('active');
+            progressBar.querySelector('.progress-bar-fill').style.width = '50%';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/upload-simulation`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+
+                progressBar.querySelector('.progress-bar-fill').style.width = '100%';
+
+                if (res.ok) {
+                    showStatus('simulation-status', true, `Uploaded successfully! Path: ${result.file_path}`);
+                    form.reset();
+                } else {
+                    showStatus('simulation-status', false, result.error || 'Failed to upload');
+                }
+            } catch (err) {
+                showStatus('simulation-status', false, err.message);
+            } finally {
+                setTimeout(() => {
+                    progressBar.classList.remove('active');
+                    progressBar.querySelector('.progress-bar-fill').style.width = '0%';
+                }, 1000);
+            }
+        });
+
+        // Form: Bulk File Upload
+        document.getElementById('bulk-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const filesInput = form.querySelector('input[type="file"]');
+            const files = filesInput.files;
+
+            if (!files.length) {
+                showStatus('bulk-upload-status', false, 'Please select files');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('course_id', form.course_id.value);
+            formData.append('section_id', form.section_id.value);
+
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+
+            const progressBar = document.getElementById('bulk-upload-progress');
+            progressBar.classList.add('active');
+            progressBar.querySelector('.progress-bar-fill').style.width = '30%';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/bulk-upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+
+                progressBar.querySelector('.progress-bar-fill').style.width = '100%';
+
+                if (res.ok) {
+                    showStatus('bulk-upload-status', true, `Uploaded ${result.uploaded} files successfully!`);
+                    form.reset();
+                } else {
+                    showStatus('bulk-upload-status', false, result.error || 'Failed to upload');
+                }
+            } catch (err) {
+                showStatus('bulk-upload-status', false, err.message);
+            } finally {
+                setTimeout(() => {
+                    progressBar.classList.remove('active');
+                    progressBar.querySelector('.progress-bar-fill').style.width = '0%';
+                }, 1000);
+            }
+        });
+
+        // Form: Bulk Import
+        document.getElementById('bulk-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const type = form.type.value;
+
+            let data;
+            try {
+                data = JSON.parse(form.data.value);
+            } catch (err) {
+                showStatus('bulk-status', false, 'Invalid JSON format');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/bulk-import`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type, items: data })
+                });
+                const result = await res.json();
+
+                if (res.ok) {
+                    showStatus('bulk-status', true, `Imported ${result.inserted} items successfully!`);
+                    form.reset();
+                    loadCourses();
+                } else {
+                    showStatus('bulk-status', false, result.error || 'Failed to import');
+                }
+            } catch (err) {
+                showStatus('bulk-status', false, err.message);
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCourses();
+        });
+    </script>
+</body>
+
+</html>

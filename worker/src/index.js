@@ -67,12 +67,6 @@ export default {
         return await handleGetRecent(limit, env, corsHeaders);
       }
 
-      // 7. Get all courses overview
-      // GET /api/courses
-      if (path === '/api/courses') {
-        return await handleGetAllCourses(env, corsHeaders);
-      }
-
       // 8. Serve simulation HTML from R2
       // GET /simulations/*
       if (path.startsWith('/simulations/')) {
@@ -502,6 +496,330 @@ async function handleServeSimulation(path, env, corsHeaders) {
       'Content-Security-Policy': "default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; frame-ancestors *;",
     }
   });
+}
+
+// ===== ADMIN HANDLER FUNCTIONS =====
+
+/**
+ * POST /api/admin/courses
+ * Add a new course
+ */
+async function handleAdminAddCourse(data, env, corsHeaders) {
+  const { id, title, icon_class, display_order = 0 } = data;
+
+  if (!id || !title || !icon_class) {
+    return jsonResponse({ error: 'Missing required fields: id, title, icon_class' }, 400, corsHeaders);
+  }
+
+  try {
+    await env.DB.prepare(`
+      INSERT INTO courses (id, title, icon_class, display_order, is_active)
+      VALUES (?, ?, ?, ?, 1)
+    `).bind(id, title, icon_class, display_order).run();
+
+    // Invalidate cache
+    await env.KV.delete('courses:all');
+
+    return jsonResponse({ success: true, id }, 201, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+/**
+ * POST /api/admin/sections
+ * Add a new section to a course
+ */
+async function handleAdminAddSection(data, env, corsHeaders) {
+  const { id, course_id, title, display_order = 0 } = data;
+
+  if (!id || !course_id || !title) {
+    return jsonResponse({ error: 'Missing required fields: id, course_id, title' }, 400, corsHeaders);
+  }
+
+  try {
+    await env.DB.prepare(`
+      INSERT INTO sections (id, course_id, title, display_order)
+      VALUES (?, ?, ?, ?)
+    `).bind(id, course_id, title, display_order).run();
+
+    // Invalidate course cache
+    await env.KV.delete(`metadata:${course_id}`);
+
+    return jsonResponse({ success: true, id }, 201, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+/**
+ * POST /api/admin/simulations
+ * Add a new simulation
+ */
+async function handleAdminAddSimulation(data, env, corsHeaders) {
+  const { id, section_id, course_id, slug, title, file_path, has_simulation = 0, display_order = 0 } = data;
+
+  if (!id || !section_id || !course_id || !slug || !title || !file_path) {
+    return jsonResponse({ error: 'Missing required fields' }, 400, corsHeaders);
+  }
+
+  try {
+    await env.DB.prepare(`
+      INSERT INTO simulations (id, section_id, course_id, slug, title, file_path, has_simulation, display_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(id, section_id, course_id, slug, title, file_path, has_simulation, display_order).run();
+
+    // Invalidate caches
+    await env.KV.delete(`metadata:${course_id}`);
+    await env.KV.delete('recent:all');
+
+    return jsonResponse({ success: true, id }, 201, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+/**
+ * POST /api/admin/bulk-import
+ * Bulk insert courses, sections, or simulations
+ */
+async function handleAdminBulkImport(data, env, corsHeaders) {
+  const { type, items } = data;
+
+  if (!type || !items || !Array.isArray(items)) {
+    return jsonResponse({ error: 'Invalid request: need type and items array' }, 400, corsHeaders);
+  }
+
+  let inserted = 0;
+  const errors = [];
+
+  try {
+    for (const item of items) {
+      try {
+        if (type === 'courses') {
+          await env.DB.prepare(`
+            INSERT INTO courses (id, title, icon_class, display_order, is_active)
+            VALUES (?, ?, ?, ?, 1)
+          `).bind(item.id, item.title, item.icon_class, item.display_order || 0).run();
+        } else if (type === 'sections') {
+          await env.DB.prepare(`
+            INSERT INTO sections (id, course_id, title, display_order)
+            VALUES (?, ?, ?, ?)
+          `).bind(item.id, item.course_id, item.title, item.display_order || 0).run();
+        } else if (type === 'simulations') {
+          await env.DB.prepare(`
+            INSERT INTO simulations (id, section_id, course_id, slug, title, file_path, has_simulation, display_order)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          `).bind(item.id, item.section_id, item.course_id, item.slug, item.title, item.file_path, item.has_simulation || 0, item.display_order || 0).run();
+        }
+        inserted++;
+      } catch (itemErr) {
+        errors.push({ item: item.id, error: itemErr.message });
+      }
+    }
+
+    // Invalidate all relevant caches
+    await env.KV.delete('courses:all');
+    await env.KV.delete('recent:all');
+
+    return jsonResponse({ success: true, inserted, errors }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+/**
+ * POST /api/admin/upload-simulation
+ * Upload single simulation file to R2 and create D1 record
+ */
+async function handleAdminUploadSimulation(request, env, corsHeaders) {
+  try {
+    const formData = await request.formData();
+    const file = formData.get('file');
+    const course_id = formData.get('course_id');
+    const section_id = formData.get('section_id');
+    const title = formData.get('title');
+    let slug = formData.get('slug');
+    const has_simulation = formData.get('has_simulation') === '1' ? 1 : 0;
+
+    if (!file || !course_id || !section_id || !title) {
+      return jsonResponse({ error: 'Missing required fields' }, 400, corsHeaders);
+    }
+
+    // Generate slug from title if not provided
+    if (!slug) {
+      slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
+    // Generate unique ID
+    const id = `sim-${course_id}-${Date.now()}`;
+
+    // Build file path
+    const file_path = `simulations/${course_id}/${slug}/index.html`;
+
+    // Upload file to R2
+    const fileContent = await file.arrayBuffer();
+    await env.R2.put(file_path, fileContent, {
+      httpMetadata: { contentType: 'text/html' }
+    });
+
+    // Insert record to D1
+    await env.DB.prepare(`
+      INSERT INTO simulations (id, section_id, course_id, slug, title, file_path, has_simulation, display_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(id, section_id, course_id, slug, title, file_path, has_simulation, 0).run();
+
+    // Invalidate caches
+    await env.KV.delete(`metadata:${course_id}`);
+    await env.KV.delete('recent:all');
+
+    return jsonResponse({ success: true, id, file_path, slug }, 201, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+/**
+ * POST /api/admin/bulk-upload
+ * Upload multiple simulation files to R2 and create D1 records
+ */
+async function handleAdminBulkUpload(request, env, corsHeaders) {
+  try {
+    const formData = await request.formData();
+    const course_id = formData.get('course_id');
+    const section_id = formData.get('section_id');
+    const files = formData.getAll('files');
+
+    if (!course_id || !section_id || !files.length) {
+      return jsonResponse({ error: 'Missing required fields' }, 400, corsHeaders);
+    }
+
+    let uploaded = 0;
+    const errors = [];
+    const results = [];
+
+    for (const file of files) {
+      try {
+        // Extract title from filename (remove .html extension)
+        const filename = file.name;
+        const title = filename.replace(/\.html$/i, '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        const slug = filename.replace(/\.html$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const id = `sim-${course_id}-${Date.now()}-${uploaded}`;
+        const file_path = `simulations/${course_id}/${slug}/index.html`;
+
+        // Upload to R2
+        const fileContent = await file.arrayBuffer();
+        await env.R2.put(file_path, fileContent, {
+          httpMetadata: { contentType: 'text/html' }
+        });
+
+        // Insert to D1
+        await env.DB.prepare(`
+          INSERT INTO simulations (id, section_id, course_id, slug, title, file_path, has_simulation, display_order)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `).bind(id, section_id, course_id, slug, title, file_path, 1, uploaded).run();
+
+        results.push({ id, slug, file_path });
+        uploaded++;
+      } catch (fileErr) {
+        errors.push({ filename: file.name, error: fileErr.message });
+      }
+    }
+
+    // Invalidate caches
+    await env.KV.delete(`metadata:${course_id}`);
+    await env.KV.delete('recent:all');
+    await env.KV.delete('courses:all');
+
+    return jsonResponse({ success: true, uploaded, results, errors }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+async function handleAdminDeleteCourse(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    await env.DB.prepare('DELETE FROM courses WHERE id = ?').bind(id).run();
+
+    await env.KV.delete('courses:all');
+    await env.KV.delete(`metadata:${id}`);
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminUpdateCourse(data, env, corsHeaders) {
+  const { id, title, icon_class, display_order } = data;
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    await env.DB.prepare('UPDATE courses SET title = ?, icon_class = ?, display_order = ? WHERE id = ?')
+      .bind(title, icon_class, display_order, id).run();
+
+    await env.KV.delete('courses:all');
+    await env.KV.delete(`metadata:${id}`);
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminDeleteSection(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    // Get course_id for cache invalidation
+    const section = await env.DB.prepare('SELECT course_id FROM sections WHERE id = ?').bind(id).first();
+    if (!section) return jsonResponse({ error: 'Section not found' }, 404, corsHeaders);
+
+    await env.DB.prepare('DELETE FROM sections WHERE id = ?').bind(id).run();
+
+    // Also delete simulations in this section? For now keeping it simple, foreign keys might handle cascade if set, otherwise orphans.
+    // Assuming simple delete.
+
+    await env.KV.delete(`metadata:${section.course_id}`);
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminUpdateSection(data, env, corsHeaders) {
+  const { id, title, display_order } = data;
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    const section = await env.DB.prepare('SELECT course_id FROM sections WHERE id = ?').bind(id).first();
+    if (!section) return jsonResponse({ error: 'Section not found' }, 404, corsHeaders);
+
+    await env.DB.prepare('UPDATE sections SET title = ?, display_order = ? WHERE id = ?')
+      .bind(title, display_order, id).run();
+
+    await env.KV.delete(`metadata:${section.course_id}`);
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminDeleteSimulation(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    const sim = await env.DB.prepare('SELECT course_id FROM simulations WHERE id = ?').bind(id).first();
+    if (!sim) return jsonResponse({ error: 'Simulation not found' }, 404, corsHeaders);
+
+    await env.DB.prepare('DELETE FROM simulations WHERE id = ?').bind(id).run();
+
+    await env.KV.delete(`metadata:${sim.course_id}`);
+    await env.KV.delete('recent:all');
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminUpdateSimulation(data, env, corsHeaders) {
+  const { id, title } = data; // Only allowing title update for now
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    const sim = await env.DB.prepare('SELECT course_id FROM simulations WHERE id = ?').bind(id).first();
+    if (!sim) return jsonResponse({ error: 'Simulation not found' }, 404, corsHeaders);
+
+    await env.DB.prepare('UPDATE simulations SET title = ? WHERE id = ?').bind(title, id).run();
+
+    await env.KV.delete(`metadata:${sim.course_id}`);
+    await env.KV.delete('recent:all');
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
 }
 
 // ===== UTILITY FUNCTIONS =====
