@@ -31,28 +31,28 @@ export default {
 
       // 1. Get course structure (sections + simulations)
       // GET /api/courses/:courseId
-      if (path.match(/^\/api\/courses\/[a-z0-9-]+$/)) {
+      if (path.match(/^\/api\/courses\/[a-zA-Z0-9-]+$/)) {
         const courseId = path.split('/').pop();
         return await handleGetCourse(courseId, env, corsHeaders);
       }
 
       // 2. Get single simulation details
       // GET /api/simulations/:slug
-      if (path.match(/^\/api\/simulations\/[a-z0-9-]+$/)) {
+      if (path.match(/^\/api\/simulations\/[a-zA-Z0-9-]+$/)) {
         const slug = path.split('/').pop();
         return await handleGetSimulation(slug, env, corsHeaders);
       }
 
       // 3. Increment view count
       // POST /api/views/:simId
-      if (path.match(/^\/api\/views\/[a-z0-9-]+$/) && request.method === 'POST') {
+      if (path.match(/^\/api\/views\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
         const simId = path.split('/').pop();
         return await handleIncrementView(simId, env, corsHeaders);
       }
 
       // 4. Toggle like
       // POST /api/likes/:simId
-      if (path.match(/^\/api\/likes\/[a-z0-9-]+$/) && request.method === 'POST') {
+      if (path.match(/^\/api\/likes\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
         const simId = path.split('/').pop();
         const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
         return await handleToggleLike(simId, ip, env, corsHeaders);
@@ -110,19 +110,19 @@ export default {
       }
 
       // DELETE /api/admin/courses/:id (soft delete)
-      if (path.match(/^\/api\/admin\/courses\/[a-z0-9-]+$/) && request.method === 'DELETE') {
+      if (path.match(/^\/api\/admin\/courses\/[a-zA-Z0-9-]+$/) && request.method === 'DELETE') {
         const id = path.split('/').pop();
         return await handleAdminDeleteCourse(id, env, corsHeaders);
       }
 
       // POST /api/admin/courses/:id/restore
-      if (path.match(/^\/api\/admin\/courses\/[a-z0-9-]+\/restore$/) && request.method === 'POST') {
+      if (path.match(/^\/api\/admin\/courses\/[a-zA-Z0-9-]+\/restore$/) && request.method === 'POST') {
         const id = path.split('/')[4];
         return await handleAdminRestoreCourse(id, env, corsHeaders);
       }
 
       // DELETE /api/admin/courses/:id/permanent
-      if (path.match(/^\/api\/admin\/courses\/[a-z0-9-]+\/permanent$/) && request.method === 'DELETE') {
+      if (path.match(/^\/api\/admin\/courses\/[a-zA-Z0-9-]+\/permanent$/) && request.method === 'DELETE') {
         const id = path.split('/')[4];
         return await handleAdminPermanentDeleteCourse(id, env, corsHeaders);
       }
@@ -139,7 +139,7 @@ export default {
       }
 
       // DELETE /api/admin/sections/:id
-      if (path.match(/^\/api\/admin\/sections\/[a-z0-9-]+$/) && request.method === 'DELETE') {
+      if (path.match(/^\/api\/admin\/sections\/[a-zA-Z0-9-]+$/) && request.method === 'DELETE') {
         const id = path.split('/').pop();
         return await handleAdminDeleteSection(id, env, corsHeaders);
       }
@@ -151,7 +151,7 @@ export default {
       }
 
       // DELETE /api/admin/simulations/:id
-      if (path.match(/^\/api\/admin\/simulations\/[a-z0-9-]+$/) && request.method === 'DELETE') {
+      if (path.match(/^\/api\/admin\/simulations\/[a-zA-Z0-9-]+$/) && request.method === 'DELETE') {
         const id = path.split('/').pop();
         return await handleAdminDeleteSimulation(id, env, corsHeaders);
       }
@@ -170,6 +170,19 @@ export default {
             headers: {
               ...corsHeaders,
               'Content-Type': 'text/html',
+            }
+          });
+        }
+      }
+
+      // Serve admin-drag.js from R2
+      if (path === '/admin-drag.js') {
+        const object = await env.R2.get('admin-drag.js');
+        if (object) {
+          return new Response(object.body, {
+            headers: {
+              ...corsHeaders,
+              'Content-Type': 'application/javascript',
             }
           });
         }
@@ -376,7 +389,7 @@ async function handleGetCourse(courseId, env, corsHeaders) {
   if (results.length === 0) {
     // Check if course exists but has no data
     const courseCheck = await env.DB.prepare(`
-      SELECT id, title, icon_class, description FROM courses WHERE id = ? AND is_active = 1 AND c.is_deleted = 0
+      SELECT id, title, icon_class, description FROM courses WHERE id = ? AND is_active = 1 AND is_deleted = 0
     `).bind(courseId).first();
 
     if (courseCheck) {

@@ -3064,17 +3064,10 @@
 
                     try {
                         const courseData = await window.LearningAPI.cachedAPI.getCourse(courseId);
-                        console.log(`Course data for ${courseId}:`, courseData);  // DEBUG
-                        console.log('DIAGNOSIS - courseData:', courseData);  // DIAGNOSIS
-                        console.log('DIAGNOSIS - sections:', courseData?.sections);  // DIAGNOSIS
-                        console.log('DIAGNOSIS - sections.length:', courseData?.sections?.length);  // DIAGNOSIS
                         renderCourseView(courseData, containerId, title, iconClass, courseId);
                         return courseData.totalItems || 0;
                     } catch (error) {
                         console.error(`Failed to load ${courseId}:`, error);
-                        console.error('DIAGNOSIS - error object:', error);  // DIAGNOSIS
-                        console.error('DIAGNOSIS - error.message:', error?.message);  // DIAGNOSIS
-                        console.error('DIAGNOSIS - error type:', typeof error);  // DIAGNOSIS
                         container.innerHTML = `
                     <div class="course-header">
                         <div class="course-logo"><i class="${iconClass}"></i></div>
