@@ -710,6 +710,273 @@
 
         // ... Modals ...
 
+        async function handleEditCategory(e, id) {
+            e.preventDefault();
+            const f = e.target;
+            const data = { id, name: f.name.value, display_order: parseInt(f.display_order.value) || 0 };
+            try {
+                const res = await fetch(API_BASE + '/api/admin/categories', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) { showToast('Category updated'); closeModal(); loadData(); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
+        function openEditCategoryModal(id, name) {
+            const cat = allCategories.find(c => c.id === id);
+            const order = cat ? (cat.display_order || 0) : 0;
+            const html = `
+                <div class="modal-header"><h3>Edit Category</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div class="modal-body">
+                    <form id="edit-cat-form" onsubmit="handleEditCategory(event, '${id}')">
+                        <div class="form-group"><label>ID</label><input type="text" value="${id}" disabled></div>
+                        <div class="form-group"><label>Name *</label><input type="text" name="name" value="${esc(name)}" required></div>
+                        <div class="form-group"><label>Order</label><input type="number" name="display_order" value="${order}"><small>Lower numbers appear first</small></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn" onclick="closeModal()">Cancel</button>
+                    <button type="submit" form="edit-cat-form" class="btn btn-primary">Save</button>
+                </div>
+            `;
+            showModal(html);
+        }
+
+        function openAddCategoryModal() {
+            const orders = allCategories.map(c => c.display_order || 0);
+            const nextOrder = orders.length > 0 ? (Math.max(...orders) + 1) : 1;
+            const html = `
+                <div class="modal-header"><h3>Add Category</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div class="modal-body">
+                    <form id="add-cat-form" onsubmit="handleAddCategory(event)">
+                        <div class="form-group"><label>ID (unique, lowercase, no spaces) *</label><input type="text" name="id" required pattern="[a-z0-9-]+"></div>
+                        <div class="form-group"><label>Name *</label><input type="text" name="name" required></div>
+                        <div class="form-group"><label>Order</label><input type="number" name="display_order" value="${nextOrder}" readonly></div>
+                    </form>
+                </div>
+                <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button type="submit" form="add-cat-form" class="btn btn-primary">Create</button></div>
+            `;
+            showModal(html);
+        }
+
+        async function handleAddCategory(e) {
+            e.preventDefault();
+            const f = e.target;
+            const data = { id: f.id.value, name: f.name.value, display_order: parseInt(f.display_order.value) || 0 };
+            try {
+                const res = await fetch(API_BASE + '/api/admin/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) { showToast('Category created'); closeModal(); loadData(); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
+        async function deleteCategory(id) {
+            if (!confirm('Delete this category?')) return;
+            try {
+                const res = await fetch(API_BASE + '/api/admin/categories/' + id, { method: 'DELETE' });
+                if (res.ok) { showToast('Deleted'); loadData(); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
+        function openAddCourseModal(catId) {
+            // Filter courses by category to find max order in this specific category
+            const siblings = allCourses.filter(c => (c.category || 'skill') === catId);
+            const orders = siblings.map(c => c.display_order || 0);
+            const nextOrder = orders.length > 0 ? (Math.max(...orders) + 1) : 1;
+
+            const html = `
+                <div class="modal-header"><h3>Add Course</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div class="modal-body">
+                    <form id="add-course-form" onsubmit="handleAddCourse(event)">
+                        <div class="form-group"><label>ID (unique) *</label><input type="text" name="id" required></div>
+                        <div class="form-group"><label>Title *</label><input type="text" name="title" required></div>
+                        <div class="form-group"><label>Category</label><select name="category">${allCategories.map(c => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+                        <div class="form-group"><label>Icon Class</label><input type="text" name="icon_class" value="fas fa-book" placeholder="fas fa-book"></div>
+                        <div class="form-group"><label>Order</label><input type="number" name="display_order" value="${nextOrder}" readonly></div>
+                    </form>
+                </div>
+                <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button type="submit" form="add-course-form" class="btn btn-primary">Create</button></div>
+            `;
+            showModal(html);
+        }
+
+        async function handleAddCourse(e) {
+            e.preventDefault();
+            const f = e.target;
+            const data = { id: f.id.value, title: f.title.value, category: f.category.value, icon_class: f.icon_class.value, display_order: parseInt(f.display_order.value) || 0 };
+            try {
+                const res = await fetch(API_BASE + '/api/admin/courses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) { showToast('Course created'); closeModal(); loadData(); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
+        function openEditCourseModal(id) {
+            const c = allCourses.find(x => x.id === id);
+            if (!c) return;
+            const html = `
+                <div class="modal-header"><h3>Edit Course</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div class="modal-body">
+                    <form id="edit-course-form" onsubmit="handleEditCourse(event, '${id}')">
+                        <div class="form-group"><label>Title *</label><input type="text" name="title" value="${esc(c.title)}" required></div>
+                        <div class="form-group"><label>Category</label><select name="category">${allCategories.map(cat => `<option value="${cat.id}" ${cat.id === (c.category || 'skill') ? 'selected' : ''}>${esc(cat.name)}</option>`).join('')}</select></div>
+                        <div class="form-group"><label>Icon Class</label><input type="text" name="icon_class" value="${esc(c.icon_class || 'fas fa-book')}"></div>
+                        <div class="form-group"><label>Order</label><input type="number" name="display_order" value="${c.display_order || 0}"></div>
+                    </form>
+                </div>
+                <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button type="submit" form="edit-course-form" class="btn btn-primary">Save</button></div>
+            `;
+            showModal(html);
+        }
+
+        function openAddSectionModal(courseId) {
+            let nextOrder = 1;
+            if (currentCourseData && currentCourseData.sections) {
+                const orders = currentCourseData.sections.map(s => s.display_order || 0);
+                if (orders.length > 0) nextOrder = Math.max(...orders) + 1;
+            }
+
+            const html = `
+                <div class="modal-header"><h3>Add Section</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div class="modal-body">
+                    <form id="add-sec-form" onsubmit="handleAddSection(event, '${courseId}')">
+                        <div class="form-group"><label>Title *</label><input type="text" name="title" required></div>
+                        <div class="form-group"><label>Order</label><input type="number" name="display_order" value="${nextOrder}" readonly></div>
+                    </form>
+                </div>
+                <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button type="submit" form="add-sec-form" class="btn btn-primary">Create</button></div>
+            `;
+            showModal(html);
+        }
+
+        async function handleAddSection(e, courseId) {
+            e.preventDefault();
+            const f = e.target;
+            const data = { course_id: courseId, title: f.title.value, display_order: parseInt(f.display_order.value) || 0 };
+            try {
+                const res = await fetch(API_BASE + '/api/admin/sections', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) { showToast('Section created'); closeModal(); selectCourse(courseId); } // Reload content
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
+        function openEditSectionModal(id, title, order) {
+            const html = `
+                <div class="modal-header"><h3>Edit Section</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div class="modal-body">
+                    <form id="edit-sec-form" onsubmit="handleEditSection(event, '${id}')">
+                        <div class="form-group"><label>Title *</label><input type="text" name="title" value="${esc(title)}" required></div>
+                        <div class="form-group"><label>Order</label><input type="number" name="display_order" value="${order || 0}"></div>
+                    </form>
+                </div>
+                <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button type="submit" form="edit-sec-form" class="btn btn-primary">Save</button></div>
+            `;
+            showModal(html);
+        }
+
+        async function handleEditSection(e, id) {
+            e.preventDefault();
+            const f = e.target;
+            const data = { id, title: f.title.value, display_order: parseInt(f.display_order.value) || 0 };
+            try {
+                const res = await fetch(API_BASE + '/api/admin/sections', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) { showToast('Section updated'); closeModal(); if (currentCourse) selectCourse(currentCourse); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
+        async function deleteSection(id) {
+            if (!confirm('Delete this section?')) return;
+            try {
+                const res = await fetch(API_BASE + '/api/admin/sections/' + id, { method: 'DELETE' });
+                if (res.ok) { showToast('Deleted'); if (currentCourse) selectCourse(currentCourse); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
+        function openAddSimulationModal(sectionId) {
+            let nextOrder = 1;
+            if (currentCourseData && currentCourseData.sections) {
+                const sec = currentCourseData.sections.find(s => s.id === sectionId);
+                if (sec && sec.simulations) {
+                    const orders = sec.simulations.map(s => s.display_order || 0);
+                    if (orders.length > 0) nextOrder = Math.max(...orders) + 1;
+                }
+            }
+
+            const html = `
+                <div class="modal-header"><h3>Add Topic</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div class="modal-body">
+                    <form id="add-sim-form" onsubmit="handleAddSimulation(event, '${sectionId}')">
+                        <div class="form-group"><label>Title *</label><input type="text" name="title" required></div>
+                        <div class="form-group"><label>HTML File *</label><input type="file" name="file" accept=".html" required></div>
+                        <div class="form-group"><label>Metadata</label><small>Slug will be auto-generated from title</small></div>
+                        <div class="form-check"><input type="checkbox" name="has_simulation" value="1" checked><label>Has Simulation Content</label></div>
+                    </form>
+                </div>
+                <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button type="submit" form="add-sim-form" class="btn btn-primary">Upload</button></div>
+            `;
+            showModal(html);
+        }
+
+        async function handleAddSimulation(e, sectionId) {
+            e.preventDefault();
+            const f = e.target;
+            const formData = new FormData(f);
+            formData.append('course_id', currentCourse);
+            formData.append('section_id', sectionId);
+
+            showToast('Uploading...', 'success'); // Info tone ideally
+
+            try {
+                const res = await fetch(API_BASE + '/api/admin/upload-simulation', { method: 'POST', body: formData });
+                if (res.ok) { showToast('Topic added'); closeModal(); selectCourse(currentCourse); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
+        function openEditSimulationModal(id) {
+            // Find sim data
+            if (!currentCourseData) return;
+            let sim = null;
+            currentCourseData.sections.forEach(s => {
+                const found = s.simulations.find(x => x.id === id);
+                if (found) sim = found;
+            });
+            if (!sim) return;
+
+            const html = `
+                <div class="modal-header"><h3>Edit Topic</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+                <div class="modal-body">
+                    <form id="edit-sim-form" onsubmit="handleEditSimulation(event, '${id}')">
+                        <div class="form-group"><label>Title *</label><input type="text" name="title" value="${esc(sim.title)}" required></div>
+                    </form>
+                </div>
+                <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button type="submit" form="edit-sim-form" class="btn btn-primary">Save</button></div>
+            `;
+            showModal(html);
+        }
+
+        async function handleEditSimulation(e, id) {
+            e.preventDefault();
+            const f = e.target;
+            const data = { id, title: f.title.value };
+            try {
+                const res = await fetch(API_BASE + '/api/admin/simulations', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) { showToast('Updated'); closeModal(); selectCourse(currentCourse); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
+        async function deleteSimulation(id) {
+            if (!confirm('Delete this topic?')) return;
+            try {
+                const res = await fetch(API_BASE + '/api/admin/simulations/' + id, { method: 'DELETE' });
+                if (res.ok) { showToast('Deleted'); selectCourse(currentCourse); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error') }
+        }
+
         async function handleEditCourse(e, id) {
             e.preventDefault();
             const f = e.target, data = { id, title: f.title.value, category: f.category.value, icon_class: f.icon_class.value, display_order: parseInt(f.display_order.value) || 0 };
@@ -933,6 +1200,10 @@
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast(e.message, 'error'); }
         }
+
+
+        // Initialize
+        loadData();
     </script>
     <script src="./admin-drag.js" defer></script>
 </body>
