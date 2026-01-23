@@ -732,8 +732,8 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
             background-color: var(--bg-body);
             color: var(--text-primary);
@@ -875,6 +875,9 @@
             /* Remove any margins */
             min-width: 0;
             /* Prevent flex overflow */
+            position: relative;
+            /* For toggle button positioning */
+            transition: width 0.2s ease, padding 0.2s ease;
         }
 
         .sidebar-scroll-content {
@@ -1002,6 +1005,194 @@
             margin-bottom: 8px;
             padding-left: 12px;
             font-family: 'Plus Jakarta Sans', sans-serif;
+            /* Collapsible header styles */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding-right: 8px;
+            border-radius: var(--radius-sm);
+            transition: background-color 0.15s;
+        }
+
+        .sidebar-header:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-header-text {
+            flex: 1;
+        }
+
+        .sidebar-header-chevron {
+            width: 16px;
+            height: 16px;
+            opacity: 0.6;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-header.collapsed .sidebar-header-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .sidebar-menu.collapsed {
+            display: none;
+        }
+
+        /* Sidebar Toggle Button */
+        .sidebar-toggle {
+            display: none;
+            /* Hidden - replaced by resize handle */
+        }
+
+        /* ===== RESIZABLE SIDEBAR DIVIDERS ===== */
+
+        /* Main Sidebar Resize Handle - Always visible grip */
+        .sidebar-resize-handle {
+            position: absolute;
+            bottom: 80px;
+            right: -8px;
+            width: 16px;
+            height: 50px;
+            cursor: col-resize;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-resize-handle::before {
+            content: '⋮⋮';
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .sidebar-resize-handle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .sidebar-resize-handle:hover::before {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .sidebar-resize-handle.dragging {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        /* Prevent text selection while dragging */
+        body.resizing {
+            user-select: none;
+            cursor: col-resize !important;
+        }
+
+        body.resizing * {
+            cursor: col-resize !important;
+        }
+
+        /* Collapsed Sidebar State - minimal width */
+        .sidebar.collapsed {
+            width: 56px !important;
+            min-width: 56px !important;
+            padding: 24px 8px;
+        }
+
+        .sidebar.collapsed .sidebar-scroll-content,
+        .sidebar.collapsed .sidebar-search-box,
+        .sidebar.collapsed .theme-picker-btn,
+        .sidebar.collapsed .sidebar-header-text,
+        .sidebar.collapsed .sidebar-header-chevron,
+        .sidebar.collapsed .sidebar-item span {
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-header {
+            justify-content: center;
+            padding: 0;
+            margin: 16px 0 8px 0;
+        }
+
+        .sidebar.collapsed .sidebar-item {
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .sidebar.collapsed .sidebar-item i,
+        .sidebar.collapsed .sidebar-item svg {
+            margin: 0;
+        }
+
+        /* Chapter Sidebar Collapsed */
+        .chapter-sidebar.collapsed {
+            width: 0 !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+
+        /* Collapsible Section Headers in Course Content */
+        .chapter-section-header {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-color);
+            /* Use theme accent color for better contrast */
+            text-transform: uppercase;
+            /* Azure-style uppercase headers */
+            letter-spacing: 0.05em;
+            /* Slightly increased for uppercase */
+            margin-top: 24px;
+            /* Reduced from 32px */
+            margin-bottom: 8px;
+            /* Reduced from 16px */
+            padding: 10px 16px;
+            background: #FFFFFF;
+            /* White background for all themes */
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            /* Subtle gray border */
+            border-radius: 8px;
+            /* Rounded corners */
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            /* Uniform width for all sections */
+            box-sizing: border-box;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            /* Subtle shadow for depth */
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .chapter-section-header:hover {
+            background: #f8fafc;
+        }
+
+        .chapter-section-header-text {
+            flex: 1;
+        }
+
+        .chapter-section-chevron {
+            width: 16px;
+            height: 16px;
+            color: var(--text-secondary);
+            transition: transform 0.2s ease;
+            margin-left: auto;
+        }
+
+        .chapter-section-header.collapsed .chapter-section-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .chapter-section-items {
+            transition: all 0.2s ease;
+        }
+
+        .chapter-section-items.collapsed {
+            display: none;
         }
 
         .sidebar-header+.sidebar-menu .sidebar-item {
@@ -1212,8 +1403,8 @@
         .subject-card {
             flex: 0 0 240px;
             /* Increased from 200px */
-            height: 180px;
-            /* Increased from 150px */
+            height: 200px;
+            /* Increased from 180px to accommodate button */
             border-radius: var(--radius-md);
             padding: 20px;
             /* Increased padding */
@@ -1264,10 +1455,40 @@
             font-size: 11px;
             line-height: 1.4;
             display: -webkit-box;
-            -webkit-line-clamp: 3;
+            -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
             opacity: 0.9;
+        }
+
+        /* Start Learning Button for Subject Cards */
+        .subject-start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 12px;
+            background: rgba(255, 255, 255, 0.85);
+            color: inherit;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .subject-start-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .subject-start-btn i {
+            width: 14px;
+            height: 14px;
         }
 
         /* Color Variants with Richer Glass Opacity (0.78) */
@@ -1395,7 +1616,128 @@
             color: var(--primary-color);
         }
 
-        /* Table-like List Structure - Compact */
+        /* NEW: Recent Topics Card Design (Like Reference Image) */
+        .recent-topics-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .recent-topic-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .recent-topic-card:first-child {
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+
+        .recent-topic-card:last-child {
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            border-bottom: none;
+        }
+
+        .recent-topic-card:hover {
+            background: #f8fafc;
+        }
+
+        .recent-topic-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .recent-topic-badge {
+            min-width: 32px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #d97706;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            flex-shrink: 0;
+        }
+
+        .recent-topic-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .recent-topic-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #1e3a5f;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .recent-topic-chip i {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Topic Chip Color Variants */
+        .recent-topic-chip[data-subject="aws"] {
+            background: #FF9900;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="gcp"] {
+            background: #4285f4;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="azure"] {
+            background: #5865F2;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="linux"] {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="sql"] {
+            background: #9333ea;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="docker"] {
+            background: #0891b2;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="devops"] {
+            background: #e11d48;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="mito"] {
+            background: #7c3aed;
+            color: #ffffff;
+        }
+
+        /* Wrapper border for the list */
+        .recent-topics-list {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Table-like List Structure - Compact (keeping for backward compatibility) */
 
         .recent-table tr {
             border-bottom: none;
@@ -1635,38 +1977,105 @@
         }
 
         .course-container {
-            display: flex;
+            display: grid;
+            grid-template-columns: var(--chapter-sidebar-width, 300px) 12px 1fr;
             flex: 1;
             overflow: hidden;
-            /* Contains scroll */
-            padding: 0;
-            /* Removed padding to eliminate gutters (Top, Left, Right) */
-            gap: 0;
-            /* Remove gap to prevent white spaces */
             background: var(--bg-body);
-            max-width: none;
-            /* Remove max-width to fill available space */
             margin: 0;
             width: 100%;
             min-width: 0;
-            /* Prevent flex overflow */
+            height: calc(100vh - 72px);
         }
 
         /* Left: Chapter List */
         .chapter-sidebar {
-            width: 300px;
-            /* Reduced from 380px */
-            flex-shrink: 0;
             overflow-y: auto;
             padding: 12px;
-            /* Changed from padding-right only */
             background: var(--bg-body);
-            /* Match background to prevent gaps */
             margin: 0;
-            border-right: none;
-            /* Removed border - causes ugly line on colored themes */
             display: flex;
             flex-direction: column;
+            min-width: 0;
+            height: 100%;
+        }
+
+        /* Middle: Resize Handle - Full Height Splitter */
+        .chapter-resize-handle {
+            width: 12px;
+            height: 100%;
+            cursor: col-resize;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            transition: background-color 0.15s;
+        }
+
+        .chapter-resize-handle::before {
+            content: '⋮⋮';
+            font-size: 11px;
+            color: #94a3b8;
+            letter-spacing: 2px;
+        }
+
+        .chapter-resize-handle:hover {
+            background: #e2e8f0;
+        }
+
+        .chapter-resize-handle:hover::before {
+            color: #64748b;
+        }
+
+        .chapter-resize-handle.dragging {
+            background: #dbeafe;
+        }
+
+        .chapter-resize-handle.dragging::before {
+            color: #3b82f6;
+        }
+
+        /* Right: Content Viewer */
+        .viewer-pane {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-body);
+            min-width: 0;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Expand handle - shown when sidebar is hidden */
+        .chapter-expand-handle {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 60px;
+            cursor: pointer;
+            z-index: 35;
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chapter-expand-handle:hover {
+            background: #cbd5e1;
+        }
+
+        .chapter-expand-handle i,
+        .chapter-expand-handle svg {
+            width: 14px;
+            height: 14px;
+            color: #475569;
         }
 
         /* Search bar for course contents */
@@ -1818,23 +2227,6 @@
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
-        }
-
-        /* Right: Content Viewer */
-        .viewer-pane {
-            min-width: 50%;
-            flex: 1 1 auto;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            background: var(--bg-body);
-            /* Ensure background color */
-            width: 100%;
-            /* Fill available width */
-            max-width: 100%;
-            /* Prevent overflow */
-            height: 100%;
-            /* Ensure full height */
         }
 
         /* Empty Viewer Box */
@@ -2079,8 +2471,8 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
             margin: 0;
             padding: 0;
             z-index: 999;
@@ -2109,7 +2501,7 @@
             top: 60px !important;
             /* Below top bar */
             left: 0 !important;
-            width: 100vw !important;
+            width: 100% !important;
             height: calc(100vh - 60px) !important;
             z-index: 1000 !important;
             margin: 0 !important;
@@ -2529,17 +2921,14 @@
             min-height: calc(100vh - 72px) !important;
         }
 
-        /* Chapter sidebar fixed width */
+        /* Chapter sidebar - NO fixed width, let grid control it */
         .chapter-sidebar {
-            width: 300px !important;
-            flex-shrink: 0 !important;
             height: 100% !important;
             overflow-y: auto !important;
         }
 
         /* Viewer pane fills remaining space */
         .viewer-pane {
-            flex: 1 !important;
             display: flex !important;
             flex-direction: column !important;
             height: 100% !important;
@@ -2592,7 +2981,10 @@
 
             <div class="root-container">
                 <!-- LEFT SIDEBAR -->
-                <aside class="sidebar">
+                <aside class="sidebar" id="main-sidebar">
+                    <!-- Sidebar Resize Handle -->
+                    <div class="sidebar-resize-handle" id="sidebar-resize-handle"></div>
+
                     <div class="sidebar-search-box search-container">
                         <i data-lucide="search" width="16" height="16"></i>
                         <input type="text" id="service-search" placeholder="Search Services">
@@ -2604,7 +2996,7 @@
                     <div class="sidebar-scroll-content">
                         <ul class="sidebar-menu">
                             <li class="sidebar-item active" id="nav-home" onclick="switchProvider('home')">
-                                <i data-lucide="home"></i> Console Home
+                                <i data-lucide="home"></i> <span>Console Home</span>
                             </li>
                         </ul>
 
@@ -2619,7 +3011,7 @@
                     <!-- Theme Picker Button -->
                     <button class="theme-picker-btn" id="theme-picker-btn">
                         <i data-lucide="palette" width="16" height="16"></i>
-                        Choose Theme
+                        <span>Choose Theme</span>
                     </button>
 
                     <!-- Theme Picker Popover -->
@@ -2785,6 +3177,8 @@
                                             <div class="subject-icon"><i class="fa-brands fa-aws"></i></div>
                                             <div class="subject-title">AWS Cloud</div>
                                             <div class="subject-desc">Master EC2, S3, IAM, and cloud fundamentals.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
                                         </div>
                                     </div>
                                     <div class="subject-card card-gcp" onclick="switchProvider('gcp')">
@@ -2793,6 +3187,8 @@
                                             <div class="subject-title">Google Cloud</div>
                                             <div class="subject-desc">Learn Compute Engine, Cloud Storage, and IAM.
                                             </div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
                                         </div>
                                     </div>
                                     <div class="subject-card card-linux">
@@ -2800,8 +3196,9 @@
                                             <div class="subject-icon"><i class="fa-brands fa-linux"></i></div>
                                             <div class="subject-title">Linux Fundamentals</div>
                                             <div class="subject-desc">Understand Linux commands, file systems, and
-                                                permissions.
-                                            </div>
+                                                permissions.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
                                         </div>
                                     </div>
                                     <div class="subject-card card-sql" onclick="switchProvider('sql')">
@@ -2809,8 +3206,9 @@
                                             <div class="subject-icon"><i class="fa-solid fa-database"></i></div>
                                             <div class="subject-title">SQL Mastery</div>
                                             <div class="subject-desc">Learn databases, queries, and performance
-                                                optimization.
-                                            </div>
+                                                optimization.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
                                         </div>
                                     </div>
                                     <div class="subject-card card-docker">
@@ -2819,6 +3217,8 @@
                                             <div class="subject-title">Docker & Containers</div>
                                             <div class="subject-desc">Build, run, and manage containers efficiently.
                                             </div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
                                         </div>
                                     </div>
                                     <div class="subject-card card-devops">
@@ -2826,8 +3226,9 @@
                                             <div class="subject-icon"><i class="fa-solid fa-gears"></i></div>
                                             <div class="subject-title">DevOps Essentials</div>
                                             <div class="subject-desc">Learn CI/CD pipelines, automation, and best
-                                                practices.
-                                            </div>
+                                                practices.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
                                         </div>
                                     </div>
                                     <div class="subject-card card-backend">
@@ -2836,6 +3237,8 @@
                                             <div class="subject-title">Backend Systems</div>
                                             <div class="subject-desc">Understand APIs, servers, and backend
                                                 architecture.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
                                         </div>
                                     </div>
                                 </div>
@@ -2849,41 +3252,52 @@
                             <div class="lower-content-grid">
                                 <div class="recent-topics-column">
                                     <h3 class="section-heading"><i data-lucide="clock"></i> Recently Added Topics</h3>
-                                    <table class="recent-table">
-                                        <tbody>
-                                            <tr>
-                                                <td class="recent-col-title">EC2 Instances & Security Groups</td>
-                                                <td class="recent-col-meta" data-subject="aws"><span
-                                                        class="chip">AWS</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="recent-col-title">S3 Buckets, Policies, and Access Control
-                                                </td>
-                                                <td class="recent-col-meta" data-subject="aws"><span
-                                                        class="chip">AWS</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="recent-col-title">Linux File Permissions (chmod, chown,
-                                                    umask)</td>
-                                                <td class="recent-col-meta" data-subject="linux"><span
-                                                        class="chip">Linux</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="recent-col-title">SQL SELECT Queries and Filtering</td>
-                                                <td class="recent-col-meta" data-subject="sql"><span
-                                                        class="chip">SQL</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="recent-col-title">Docker Images and Containers Basics</td>
-                                                <td class="recent-col-meta" data-subject="docker"><span
-                                                        class="chip">Docker</span></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                    <div class="recent-topics-list" id="recent-topics-container">
+                                        <!-- Placeholder items - will be dynamically replaced -->
+                                        <div class="recent-topic-card" onclick="switchProvider('aws')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.1</span>
+                                                <span class="recent-topic-title">EC2 Instances & Security Groups</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="aws"><i
+                                                    data-lucide="book-open"></i> AWS Cloud</span>
+                                        </div>
+                                        <div class="recent-topic-card" onclick="switchProvider('aws')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.2</span>
+                                                <span class="recent-topic-title">S3 Buckets, Policies, and Access
+                                                    Control</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="aws"><i
+                                                    data-lucide="book-open"></i> AWS Cloud</span>
+                                        </div>
+                                        <div class="recent-topic-card" onclick="switchProvider('linux')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.3</span>
+                                                <span class="recent-topic-title">Linux File Permissions (chmod,
+                                                    chown)</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="linux"><i
+                                                    data-lucide="book-open"></i> Linux</span>
+                                        </div>
+                                        <div class="recent-topic-card" onclick="switchProvider('sql')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.4</span>
+                                                <span class="recent-topic-title">SQL SELECT Queries and Filtering</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="sql"><i
+                                                    data-lucide="book-open"></i> SQL</span>
+                                        </div>
+                                        <div class="recent-topic-card" onclick="switchProvider('docker')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.5</span>
+                                                <span class="recent-topic-title">Docker Images and Containers
+                                                    Basics</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="docker"><i
+                                                    data-lucide="book-open"></i> Docker</span>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="info-cards-column">
                                     <div class="info-card">
@@ -3032,6 +3446,205 @@
                 // Initialize Icons
                 lucide.createIcons();
 
+                // ===== RESIZABLE SIDEBAR FUNCTIONS =====
+
+                // Initialize main sidebar resize
+                function initSidebarResize() {
+                    const sidebar = document.getElementById('main-sidebar');
+                    const handle = document.getElementById('sidebar-resize-handle');
+
+                    if (!sidebar || !handle) return;
+
+                    let isResizing = false;
+                    let startX, startWidth;
+
+                    // Use default width (230px) - don't restore from localStorage
+
+                    handle.addEventListener('mousedown', (e) => {
+                        isResizing = true;
+                        startX = e.clientX;
+                        startWidth = sidebar.offsetWidth;
+                        document.body.classList.add('resizing');
+                        handle.classList.add('dragging');
+                        e.preventDefault();
+                    });
+
+                    document.addEventListener('mousemove', (e) => {
+                        if (!isResizing) return;
+
+                        const diff = e.clientX - startX;
+                        const newWidth = Math.max(60, Math.min(400, startWidth + diff));
+                        sidebar.style.width = newWidth + 'px';
+
+                        // Auto-collapse if very small
+                        if (newWidth <= 80) {
+                            sidebar.classList.add('collapsed');
+                        } else {
+                            sidebar.classList.remove('collapsed');
+                        }
+                    });
+
+                    document.addEventListener('mouseup', () => {
+                        if (isResizing) {
+                            isResizing = false;
+                            document.body.classList.remove('resizing');
+                            handle.classList.remove('dragging');
+                        }
+                    });
+                }
+                window.initSidebarResize = initSidebarResize;
+
+                // Initialize chapter sidebar resize (called after course loads)
+                function initChapterSidebarResize(courseId) {
+                    const container = document.getElementById(`course-container-${courseId}`);
+                    const sidebar = document.getElementById(`chapter-sidebar-${courseId}`);
+                    const handle = document.getElementById(`chapter-resize-${courseId}`);
+                    const expandBtn = document.getElementById(`chapter-expand-${courseId}`);
+
+                    if (!container || !sidebar || !handle) {
+                        console.error('Chapter resize init failed - missing elements:', {
+                            container: !!container,
+                            sidebar: !!sidebar,
+                            handle: !!handle
+                        });
+                        return;
+                    }
+
+                    console.log('Chapter resize initialized for:', courseId);
+
+                    let isResizing = false;
+                    let startX = 0;
+                    let startWidth = 0;
+
+                    // Set initial width via CSS variable
+                    container.style.setProperty('--chapter-sidebar-width', '300px');
+
+                    handle.addEventListener('mousedown', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        isResizing = true;
+                        startX = e.clientX;
+                        startWidth = sidebar.getBoundingClientRect().width;
+                        document.body.classList.add('resizing');
+                        handle.classList.add('dragging');
+                        console.log('Drag started:', { startX, startWidth });
+                    });
+
+                    document.addEventListener('mousemove', function (e) {
+                        if (!isResizing) return;
+
+                        const currentX = e.clientX;
+                        const diff = currentX - startX;
+                        let newWidth = startWidth + diff;
+
+                        // Clamp between 50px and 500px
+                        newWidth = Math.max(50, Math.min(500, newWidth));
+
+                        // Update CSS variable - this drives the grid column
+                        container.style.setProperty('--chapter-sidebar-width', newWidth + 'px');
+
+                        // Show/hide expand button
+                        if (newWidth <= 50 && expandBtn) {
+                            expandBtn.style.display = 'flex';
+                            container.style.setProperty('--chapter-sidebar-width', '0px');
+                        } else if (expandBtn) {
+                            expandBtn.style.display = 'none';
+                        }
+                    });
+
+                    document.addEventListener('mouseup', function () {
+                        if (isResizing) {
+                            isResizing = false;
+                            document.body.classList.remove('resizing');
+                            handle.classList.remove('dragging');
+
+                            const finalWidth = getComputedStyle(container).getPropertyValue('--chapter-sidebar-width');
+                            console.log('Drag ended. Final width:', finalWidth);
+                        }
+                    });
+
+                    // Initialize expand button as hidden
+                    if (expandBtn) {
+                        expandBtn.style.display = 'none';
+                    }
+                }
+                window.initChapterSidebarResize = initChapterSidebarResize;
+
+                // Expand chapter sidebar
+                function expandChapterSidebar(courseId) {
+                    const container = document.getElementById(`course-container-${courseId}`);
+                    const expandBtn = document.getElementById(`chapter-expand-${courseId}`);
+
+                    if (container) {
+                        container.style.setProperty('--chapter-sidebar-width', '300px');
+                    }
+                    if (expandBtn) {
+                        expandBtn.style.display = 'none';
+                    }
+                    if (window.lucide) lucide.createIcons();
+                }
+                window.expandChapterSidebar = expandChapterSidebar;
+
+                // Toggle sidebar category (course groups)
+                function toggleSidebarCategory(categoryId) {
+                    const header = document.getElementById(`sidebar-header-${categoryId}`);
+                    const menu = document.getElementById(`menu-${categoryId}`);
+
+                    if (header && menu) {
+                        header.classList.toggle('collapsed');
+                        menu.classList.toggle('collapsed');
+
+                        // Save collapsed state
+                        const collapsedCategories = JSON.parse(localStorage.getItem('collapsedCategories') || '{}');
+                        collapsedCategories[categoryId] = header.classList.contains('collapsed');
+                        localStorage.setItem('collapsedCategories', JSON.stringify(collapsedCategories));
+                    }
+                }
+                window.toggleSidebarCategory = toggleSidebarCategory;
+
+                // Toggle course section (within course content)
+                function toggleCourseSection(sectionId) {
+                    const header = document.getElementById(`header-${sectionId}`);
+                    const items = document.getElementById(`items-${sectionId}`);
+
+                    if (header && items) {
+                        header.classList.toggle('collapsed');
+                        items.classList.toggle('collapsed');
+
+                        // Save collapsed state
+                        const collapsedSections = JSON.parse(localStorage.getItem('collapsedSections') || '{}');
+                        collapsedSections[sectionId] = header.classList.contains('collapsed');
+                        localStorage.setItem('collapsedSections', JSON.stringify(collapsedSections));
+                    }
+                }
+                window.toggleCourseSection = toggleCourseSection;
+
+                // Restore collapsed states on page load
+                function restoreCollapsedStates() {
+                    // Restore category collapsed states
+                    const collapsedCategories = JSON.parse(localStorage.getItem('collapsedCategories') || '{}');
+                    Object.keys(collapsedCategories).forEach(catId => {
+                        if (collapsedCategories[catId]) {
+                            const header = document.getElementById(`sidebar-header-${catId}`);
+                            const menu = document.getElementById(`menu-${catId}`);
+                            if (header) header.classList.add('collapsed');
+                            if (menu) menu.classList.add('collapsed');
+                        }
+                    });
+
+                    // Restore section collapsed states
+                    const collapsedSections = JSON.parse(localStorage.getItem('collapsedSections') || '{}');
+                    Object.keys(collapsedSections).forEach(sectionId => {
+                        if (collapsedSections[sectionId]) {
+                            const header = document.getElementById(`header-${sectionId}`);
+                            const items = document.getElementById(`items-${sectionId}`);
+                            if (header) header.classList.add('collapsed');
+                            if (items) items.classList.add('collapsed');
+                        }
+                    });
+                }
+                window.restoreCollapsedStates = restoreCollapsedStates;
+
                 // --- DATA STRUCTURES (DEPRECATED - WILL BE REMOVED) ---
                 // Hardcoded data removed - now loaded from API
 
@@ -3102,7 +3715,16 @@
                     courseData.sections.forEach((section, sIdx) => {
                         const sectionNumber = sIdx + 1;
                         const sectionTitle = `Section ${sectionNumber}: ${section.title}`;
-                        chapterHtml += `<div class="chapter-section-header">${sectionTitle}</div>`;
+                        const sectionId = `section-${courseId}-${sIdx}`;
+
+                        // Section header with collapse toggle
+                        chapterHtml += `
+                            <div class="chapter-section-header" id="header-${sectionId}" onclick="toggleCourseSection('${sectionId}')">
+                                <span class="chapter-section-header-text">${sectionTitle}</span>
+                                <i data-lucide="chevron-down" class="chapter-section-chevron"></i>
+                            </div>
+                            <div class="chapter-section-items" id="items-${sectionId}">
+                        `;
 
                         section.items.forEach((item, iIdx) => {
                             const itemNumber = iIdx + 1;
@@ -3122,6 +3744,8 @@
                         </div>
                     `;
                         });
+
+                        chapterHtml += `</div>`; // Close chapter-section-items
                     });
 
                     const fullHtml = `
@@ -3129,8 +3753,8 @@
                     <div class="course-logo"><i class="${iconClass}"></i></div>
                     <div class="course-title">${title}</div>
                 </div>
-                <div class="course-container">
-                    <div class="chapter-sidebar">
+                <div class="course-container" id="course-container-${courseId}">
+                    <div class="chapter-sidebar" id="chapter-sidebar-${courseId}">
                         <div class="chapter-search-wrapper">
                             <i data-lucide="search" class="chapter-search-icon"></i>
                             <input type="text" class="chapter-search" placeholder="Search course contents..." 
@@ -3140,7 +3764,13 @@
                         </div>
                         <div class="chapter-content">${chapterHtml}</div>
                     </div>
+                    <!-- Chapter Sidebar Resize Handle - OUTSIDE sidebar -->
+                    <div class="chapter-resize-handle" id="chapter-resize-${courseId}" data-course-id="${courseId}"></div>
                     <div class="viewer-pane">
+                        <!-- Expand handle shown when sidebar is collapsed -->
+                        <div class="chapter-expand-handle" id="chapter-expand-${courseId}" onclick="expandChapterSidebar('${courseId}')" title="Expand sidebar">
+                            <i data-lucide="chevron-right"></i>
+                        </div>
                         <div class="viewer-screen" id="${viewerId}"></div>
                         <div class="viewer-action-bar">
                             <div class="action-left"></div>
@@ -3167,6 +3797,9 @@
                     container.innerHTML = fullHtml;
                     console.log('HTML inserted into container:', containerId, 'viewer-screen exists:', !!document.getElementById(viewerId));  // DEBUG
                     lucide.createIcons();
+
+                    // Initialize chapter sidebar resize for this course
+                    initChapterSidebarResize(courseId);
                 }
 
                 // --- CHAPTER INTERACTION ---
@@ -3570,7 +4203,7 @@
                             li.className = 'sidebar-item';
                             li.id = `nav-${course.id}`;
                             li.onclick = () => switchProvider(course.id);
-                            li.innerHTML = `<i class="${course.icon_class}"></i> ${course.title}`;
+                            li.innerHTML = `<i class="${course.icon_class}"></i> <span>${course.title}</span>`;
                             return li;
                         }
 
@@ -3584,7 +4217,7 @@
                             // We can synthesize 'Skill Based' if absolutely needed, but let's trust API.
                         }
 
-                        categories.forEach(cat => {
+                        categories.forEach((cat, catIndex) => {
                             // Filter courses for this category
                             const catCourses = courses.filter(c => (c.category || 'skill') === cat.id);
 
@@ -3594,7 +4227,12 @@
 
                             const header = document.createElement('div');
                             header.className = 'sidebar-header';
-                            header.textContent = cat.name;
+                            header.id = `sidebar-header-${cat.id}`;
+                            header.innerHTML = `
+                                <span class="sidebar-header-text">${cat.name}</span>
+                                <i data-lucide="chevron-down" class="sidebar-header-chevron"></i>
+                            `;
+                            header.onclick = () => toggleSidebarCategory(cat.id);
                             sidebarContainer.appendChild(header);
 
                             const ul = document.createElement('ul');
@@ -3611,6 +4249,12 @@
 
                         // Re-initialize Lucide icons for new elements
                         if (window.lucide) lucide.createIcons();
+
+                        // Restore collapsed states from localStorage
+                        restoreCollapsedStates();
+
+                        // Initialize main sidebar resize
+                        initSidebarResize();
 
                         // 3. Create view sections dynamically
                         const viewsContainer = document.getElementById('dynamic-course-views');
@@ -3636,19 +4280,39 @@
 
                         // 5. Load recent simulations
                         const recentData = await window.LearningAPI.cachedAPI.getRecentSimulations(5);
-                        const tableBody = document.querySelector('.recent-table tbody');
-                        if (tableBody && recentData) {
-                            tableBody.innerHTML = '';
-                            recentData.forEach(sim => {
-                                const row = document.createElement('tr');
-                                row.innerHTML = `
-                            <td class="recent-col-title">${sim.title}</td>
-                            <td class="recent-col-meta" data-subject="${sim.course_id}">
-                                <span class="chip">${sim.course_id.toUpperCase()}</span>
-                            </td>
-                        `;
-                                tableBody.appendChild(row);
+                        const recentContainer = document.getElementById('recent-topics-container');
+                        if (recentContainer && recentData) {
+                            recentContainer.innerHTML = '';
+                            recentData.forEach((sim, index) => {
+                                const card = document.createElement('div');
+                                card.className = 'recent-topic-card';
+                                // Add click handler to navigate to course
+                                card.onclick = () => switchProvider(sim.course_id.toLowerCase());
+                                // Format badge number (e.g., 1.1, 1.2, etc.)
+                                const badgeNum = `1.${index + 1}`;
+                                // Get course display name
+                                const courseNames = {
+                                    'aws': 'AWS Cloud',
+                                    'gcp': 'Google Cloud',
+                                    'azure': 'Azure',
+                                    'linux': 'Linux',
+                                    'sql': 'SQL',
+                                    'docker': 'Docker',
+                                    'devops': 'DevOps',
+                                    'mito': 'Mito'
+                                };
+                                const courseName = courseNames[sim.course_id.toLowerCase()] || sim.course_id;
+                                card.innerHTML = `
+                                    <div class="recent-topic-left">
+                                        <span class="recent-topic-badge">${badgeNum}</span>
+                                        <span class="recent-topic-title">${sim.title}</span>
+                                    </div>
+                                    <span class="recent-topic-chip" data-subject="${sim.course_id.toLowerCase()}"><i data-lucide="book-open"></i> ${courseName}</span>
+                                `;
+                                recentContainer.appendChild(card);
                             });
+                            // Re-initialize Lucide icons for the new elements
+                            if (window.lucide) lucide.createIcons();
                         }
 
                         console.log('Learning Platform ready!');

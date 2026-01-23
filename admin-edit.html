@@ -653,8 +653,8 @@
         async function loadData() {
             try {
                 const [cRes, catRes] = await Promise.all([
-                    fetch(API_BASE + '/api/courses'),
-                    fetch(API_BASE + '/api/categories')
+                    fetch(API_BASE + '/api/courses?t=' + Date.now()),
+                    fetch(API_BASE + '/api/categories?t=' + Date.now())
                 ]);
 
                 const cData = await cRes.json();
@@ -690,8 +690,8 @@
             if (window.initDragAndDrop) window.initDragAndDrop();
         }
 
-        async function selectCourse(id) {
-            if (currentCourse === id) return;
+        async function selectCourse(id, force = false) {
+            if (currentCourse === id && !force) return;
             currentCourse = id;
             // Optimization: Toggle active class without full re-render
             document.querySelectorAll('.course-item').forEach(el => el.classList.remove('active'));
@@ -702,7 +702,7 @@
             document.getElementById('main-title').innerHTML = '<i class="' + (course.icon_class || 'fas fa-book') + '"></i> ' + esc(course.title);
             document.getElementById('header-actions').innerHTML = '<button class="btn" onclick="openEditCourseModal(\'' + id + '\')"><i class="fas fa-edit"></i> Edit</button><button class="btn btn-primary" onclick="openAddSectionModal(\'' + id + '\')"><i class="fas fa-plus"></i> Add Section</button>';
             document.getElementById('main-content').innerHTML = '<div class="loading"><div class="spinner"></div> Loading...</div>';
-            try { const res = await fetch(API_BASE + '/api/courses/' + id); currentCourseData = await res.json(); renderContent() }
+            try { const res = await fetch(API_BASE + '/api/courses/' + id + '?t=' + Date.now()); currentCourseData = await res.json(); renderContent() }
             catch (e) { document.getElementById('main-content').innerHTML = '<div class="empty-state"><h3>Failed to Load</h3><button class="btn" onclick="selectCourse(\'' + id + '\')">Retry</button></div>' }
         }
 
@@ -855,7 +855,7 @@
             const data = { course_id: courseId, title: f.title.value, display_order: parseInt(f.display_order.value) || 0 };
             try {
                 const res = await fetch(API_BASE + '/api/admin/sections', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                if (res.ok) { showToast('Section created'); closeModal(); selectCourse(courseId); } // Reload content
+                if (res.ok) { showToast('Section created'); closeModal(); selectCourse(courseId, true); } // Reload content
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -880,7 +880,7 @@
             const data = { id, title: f.title.value, display_order: parseInt(f.display_order.value) || 0 };
             try {
                 const res = await fetch(API_BASE + '/api/admin/sections', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                if (res.ok) { showToast('Section updated'); closeModal(); if (currentCourse) selectCourse(currentCourse); }
+                if (res.ok) { showToast('Section updated'); closeModal(); if (currentCourse) selectCourse(currentCourse, true); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -889,7 +889,7 @@
             if (!confirm('Delete this section?')) return;
             try {
                 const res = await fetch(API_BASE + '/api/admin/sections/' + id, { method: 'DELETE' });
-                if (res.ok) { showToast('Deleted'); if (currentCourse) selectCourse(currentCourse); }
+                if (res.ok) { showToast('Deleted'); if (currentCourse) selectCourse(currentCourse, true); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -898,8 +898,8 @@
             let nextOrder = 1;
             if (currentCourseData && currentCourseData.sections) {
                 const sec = currentCourseData.sections.find(s => s.id === sectionId);
-                if (sec && sec.simulations) {
-                    const orders = sec.simulations.map(s => s.display_order || 0);
+                if (sec && sec.items) {
+                    const orders = sec.items.map(s => s.display_order || 0);
                     if (orders.length > 0) nextOrder = Math.max(...orders) + 1;
                 }
             }
@@ -911,6 +911,7 @@
                         <div class="form-group"><label>Title *</label><input type="text" name="title" required></div>
                         <div class="form-group"><label>HTML File *</label><input type="file" name="file" accept=".html" required></div>
                         <div class="form-group"><label>Metadata</label><small>Slug will be auto-generated from title</small></div>
+                        <input type="hidden" name="display_order" value="${nextOrder}">
                         <div class="form-check"><input type="checkbox" name="has_simulation" value="1" checked><label>Has Simulation Content</label></div>
                     </form>
                 </div>
@@ -926,30 +927,53 @@
             formData.append('course_id', currentCourse);
             formData.append('section_id', sectionId);
 
-            showToast('Uploading...', 'success'); // Info tone ideally
+            // Ensure display_order is explicitly set
+            const displayOrder = f.display_order ? f.display_order.value : '1';
+            if (!formData.get('display_order')) {
+                formData.set('display_order', displayOrder);
+            }
+
+            console.log('[ADD TOPIC] Sending display_order:', formData.get('display_order'));
+
+            showToast('Uploading...', 'success');
 
             try {
                 const res = await fetch(API_BASE + '/api/admin/upload-simulation', { method: 'POST', body: formData });
-                if (res.ok) { showToast('Topic added'); closeModal(); selectCourse(currentCourse); }
-                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
-            } catch (e) { showToast('Error', 'error') }
+                const d = await res.json();
+                if (res.ok) {
+                    console.log('[ADD TOPIC] Server response:', d);
+                    showToast('Topic added');
+                    closeModal();
+                    selectCourse(currentCourse, true);
+                }
+                else { showToast(d.error || 'Failed', 'error'); }
+            } catch (err) { showToast('Error: ' + err.message, 'error') }
         }
 
         function openEditSimulationModal(id) {
             // Find sim data
             if (!currentCourseData) return;
             let sim = null;
+            let sectionId = null;
             currentCourseData.sections.forEach(s => {
-                const found = s.simulations.find(x => x.id === id);
-                if (found) sim = found;
+                const found = s.items.find(x => x.id === id);
+                if (found) {
+                    sim = found;
+                    sectionId = s.id;
+                }
             });
             if (!sim) return;
+
+            // Get max order in this section for validation hint
+            const section = currentCourseData.sections.find(s => s.id === sectionId);
+            const maxOrder = section && section.items ? Math.max(...section.items.map(i => i.display_order || 0)) : 1;
 
             const html = `
                 <div class="modal-header"><h3>Edit Topic</h3><button class="modal-close" onclick="closeModal()">×</button></div>
                 <div class="modal-body">
                     <form id="edit-sim-form" onsubmit="handleEditSimulation(event, '${id}')">
-                        <div class="form-group"><label>Title *</label><input type="text" name="title" value="${esc(sim.title)}" required></div>
+                        <div class="form-group"><label>Title *</label><input type="text" name="title" value="${esc(sim.name)}" required></div>
+                        <div class="form-group"><label>Position (1-${maxOrder})</label><input type="number" name="display_order" value="${sim.display_order || 1}" min="1" max="${maxOrder}"><small>Change position within this section</small></div>
                     </form>
                 </div>
                 <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button type="submit" form="edit-sim-form" class="btn btn-primary">Save</button></div>
@@ -960,10 +984,17 @@
         async function handleEditSimulation(e, id) {
             e.preventDefault();
             const f = e.target;
-            const data = { id, title: f.title.value };
+            const data = {
+                id,
+                title: f.title.value,
+                display_order: parseInt(f.display_order.value) || 1
+            };
+
+            console.log('[EDIT TOPIC] Sending:', data);
+
             try {
                 const res = await fetch(API_BASE + '/api/admin/simulations', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                if (res.ok) { showToast('Updated'); closeModal(); selectCourse(currentCourse); }
+                if (res.ok) { showToast('Updated'); closeModal(); selectCourse(currentCourse, true); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -972,7 +1003,7 @@
             if (!confirm('Delete this topic?')) return;
             try {
                 const res = await fetch(API_BASE + '/api/admin/simulations/' + id, { method: 'DELETE' });
-                if (res.ok) { showToast('Deleted'); selectCourse(currentCourse); }
+                if (res.ok) { showToast('Deleted'); selectCourse(currentCourse, true); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -1034,7 +1065,7 @@
                         <div class="section-content">
                             <ul class="topic-list" data-section-id="${sec.id}">`;
 
-                    const sims = sec.simulations || [];
+                    const sims = sec.items || [];
                     sims.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
                     if (sims.length === 0) {
@@ -1044,7 +1075,7 @@
                             html += `<li class="topic-item draggable-topic" draggable="true" data-id="${sim.id}" data-section-id="${sec.id}">
                                 <i class="fas fa-grip-vertical drag-handle"></i>
                                 <div class="topic-info">
-                                    <div class="topic-title">${esc(sim.title)}</div>
+                                    <div class="topic-title">${esc(sim.name)}</div>
                                     <div class="topic-meta">${esc(sim.slug)}</div>
                                 </div>
                                 <div class="topic-actions">

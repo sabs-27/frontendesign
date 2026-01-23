@@ -740,6 +740,17 @@
             display: flex;
             margin: 0;
             padding: 0;
+
+            /* Render Gating: Start hidden, fade in when bootstrapped */
+            opacity: 0;
+            transition: opacity 0.2s ease-in;
+            visibility: hidden;
+            /* Prevent interaction */
+        }
+
+        body.app-loaded {
+            opacity: 1;
+            visibility: visible;
         }
 
         h1,
@@ -3839,6 +3850,21 @@
                     console.log('No data-link found, calling closeSimulation');  // DEBUG
                     closeSimulation(viewerId);
                 }
+
+                // --- URL STATE UPDATE ---
+                // Find parent section index/id
+                const itemsContainer = el.closest('.chapter-section-items');
+                let sectionId = null;
+                if (itemsContainer) {
+                    const headerId = itemsContainer.id.replace('items-', ''); // section-courseId-idx
+                    sectionId = headerId;
+                }
+
+                // Determine Course ID from sidebar parent
+                const courseId = sidebar.id.replace('chapter-sidebar-', '');
+
+                // Update URL
+                updateUrlState(courseId, sectionId, el.dataset.simId || el.dataset.slug);
             };
 
             // --- CHAPTER SEARCH FUNCTIONALITY ---
@@ -4064,8 +4090,17 @@
                 // Toggle Course View Class (Hides Footer & Expands Layout)
                 if (provider !== 'home') {
                     document.body.classList.add('is-course-view');
+                    // Update URL for course switch (only if not restoring full deep link)
+                    // If we are just switching provider, we clear section/topic
+                    // But we check if we are currently RESTORING state, if so, we don't overwrite with just course
+                    if (!window.isRestoringState) {
+                        updateUrlState(provider, null, null);
+                    }
                 } else {
                     document.body.classList.remove('is-course-view');
+                    if (!window.isRestoringState) {
+                        history.pushState(null, '', '#/'); // Home state
+                    }
                 }
 
                 // Update Footer with dynamic count
@@ -4076,6 +4111,119 @@
                     const count = window.courseItemCounts?.[provider] || 0;
                     footerSpan.textContent = `Course Contents: ${count}`;
                 }
+            }
+
+            // --- ROUTER & URL STATE MANAGEMENT ---
+            function updateUrlState(courseId, sectionId, topicId) {
+                if (!courseId || courseId === 'home') {
+                    history.pushState(null, '', '#/');
+                    return;
+                }
+
+                let hash = `#/course/${courseId}`;
+                if (sectionId) {
+                    // Extract index if it's the ID string
+                    // ID format: 'section-courseId-idx'
+                    // We just use the ID string for robustness or clean it up?
+                    // Let's use the full ID for exact matching on restore
+                    hash += `/section/${sectionId}`;
+                }
+                if (topicId) {
+                    hash += `/topic/${topicId}`;
+                }
+
+                history.pushState(null, '', hash);
+                // Save scroll position for main content?
+                // sessionStorage.setItem('scrollPos', ...);
+            }
+
+            async function restoreStateFromUrl() {
+                const hash = window.location.hash;
+                if (!hash || hash === '#/') return false;
+
+                // Format: #/course/<id>/section/<id>/topic/<id>
+                const parts = hash.split('/');
+                const courseIdx = parts.indexOf('course');
+                const sectionIdx = parts.indexOf('section');
+                const topicIdx = parts.indexOf('topic');
+
+                if (courseIdx === -1) return false;
+
+                const courseId = parts[courseIdx + 1];
+                if (!courseId) return false;
+
+                window.isRestoringState = true;
+                console.log('Restoring state for course:', courseId);
+
+                // 1. Switch Provider (Loads View)
+                switchProvider(courseId);
+
+                // Wait for content (it might be loaded via the main loop, we can just check DOM)
+                // Since main loop loads ALL courses, we just need to wait for the DOM element to exist/populate
+                // We'll poll briefly or assume main loop handles it.
+                // Actually, the main loop calls loadAndRenderCourse.
+
+                // 2. Section
+                if (sectionIdx !== -1) {
+                    const sectionId = parts[sectionIdx + 1];
+                    if (sectionId) {
+                        // Wait helper
+                        await waitForElement(`#header-${sectionId}`);
+                        const header = document.getElementById(`header-${sectionId}`);
+                        const items = document.getElementById(`items-${sectionId}`);
+                        if (header && items) {
+                            header.classList.remove('collapsed');
+                            items.classList.remove('collapsed');
+                            // Scroll section into view?
+                        }
+                    }
+                }
+
+                // 3. Topic
+                if (topicIdx !== -1) {
+                    const topicId = parts[topicIdx + 1];
+                    if (topicId) {
+                        // Find element by data-sim-id OR data-slug
+                        // Waiting might be needed
+                        await waitForElement(`[data-sim-id="${topicId}"], [data-slug="${topicId}"]`);
+
+                        const el = document.querySelector(`[data-sim-id="${topicId}"]`) || document.querySelector(`[data-slug="${topicId}"]`);
+                        if (el) {
+                            console.log('Restoring topic:', topicId);
+                            selectChapter(el);
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }
+                }
+
+                window.isRestoringState = false;
+                return true;
+            }
+
+            function waitForElement(selector) {
+                return new Promise(resolve => {
+                    if (document.querySelector(selector)) {
+                        return resolve(document.querySelector(selector));
+                    }
+
+                    const observer = new MutationObserver(mutations => {
+                        if (document.querySelector(selector)) {
+                            observer.disconnect();
+                            resolve(document.querySelector(selector));
+                        }
+                    });
+
+                    observer.observe(document.body, {
+                        childList: true,
+                        subtree: true
+                    });
+
+                    // Timeout fallback
+                    setTimeout(() => {
+                        observer.disconnect();
+                        resolve(null);
+                    }, 5000);
+                });
             }
 
             // --- CAROUSEL SCROLL LOGIC ---
@@ -4338,7 +4486,20 @@
                     }
                 }
 
-                document.querySelector('.footer span:first-child').textContent = 'Welcome Home';
+
+                // 6. Restore State from URL (Routing) - CRITICAL BOOT STEP
+                // We MUST do this BEFORE revealling the app to prevent "Home Flash"
+                const restored = await restoreStateFromUrl();
+
+                if (!restored) {
+                    // Only render Home if NO state was restored
+                    switchProvider('home');
+                    document.querySelector('.footer span:first-child').textContent = 'Welcome Home';
+                }
+
+                // 7. APP BOOTSTRAPPED - REVEAL UI
+                document.body.classList.add('app-loaded');
+                console.log('App Bootstrapped & Visible');
             });
 
         </script>
