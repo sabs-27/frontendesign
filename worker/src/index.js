@@ -73,12 +73,35 @@ export default {
         return await handleGetRecent(limit, env, corsHeaders);
       }
 
+      // 7. Get ALL categories
+      // GET /api/categories
+      if (path === '/api/categories' && request.method === 'GET') {
+        return await handleGetAllCategories(env, corsHeaders);
+      }
+
       // ===== ADMIN ROUTES =====
 
       // POST /api/admin/courses - Add new course
       if (path === '/api/admin/courses' && request.method === 'POST') {
         const data = await request.json();
         return await handleAdminAddCourse(data, env, corsHeaders);
+      }
+
+      // POST /api/admin/categories - Add new category
+      if (path === '/api/admin/categories' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAdminAddCategory(data, env, corsHeaders);
+      }
+
+      // DELETE /api/admin/categories/:id - Delete category
+      if (path.match(/^\/api\/admin\/categories\/[a-zA-Z0-9-]+$/) && request.method === 'DELETE') {
+        const id = path.split('/').pop();
+        return await handleAdminDeleteCategory(id, env, corsHeaders);
+      }
+
+      // SETUP: Create Categories Table
+      if (path === '/api/admin/setup-categories-table' && request.method === 'POST') {
+        return await handleSetupCategoriesTable(env, corsHeaders);
       }
 
       // POST /api/admin/sections - Add new section
@@ -110,26 +133,82 @@ export default {
       }
 
       // DELETE /api/admin/courses/:id (soft delete)
-      if (path.match(/^\/api\/admin\/courses\/[a-zA-Z0-9-]+$/) && request.method === 'DELETE') {
-        const id = path.split('/').pop();
+      if (path.match(/^\/api\/admin\/courses\/[a-zA-Z0-9%\._ -]+$/) && request.method === 'DELETE') {
+        const id = decodeURIComponent(path.split('/').pop());
         return await handleAdminDeleteCourse(id, env, corsHeaders);
       }
 
       // POST /api/admin/courses/:id/restore
-      if (path.match(/^\/api\/admin\/courses\/[a-zA-Z0-9-]+\/restore$/) && request.method === 'POST') {
-        const id = path.split('/')[4];
+      if (path.match(/^\/api\/admin\/courses\/[a-zA-Z0-9%\._ -]+\/restore$/) && request.method === 'POST') {
+        const id = decodeURIComponent(path.split('/')[4]);
         return await handleAdminRestoreCourse(id, env, corsHeaders);
       }
 
       // DELETE /api/admin/courses/:id/permanent
-      if (path.match(/^\/api\/admin\/courses\/[a-zA-Z0-9-]+\/permanent$/) && request.method === 'DELETE') {
-        const id = path.split('/')[4];
+      if (path.match(/^\/api\/admin\/courses\/[a-zA-Z0-9%\._ -]+\/permanent$/) && request.method === 'DELETE') {
+        const id = decodeURIComponent(path.split('/')[4]);
         return await handleAdminPermanentDeleteCourse(id, env, corsHeaders);
+      }
+
+      // GET /api/admin/categories/deleted
+      if (path === '/api/admin/categories/deleted' && request.method === 'GET') {
+        return await handleGetDeletedCategories(env, corsHeaders);
+      }
+
+      // POST /api/admin/categories/:id/restore
+      if (path.match(/^\/api\/admin\/categories\/[a-zA-Z0-9%\._ -]+\/restore$/) && request.method === 'POST') {
+        const id = decodeURIComponent(path.split('/')[4]);
+        return await handleAdminRestoreCategory(id, env, corsHeaders);
+      }
+
+      // POST /api/admin/categories/reorder
+      if (path === '/api/admin/categories/reorder' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAdminReorderCategories(data, env, corsHeaders);
+      }
+
+      // POST /api/admin/courses/reorder
+      if (path === '/api/admin/courses/reorder' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAdminReorderCourses(data, env, corsHeaders);
+      }
+
+      // DELETE /api/admin/categories/:id/permanent
+      if (path.match(/^\/api\/admin\/categories\/[a-zA-Z0-9%\._ -]+\/permanent$/) && request.method === 'DELETE') {
+        const id = decodeURIComponent(path.split('/')[4]);
+        return await handleAdminPermanentDeleteCategory(id, env, corsHeaders);
+      }
+
+      // POST /api/admin/migrate-categories-table (one-time)
+      if (path === '/api/admin/migrate-categories-table' && request.method === 'POST') {
+        return await handleMigrateCategoriesTable(env, corsHeaders);
+      }
+
+      // POST /api/admin/migrate-simulations-table (one-time)
+      if (path === '/api/admin/migrate-simulations-table' && request.method === 'POST') {
+        return await handleMigrateSimulationsTable(env, corsHeaders);
       }
 
       // GET /api/admin/courses/deleted
       if (path === '/api/admin/courses/deleted' && request.method === 'GET') {
         return await handleGetDeletedCourses(env, corsHeaders);
+      }
+
+      // GET /api/admin/simulations/deleted
+      if (path === '/api/admin/simulations/deleted' && request.method === 'GET') {
+        return await handleGetDeletedSimulations(env, corsHeaders);
+      }
+
+      // POST /api/admin/simulations/:id/restore
+      if (path.match(/^\/api\/admin\/simulations\/[a-zA-Z0-9%\._ -]+\/restore$/) && request.method === 'POST') {
+        const id = decodeURIComponent(path.split('/')[4]);
+        return await handleAdminRestoreSimulation(id, env, corsHeaders);
+      }
+
+      // DELETE /api/admin/simulations/:id/permanent
+      if (path.match(/^\/api\/admin\/simulations\/[a-zA-Z0-9%\._ -]+\/permanent$/) && request.method === 'DELETE') {
+        const id = decodeURIComponent(path.split('/')[4]);
+        return await handleAdminPermanentDeleteSimulation(id, env, corsHeaders);
       }
 
       // PUT /api/admin/courses - Update course
@@ -139,8 +218,8 @@ export default {
       }
 
       // DELETE /api/admin/sections/:id
-      if (path.match(/^\/api\/admin\/sections\/[a-zA-Z0-9-]+$/) && request.method === 'DELETE') {
-        const id = path.split('/').pop();
+      if (path.match(/^\/api\/admin\/sections\/[a-zA-Z0-9%\._ -]+$/) && request.method === 'DELETE') {
+        const id = decodeURIComponent(path.split('/').pop());
         return await handleAdminDeleteSection(id, env, corsHeaders);
       }
 
@@ -151,8 +230,8 @@ export default {
       }
 
       // DELETE /api/admin/simulations/:id
-      if (path.match(/^\/api\/admin\/simulations\/[a-zA-Z0-9-]+$/) && request.method === 'DELETE') {
-        const id = path.split('/').pop();
+      if (path.match(/^\/api\/admin\/simulations\/[a-zA-Z0-9%\._ -]+$/) && request.method === 'DELETE') {
+        const id = decodeURIComponent(path.split('/').pop());
         return await handleAdminDeleteSimulation(id, env, corsHeaders);
       }
 
@@ -160,6 +239,40 @@ export default {
       if (path === '/api/admin/simulations' && request.method === 'PUT') {
         const data = await request.json();
         return await handleAdminUpdateSimulation(data, env, corsHeaders);
+      }
+
+      // POST /api/admin/migrate-sections-table (one-time)
+      if (path === '/api/admin/migrate-sections-table' && request.method === 'POST') {
+        return await handleMigrateSectionsTable(env, corsHeaders);
+      }
+
+      // GET /api/admin/sections/deleted
+      if (path === '/api/admin/sections/deleted' && request.method === 'GET') {
+        return await handleGetDeletedSections(env, corsHeaders);
+      }
+
+      // POST /api/admin/sections/:id/restore
+      if (path.match(/^\/api\/admin\/sections\/[a-zA-Z0-9%\._ -]+\/restore$/) && request.method === 'POST') {
+        const id = decodeURIComponent(path.split('/')[4]);
+        return await handleAdminRestoreSection(id, env, corsHeaders);
+      }
+
+      // DELETE /api/admin/sections/:id/permanent
+      if (path.match(/^\/api\/admin\/sections\/[a-zA-Z0-9%\._ -]+\/permanent$/) && request.method === 'DELETE') {
+        const id = decodeURIComponent(path.split('/')[4]);
+        return await handleAdminPermanentDeleteSection(id, env, corsHeaders);
+      }
+
+      // POST /api/admin/sections/reorder
+      if (path === '/api/admin/sections/reorder' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAdminReorderSections(data, env, corsHeaders);
+      }
+
+      // POST /api/admin/simulations/reorder
+      if (path === '/api/admin/simulations/reorder' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAdminReorderSimulations(data, env, corsHeaders);
       }
 
       // Serve Admin.html from R2
@@ -1011,14 +1124,96 @@ async function handleAdminDeleteSection(id, env, corsHeaders) {
     const section = await env.DB.prepare('SELECT course_id FROM sections WHERE id = ?').bind(id).first();
     if (!section) return jsonResponse({ error: 'Section not found' }, 404, corsHeaders);
 
-    await env.DB.prepare('DELETE FROM sections WHERE id = ?').bind(id).run();
-
-    // Also delete simulations in this section? For now keeping it simple, foreign keys might handle cascade if set, otherwise orphans.
-    // Assuming simple delete.
+    await env.DB.prepare('UPDATE sections SET is_deleted = 1, deleted_at = (unixepoch()) WHERE id = ?').bind(id).run();
 
     await env.KV.delete(`metadata:${section.course_id}`);
     return jsonResponse({ success: true }, 200, corsHeaders);
   } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleMigrateSectionsTable(env, corsHeaders) {
+  try {
+    try {
+      await env.DB.prepare('ALTER TABLE sections ADD COLUMN is_deleted INTEGER DEFAULT 0').run();
+    } catch (e) { /* ignore */ }
+    try {
+      await env.DB.prepare('ALTER TABLE sections ADD COLUMN deleted_at INTEGER').run();
+    } catch (e) { /* ignore */ }
+    return jsonResponse({ success: true, message: 'Sections table migrated' }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleGetDeletedSections(env, corsHeaders) {
+  try {
+    const { results } = await env.DB.prepare(`
+      SELECT s.*, c.title as course_title 
+      FROM sections s
+      LEFT JOIN courses c ON s.course_id = c.id
+      WHERE s.is_deleted = 1 
+      ORDER BY s.deleted_at DESC
+    `).all();
+    return jsonResponse({ sections: results, count: results.length }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminRestoreSection(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    const section = await env.DB.prepare('SELECT course_id FROM sections WHERE id = ?').bind(id).first();
+    if (!section) return jsonResponse({ error: 'Section not found' }, 404, corsHeaders);
+
+    await env.DB.prepare('UPDATE sections SET is_deleted = 0, deleted_at = NULL WHERE id = ?').bind(id).run();
+    await env.KV.delete(`metadata:${section.course_id}`);
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminPermanentDeleteSection(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    const section = await env.DB.prepare('SELECT course_id FROM sections WHERE id = ?').bind(id).first();
+    await env.DB.prepare('DELETE FROM sections WHERE id = ?').bind(id).run();
+    if (section) await env.KV.delete(`metadata:${section.course_id}`);
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminReorderSections(data, env, corsHeaders) {
+  if (!Array.isArray(data)) return jsonResponse({ error: 'Expected array' }, 400, corsHeaders);
+  try {
+    const stmt = env.DB.prepare('UPDATE sections SET display_order = ? WHERE id = ?');
+    const batch = data.map(item => stmt.bind(item.display_order, item.id));
+    await env.DB.batch(batch);
+
+    // Invalidate cache for the course(s) involved
+    // Ideally pass course_id in payload or fetch it. For now, we might rely on UI reload or aggressive cache clearing.
+    // Optimization: find unique course_ids
+    // For simplicity, we won't batch invalidate here unless critical. The UI usually reloads.
+    // Actually, let's try to invalidate if course_id is provided in payload item
+    const courseIds = [...new Set(data.map(i => i.course_id).filter(Boolean))];
+    for (const cid of courseIds) {
+      await env.KV.delete(`metadata:${cid}`);
+    }
+
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminReorderSimulations(data, env, corsHeaders) {
+  if (!Array.isArray(data)) return jsonResponse({ error: 'Expected array' }, 400, corsHeaders);
+  try {
+    const stmt = env.DB.prepare('UPDATE simulations SET display_order = ? WHERE id = ?');
+    const batch = data.map(item => stmt.bind(item.display_order, item.id));
+    await env.DB.batch(batch);
+
+    const courseIds = [...new Set(data.map(i => i.course_id).filter(Boolean))];
+    for (const cid of courseIds) {
+      await env.KV.delete(`metadata:${cid}`);
+    }
+
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+
 }
 
 async function handleAdminUpdateSection(data, env, corsHeaders) {
@@ -1062,6 +1257,188 @@ async function handleAdminUpdateSimulation(data, env, corsHeaders) {
     await env.KV.delete(`metadata:${sim.course_id}`);
     await env.KV.delete('recent:all');
     return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+// ===== CATEGORY HANDLERS =====
+
+async function handleGetAllCategories(env, corsHeaders) {
+  try {
+    const { results } = await env.DB.prepare('SELECT * FROM categories WHERE is_deleted = 0 ORDER BY display_order, name').all();
+    return jsonResponse({ categories: results, count: results.length }, 200, corsHeaders);
+  } catch (err) {
+    if (err.message.includes('no such table')) {
+      return jsonResponse({ categories: [], count: 0 }, 200, corsHeaders);
+    }
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+async function handleMigrateSimulationsTable(env, corsHeaders) {
+  try {
+    try {
+      await env.DB.prepare('ALTER TABLE simulations ADD COLUMN is_deleted INTEGER DEFAULT 0').run();
+    } catch (e) { /* ignore */ }
+
+    try {
+      await env.DB.prepare('ALTER TABLE simulations ADD COLUMN deleted_at INTEGER').run();
+    } catch (e) { /* ignore */ }
+
+    return jsonResponse({ success: true, message: 'Simulations table migrated' }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+async function handleGetDeletedSimulations(env, corsHeaders) {
+  try {
+    const { results } = await env.DB.prepare(`
+      SELECT id, title, slug, file_path, course_id, section_id, deleted_at
+      FROM simulations
+      WHERE is_deleted = 1
+      ORDER BY deleted_at DESC
+    `).all();
+    return jsonResponse({ simulations: results, count: results.length }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+async function handleAdminRestoreSimulation(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    const sim = await env.DB.prepare('SELECT course_id FROM simulations WHERE id = ?').bind(id).first();
+    if (!sim) return jsonResponse({ error: 'Simulation not found' }, 404, corsHeaders);
+
+    await env.DB.prepare('UPDATE simulations SET is_deleted = 0, deleted_at = NULL WHERE id = ?').bind(id).run();
+
+    await env.KV.delete(`metadata:${sim.course_id}`);
+    await env.KV.delete('recent:all');
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminPermanentDeleteSimulation(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    const sim = await env.DB.prepare('SELECT course_id FROM simulations WHERE id = ?').bind(id).first();
+    if (!sim) return jsonResponse({ success: true }, 200, corsHeaders);
+
+    await env.DB.prepare('DELETE FROM simulations WHERE id = ?').bind(id).run();
+
+    await env.KV.delete(`metadata:${sim.course_id}`);
+    await env.KV.delete('recent:all');
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminAddCategory(data, env, corsHeaders) {
+  const { id, name, display_order = 0 } = data;
+  if (!id || !name) return jsonResponse({ error: 'Missing id or name' }, 400, corsHeaders);
+
+  const safeId = id.toLowerCase();
+  if (safeId !== id) return jsonResponse({ error: 'ID must be lowercase' }, 400, corsHeaders);
+
+  try {
+    await env.DB.prepare('INSERT INTO categories (id, name, display_order) VALUES (?, ?, ?)').bind(safeId, name, display_order).run();
+    return jsonResponse({ success: true, id: safeId }, 201, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminDeleteCategory(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    await env.DB.prepare('UPDATE categories SET is_deleted = 1, deleted_at = (unixepoch()) WHERE id = ?').bind(id).run();
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleGetDeletedCategories(env, corsHeaders) {
+  try {
+    const { results } = await env.DB.prepare('SELECT * FROM categories WHERE is_deleted = 1 ORDER BY deleted_at DESC').all();
+    return jsonResponse({ categories: results, count: results.length }, 200, corsHeaders);
+  } catch (err) {
+    if (err.message.includes('no such column')) {
+      return jsonResponse({ categories: [], count: 0, error: 'Migration needed' }, 200, corsHeaders);
+    }
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+async function handleAdminRestoreCategory(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    await env.DB.prepare('UPDATE categories SET is_deleted = 0, deleted_at = NULL WHERE id = ?').bind(id).run();
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminPermanentDeleteCategory(id, env, corsHeaders) {
+  if (!id) return jsonResponse({ error: 'Missing id' }, 400, corsHeaders);
+  try {
+    await env.DB.prepare('DELETE FROM categories WHERE id = ?').bind(id).run();
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminReorderCategories(data, env, corsHeaders) {
+  if (!Array.isArray(data)) return jsonResponse({ error: 'Expected array' }, 400, corsHeaders);
+  try {
+    const stmt = env.DB.prepare('UPDATE categories SET display_order = ? WHERE id = ?');
+    const batch = data.map(item => stmt.bind(item.display_order, item.id));
+    await env.DB.batch(batch);
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleAdminReorderCourses(data, env, corsHeaders) {
+  if (!Array.isArray(data)) return jsonResponse({ error: 'Expected array' }, 400, corsHeaders);
+  try {
+    const stmt = env.DB.prepare('UPDATE courses SET display_order = ? WHERE id = ?');
+    const batch = data.map(item => stmt.bind(item.display_order, item.id));
+    await env.DB.batch(batch);
+    await env.KV.delete('courses:all');
+    return jsonResponse({ success: true }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleMigrateCategoriesTable(env, corsHeaders) {
+  try {
+    try {
+      await env.DB.prepare('ALTER TABLE categories ADD COLUMN is_deleted INTEGER DEFAULT 0').run();
+    } catch (e) { /* ignore */ }
+    try {
+      await env.DB.prepare('ALTER TABLE categories ADD COLUMN deleted_at INTEGER').run();
+    } catch (e) { /* ignore */ }
+    return jsonResponse({ success: true, message: 'Categories table migrated' }, 200, corsHeaders);
+  } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+async function handleSetupCategoriesTable(env, corsHeaders) {
+  try {
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS categories (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        display_order INTEGER DEFAULT 0,
+        is_deleted INTEGER DEFAULT 0,
+        deleted_at INTEGER,
+        created_at INTEGER DEFAULT (unixepoch())
+      )
+    `).run();
+
+    await env.DB.prepare(`
+      INSERT OR IGNORE INTO categories (id, name)
+      SELECT DISTINCT category, 
+        CASE 
+          WHEN category = 'role' THEN 'Role Based' 
+          WHEN category = 'skill' THEN 'Skill Based' 
+          ELSE UPPER(SUBSTR(category, 1, 1)) || SUBSTR(category, 2) 
+        END 
+      FROM courses WHERE category IS NOT NULL
+    `).run();
+
+    return jsonResponse({ success: true, message: 'Categories table created and backfilled' }, 200, corsHeaders);
   } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
 }
 

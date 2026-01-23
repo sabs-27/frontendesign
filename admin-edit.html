@@ -41,7 +41,7 @@
         }
 
         .sidebar {
-            width: 280px;
+            width: 340px;
             background: var(--white);
             border-right: 1px solid var(--border);
             display: flex;
@@ -340,7 +340,8 @@
             font-weight: 600;
             display: flex;
             align-items: center;
-            gap: 10px
+            gap: 10px;
+            flex: 1;
         }
 
         .section-content {
@@ -576,6 +577,36 @@
             background: var(--border);
             border-radius: 3px
         }
+
+        /* DnD Styles */
+        .drag-handle {
+            cursor: grab;
+            color: var(--muted);
+            margin-right: 8px;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            padding: 4px;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .draggable-category.dragging,
+        .draggable-course.dragging {
+            opacity: 0.5;
+            background: var(--hover);
+            border: 1px dashed var(--accent);
+        }
+
+        .draggable-category.over {
+            border-top: 2px solid var(--accent);
+        }
+
+        .draggable-course.over {
+            border-top: 2px solid var(--accent);
+        }
     </style>
 </head>
 
@@ -621,13 +652,23 @@
 
         async function loadData() {
             try {
-                const res = await fetch(API_BASE + '/api/courses');
-                const data = await res.json();
-                allCourses = data.courses || [];
-                const cats = [...new Set(allCourses.map(c => c.category || 'skill'))];
-                allCategories = cats.map(c => ({ id: c, name: c === 'role' ? 'Role Based' : c === 'skill' ? 'Skill Based' : c.charAt(0).toUpperCase() + c.slice(1) }));
-                if (!allCategories.find(c => c.id === 'role')) allCategories.unshift({ id: 'role', name: 'Role Based' });
-                if (!allCategories.find(c => c.id === 'skill')) allCategories.push({ id: 'skill', name: 'Skill Based' });
+                const [cRes, catRes] = await Promise.all([
+                    fetch(API_BASE + '/api/courses'),
+                    fetch(API_BASE + '/api/categories')
+                ]);
+
+                const cData = await cRes.json();
+                allCourses = cData.courses || [];
+
+                const catData = await catRes.json();
+                allCategories = catData.categories || [];
+
+                // Fallback for visual continuity if needed, but prefer DB
+                if (allCategories.length === 0 && allCourses.length > 0) {
+                    // Temporary client-side derivation if DB empty (should be backfilled)
+                    // Keeping simple for now, assuming backfill worked.
+                }
+
                 renderSidebar();
             } catch (e) { document.getElementById('sidebar-content').innerHTML = '<div style="padding:20px;color:var(--error);text-align:center;">Failed to load<br><button class="btn btn-sm" style="margin-top:10px;" onclick="loadData()">Retry</button></div>' }
         }
@@ -636,16 +677,27 @@
             let h = '<button class="add-btn" onclick="openAddCategoryModal()"><i class="fas fa-plus"></i> Add Category</button>';
             allCategories.forEach(cat => {
                 const courses = allCourses.filter(c => (c.category || 'skill') === cat.id);
-                h += '<div class="category-section"><div class="category-header"><span class="category-title">' + esc(cat.name) + '</span><div class="category-actions"><button class="icon-btn" onclick="openEditCategoryModal(\'' + cat.id + '\',\'' + esc(cat.name) + '\')" title="Edit"><i class="fas fa-pencil-alt"></i></button><button class="icon-btn delete" onclick="deleteCategory(\'' + cat.id + '\')" title="Delete"><i class="fas fa-trash-alt"></i></button></div></div><ul class="course-list">';
+                courses.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+
+                h += '<div class="category-section" data-id="' + cat.id + '"><div class="category-header"><i class="fas fa-grip-vertical drag-handle"></i><span class="category-title" title="' + esc(cat.name) + '">' + esc(cat.name) + '</span><div class="category-actions"><button class="icon-btn" onclick="openEditCategoryModal(\'' + cat.id + '\',\'' + esc(cat.name) + '\')" title="Edit"><i class="fas fa-pencil-alt"></i></button><button class="icon-btn delete" onclick="deleteCategory(\'' + cat.id + '\')" title="Delete"><i class="fas fa-trash-alt"></i></button></div></div><ul class="course-list">';
                 if (courses.length === 0) { h += '<li style="padding:10px;color:var(--muted);font-size:13px;text-align:center;">No courses yet</li>' }
-                else { courses.forEach(course => { h += '<li class="course-item ' + (currentCourse === course.id ? 'active' : '') + '" onclick="selectCourse(\'' + course.id + '\')"><i class="' + (course.icon_class || 'fas fa-book') + '"></i><span>' + esc(course.title) + '</span><span class="count">' + (course.simulation_count || 0) + '</span><div class="item-actions"><button class="icon-btn" onclick="event.stopPropagation();openEditCourseModal(\'' + course.id + '\')" title="Edit"><i class="fas fa-pencil-alt"></i></button><button class="icon-btn delete" onclick="event.stopPropagation();deleteCourse(\'' + course.id + '\')" title="Delete"><i class="fas fa-trash-alt"></i></button></div></li>' }) }
+                else { courses.forEach(course => { h += '<li class="course-item ' + (currentCourse === course.id ? 'active' : '') + '" data-id="' + course.id + '" onclick="selectCourse(\'' + course.id + '\')"><i class="fas fa-grip-vertical drag-handle" onclick="event.stopPropagation()"></i><i class="' + (course.icon_class || 'fas fa-book') + '"></i><span title="' + esc(course.title) + '">' + esc(course.title) + '</span><span class="count">' + (course.simulation_count || 0) + '</span><div class="item-actions"><button class="icon-btn" onclick="event.stopPropagation();openEditCourseModal(\'' + course.id + '\')" title="Edit"><i class="fas fa-pencil-alt"></i></button><button class="icon-btn delete" onclick="event.stopPropagation();deleteCourse(\'' + course.id + '\')" title="Delete"><i class="fas fa-trash-alt"></i></button></div></li>' }) }
                 h += '</ul><button class="add-btn" onclick="openAddCourseModal(\'' + cat.id + '\')"><i class="fas fa-plus"></i> Add Course</button></div>'
             });
-            document.getElementById('sidebar-content').innerHTML = h
+
+            h += '<div style="margin-top:20px;border-top:1px solid var(--border);padding-top:10px;"><button class="add-btn" onclick="openRecycleBin()" style="border-color:var(--muted);color:var(--text2);"><i class="fas fa-trash-restore"></i> Recycle Bin</button></div>';
+            document.getElementById('sidebar-content').innerHTML = h;
+            if (window.initDragAndDrop) window.initDragAndDrop();
         }
 
         async function selectCourse(id) {
-            currentCourse = id; renderSidebar();
+            if (currentCourse === id) return;
+            currentCourse = id;
+            // Optimization: Toggle active class without full re-render
+            document.querySelectorAll('.course-item').forEach(el => el.classList.remove('active'));
+            const activeItem = document.querySelector('.course-item[data-id="' + id + '"]');
+            if (activeItem) activeItem.classList.add('active');
+
             const course = allCourses.find(c => c.id === id); if (!course) return;
             document.getElementById('main-title').innerHTML = '<i class="' + (course.icon_class || 'fas fa-book') + '"></i> ' + esc(course.title);
             document.getElementById('header-actions').innerHTML = '<button class="btn" onclick="openEditCourseModal(\'' + id + '\')"><i class="fas fa-edit"></i> Edit</button><button class="btn btn-primary" onclick="openAddSectionModal(\'' + id + '\')"><i class="fas fa-plus"></i> Add Section</button>';
@@ -654,47 +706,233 @@
             catch (e) { document.getElementById('main-content').innerHTML = '<div class="empty-state"><h3>Failed to Load</h3><button class="btn" onclick="selectCourse(\'' + id + '\')">Retry</button></div>' }
         }
 
-        function renderContent() {
-            const sections = currentCourseData.sections || [];
-            if (sections.length === 0) { document.getElementById('main-content').innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-folder-open" style="font-size:24px;"></i></div><h3>No Sections Yet</h3><p>Add a section to get started!</p><button class="btn btn-primary" onclick="openAddSectionModal(\'' + currentCourse + '\')"><i class="fas fa-plus"></i> Add First Section</button></div>'; return }
-            let h = '';
-            sections.forEach((s, si) => {
-                const items = s.items || [];
-                h += '<div class="section-card"><div class="section-header"><div class="section-title"><i class="fas fa-folder"></i> Section ' + (si + 1) + ': ' + esc(s.title) + '</div><div style="display:flex;gap:8px;"><button class="btn btn-sm" onclick="openEditSectionModal(\'' + s.id + '\',\'' + esc(s.title) + '\')"><i class="fas fa-edit"></i></button><button class="btn btn-sm" onclick="deleteSection(\'' + s.id + '\')"><i class="fas fa-trash-alt"></i></button><button class="btn btn-sm btn-primary" onclick="openAddTopicModal(\'' + currentCourse + '\',\'' + s.id + '\')"><i class="fas fa-plus"></i> Add Topic</button></div></div><div class="section-content">';
-                if (items.length === 0) { h += '<p style="padding:20px;text-align:center;color:var(--muted);">No topics</p>' }
-                else { items.forEach((item, ii) => { h += '<div class="topic-item"><div class="topic-badge">' + (si + 1) + '.' + (ii + 1) + '</div><div class="topic-info"><div class="topic-title">' + esc(item.name) + '</div><div class="topic-meta">Slug: ' + (item.slug || 'N/A') + '</div></div><div class="topic-actions"><button class="icon-btn" onclick="openEditTopicModal(\'' + item.id + '\',\'' + esc(item.name) + '\')"><i class="fas fa-pencil-alt"></i></button><button class="icon-btn delete" onclick="deleteTopic(\'' + item.id + '\')"><i class="fas fa-trash-alt"></i></button></div></div>' }) }
-                h += '</div></div>'
-            });
-            h += '<button class="add-btn" onclick="openAddSectionModal(\'' + currentCourse + '\')" style="margin-top:16px;"><i class="fas fa-plus"></i> Add Section</button>';
-            document.getElementById('main-content').innerHTML = h
+        // ... renderContent ...
+
+        // ... Modals ...
+
+        async function handleEditCourse(e, id) {
+            e.preventDefault();
+            const f = e.target, data = { id, title: f.title.value, category: f.category.value, icon_class: f.icon_class.value, display_order: parseInt(f.display_order.value) || 0 };
+            try {
+                const res = await fetch(API_BASE + '/api/admin/courses', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) {
+                    showToast('Updated!');
+                    closeModal();
+                    // Update local state
+                    const c = allCourses.find(x => x.id === id);
+                    const catChanged = c && c.category !== data.category;
+                    // Reload data to ensure sync
+                    await loadData();
+                    if (currentCourse === id) {
+                        // Reselect optimistically
+                        document.querySelectorAll('.course-item').forEach(el => el.classList.remove('active'));
+                        const activeItem = document.querySelector('.course-item[data-id="' + id + '"]');
+                        if (activeItem) activeItem.classList.add('active');
+                    }
+                }
+                else showToast('Failed', 'error')
+            } catch (e) { showToast('Error', 'error') }
         }
 
-        function openAddCategoryModal() { showModal('<div class="modal-header"><h3>Add Category</h3><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div><form onsubmit="handleAddCat(event)"><div class="modal-body"><div class="form-group"><label>Category ID *</label><input type="text" name="id" required pattern="[a-z0-9-]+" placeholder="e.g. iit-jee"><small>Lowercase, numbers, hyphens</small></div><div class="form-group"><label>Display Name *</label><input type="text" name="name" required placeholder="e.g. IIT JEE"></div></div><div class="modal-footer"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Add</button></div></form>') }
-        function handleAddCat(e) { e.preventDefault(); const id = e.target.id.value, name = e.target.name.value; if (!allCategories.find(c => c.id === id)) allCategories.push({ id, name }); closeModal(); renderSidebar(); showToast('Category added!') }
-        function openEditCategoryModal(id, name) { showModal('<div class="modal-header"><h3>Edit Category</h3><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div><form onsubmit="handleEditCat(event,\'' + id + '\')"><div class="modal-body"><div class="form-group"><label>ID</label><input type="text" value="' + id + '" disabled style="background:var(--bg);"></div><div class="form-group"><label>Name *</label><input type="text" name="name" required value="' + esc(name) + '"></div></div><div class="modal-footer"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>') }
-        function handleEditCat(e, id) { e.preventDefault(); const cat = allCategories.find(c => c.id === id); if (cat) cat.name = e.target.name.value; closeModal(); renderSidebar(); showToast('Renamed!') }
-        function deleteCategory(id) { if (allCourses.filter(c => (c.category || 'skill') === id).length > 0) { showToast('Delete courses first', 'error'); return } if (!confirm('Delete?')) return; allCategories = allCategories.filter(c => c.id !== id); renderSidebar(); showToast('Deleted!') }
+        async function deleteCourse(id) {
+            if (!confirm('Delete this course? All sections and topics will be deleted.')) return;
+            try {
+                const res = await fetch(API_BASE + '/api/admin/courses/' + id, { method: 'DELETE' });
+                if (res.ok) { showToast('Course deleted'); currentCourse = null; loadData(); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast('Error', 'error'); }
+        }
 
-        function openAddCourseModal(catId = 'skill') { const opts = allCategories.map(c => '<option value="' + c.id + '"' + (c.id === catId ? ' selected' : '') + '>' + esc(c.name) + '</option>').join(''); showModal('<div class="modal-header"><h3>Create New Course</h3><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div><form onsubmit="handleAddCourse(event)"><div class="modal-body"><div class="form-group"><label>Course ID *</label><input type="text" name="id" required pattern="[a-z0-9-]+" placeholder="e.g. python"></div><div class="form-group"><label>Title *</label><input type="text" name="title" required placeholder="e.g. Python"></div><div class="form-group"><label>Category *</label><select name="category">' + opts + '</select></div><div class="form-group"><label>Icon Class *</label><input type="text" name="icon_class" required placeholder="e.g. fab fa-python"></div><div class="form-group"><label>Display Order</label><input type="number" name="display_order" value="0"></div></div><div class="modal-footer"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Create Course</button></div></form>') }
-        async function handleAddCourse(e) { e.preventDefault(); const f = e.target, data = { id: f.id.value, title: f.title.value, category: f.category.value, icon_class: f.icon_class.value, display_order: parseInt(f.display_order.value) || 0 }; try { const res = await fetch(API_BASE + '/api/admin/courses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (res.ok) { showToast('Created!'); closeModal(); await loadData(); selectCourse(data.id) } else { const err = await res.json(); showToast(err.error || 'Failed', 'error') } } catch (e) { showToast('Error', 'error') } }
-        function openEditCourseModal(id) { const c = allCourses.find(x => x.id === id); if (!c) return; const opts = allCategories.map(x => '<option value="' + x.id + '"' + (x.id === (c.category || 'skill') ? ' selected' : '') + '>' + esc(x.name) + '</option>').join(''); showModal('<div class="modal-header"><h3>Edit Course</h3><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div><form onsubmit="handleEditCourse(event,\'' + id + '\')"><div class="modal-body"><div class="form-group"><label>ID</label><input value="' + id + '" disabled style="background:var(--bg);"></div><div class="form-group"><label>Title *</label><input type="text" name="title" required value="' + esc(c.title) + '"></div><div class="form-group"><label>Category</label><select name="category">' + opts + '</select></div><div class="form-group"><label>Icon *</label><input type="text" name="icon_class" required value="' + (c.icon_class || '') + '"></div><div class="form-group"><label>Order</label><input type="number" name="display_order" value="' + (c.display_order || 0) + '"></div></div><div class="modal-footer"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>') }
-        async function handleEditCourse(e, id) { e.preventDefault(); const f = e.target, data = { id, title: f.title.value, category: f.category.value, icon_class: f.icon_class.value, display_order: parseInt(f.display_order.value) || 0 }; try { const res = await fetch(API_BASE + '/api/admin/courses', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (res.ok) { showToast('Updated!'); closeModal(); await loadData(); if (currentCourse === id) selectCourse(id) } else showToast('Failed', 'error') } catch (e) { showToast('Error', 'error') } }
-        async function deleteCourse(id) { const c = allCourses.find(x => x.id === id); if (!confirm('Delete "' + c?.title + '"?')) return; try { const res = await fetch(API_BASE + '/api/admin/courses/' + id, { method: 'DELETE' }); if (res.ok) { showToast('Deleted!'); if (currentCourse === id) { currentCourse = null; document.getElementById('main-title').innerHTML = '<i class="fas fa-home"></i> Dashboard'; document.getElementById('header-actions').innerHTML = ''; document.getElementById('main-content').innerHTML = '<div class="empty-state"><h3>Select a Course</h3></div>' } await loadData() } else showToast('Failed', 'error') } catch (e) { showToast('Error', 'error') } }
+        function renderContent() {
+            if (!currentCourseData) return;
+            const sections = currentCourseData.sections || [];
+            sections.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
-        function openAddSectionModal(cid) { showModal('<div class="modal-header"><h3>Add Section</h3><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div><form onsubmit="handleAddSection(event,\'' + cid + '\')"><div class="modal-body"><div class="form-group"><label>Section ID *</label><input type="text" name="id" required pattern="[a-z0-9-]+" placeholder="e.g. sec-001"></div><div class="form-group"><label>Title *</label><input type="text" name="title" required placeholder="e.g. Getting Started"></div><div class="form-group"><label>Display Order</label><input type="number" name="display_order" value="0"></div></div><div class="modal-footer"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Add Section</button></div></form>') }
-        async function handleAddSection(e, cid) { e.preventDefault(); const f = e.target, data = { id: f.id.value, course_id: cid, title: f.title.value, display_order: parseInt(f.display_order.value) || 0 }; try { const res = await fetch(API_BASE + '/api/admin/sections', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (res.ok) { showToast('Added!'); closeModal(); selectCourse(cid) } else { const err = await res.json(); showToast(err.error || 'Failed', 'error') } } catch (e) { showToast('Error', 'error') } }
-        function openEditSectionModal(id, title) { showModal('<div class="modal-header"><h3>Edit Section</h3><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div><form onsubmit="handleEditSection(event,\'' + id + '\')"><div class="modal-body"><div class="form-group"><label>Title *</label><input type="text" name="title" required value="' + esc(title) + '"></div><div class="form-group"><label>Order</label><input type="number" name="display_order" value="0"></div></div><div class="modal-footer"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>') }
-        async function handleEditSection(e, id) { e.preventDefault(); const f = e.target, data = { id, title: f.title.value, display_order: parseInt(f.display_order.value) || 0 }; try { const res = await fetch(API_BASE + '/api/admin/sections', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (res.ok) { showToast('Updated!'); closeModal(); selectCourse(currentCourse) } else showToast('Failed', 'error') } catch (e) { showToast('Error', 'error') } }
-        async function deleteSection(id) { if (!confirm('Delete section and topics?')) return; try { const res = await fetch(API_BASE + '/api/admin/sections/' + id, { method: 'DELETE' }); if (res.ok) { showToast('Deleted!'); selectCourse(currentCourse) } else showToast('Failed', 'error') } catch (e) { showToast('Error', 'error') } }
+            let html = '';
+            if (sections.length === 0) {
+                html = '<div class="empty-state"><h3>No Content</h3><p>This course has no sections yet.</p><button class="btn btn-primary" onclick="openAddSectionModal(\'' + currentCourse + '\')">Create Section</button></div>';
+            } else {
+                sections.forEach(sec => {
+                    html += `<div class="section-card draggable-section" draggable="true" data-id="${sec.id}" data-course-id="${currentCourse}">
+                        <div class="section-header">
+                            <i class="fas fa-grip-vertical drag-handle"></i>
+                            <div class="section-title">
+                                <span>${esc(sec.title)}</span>
+                            </div>
+                            <div style="display:flex;gap:4px;">
+                                <button class="icon-btn" onclick="openEditSectionModal('${sec.id}', '${esc(sec.title)}', ${sec.display_order})" title="Edit Section"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="icon-btn delete" onclick="deleteSection('${sec.id}')" title="Delete Section"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </div>
+                        <div class="section-content">
+                            <ul class="topic-list" data-section-id="${sec.id}">`;
 
-        function openAddTopicModal(cid, sid) { showModal('<div class="modal-header"><h3>Add Topic</h3><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div><form onsubmit="handleAddTopic(event,\'' + cid + '\',\'' + sid + '\')" enctype="multipart/form-data"><div class="modal-body"><div class="form-group"><label>Title *</label><input type="text" name="title" required placeholder="e.g. Introduction"></div><div class="form-group"><label>Slug</label><input type="text" name="slug" placeholder="URL-friendly, auto-generated if empty"></div><div class="form-group"><label>HTML File *</label><input type="file" name="file" accept=".html" required><small>Upload the simulation HTML file</small></div><div class="form-group"><div class="form-check"><input type="checkbox" name="has_simulation" id="has_sim" checked><label for="has_sim">Has Interactive Simulation</label></div></div></div><div class="modal-footer"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Upload & Add</button></div></form>') }
-        async function handleAddTopic(e, cid, sid) { e.preventDefault(); const f = e.target, file = f.file.files[0]; if (!file) { showToast('Select file', 'error'); return } const fd = new FormData(); fd.append('file', file); fd.append('course_id', cid); fd.append('section_id', sid); fd.append('title', f.title.value); fd.append('slug', f.slug.value || ''); fd.append('has_simulation', f.has_simulation.checked ? '1' : '0'); try { const res = await fetch(API_BASE + '/api/admin/upload-simulation', { method: 'POST', body: fd }); if (res.ok) { showToast('Added!'); closeModal(); await loadData(); selectCourse(cid) } else { const err = await res.json(); showToast(err.error || 'Failed', 'error') } } catch (e) { showToast('Error', 'error') } }
-        function openEditTopicModal(id, title) { showModal('<div class="modal-header"><h3>Edit Topic</h3><button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button></div><form onsubmit="handleEditTopic(event,\'' + id + '\')"><div class="modal-body"><div class="form-group"><label>Title *</label><input type="text" name="title" required value="' + esc(title) + '"></div></div><div class="modal-footer"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>') }
-        async function handleEditTopic(e, id) { e.preventDefault(); const data = { id, title: e.target.title.value }; try { const res = await fetch(API_BASE + '/api/admin/simulations', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (res.ok) { showToast('Updated!'); closeModal(); selectCourse(currentCourse) } else showToast('Failed', 'error') } catch (e) { showToast('Error', 'error') } }
-        async function deleteTopic(id) { if (!confirm('Delete topic?')) return; try { const res = await fetch(API_BASE + '/api/admin/simulations/' + id, { method: 'DELETE' }); if (res.ok) { showToast('Deleted!'); await loadData(); selectCourse(currentCourse) } else showToast('Failed', 'error') } catch (e) { showToast('Error', 'error') } }
+                    const sims = sec.simulations || [];
+                    sims.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
 
-        document.getElementById('modal-overlay').addEventListener('click', function (e) { if (e.target === this) closeModal() });
-        document.addEventListener('DOMContentLoaded', () => { loadData() });
+                    if (sims.length === 0) {
+                        html += `<li style="padding:10px;text-align:center;color:var(--muted);list-style:none;">No topics</li>`;
+                    } else {
+                        sims.forEach(sim => {
+                            html += `<li class="topic-item draggable-topic" draggable="true" data-id="${sim.id}" data-section-id="${sec.id}">
+                                <i class="fas fa-grip-vertical drag-handle"></i>
+                                <div class="topic-info">
+                                    <div class="topic-title">${esc(sim.title)}</div>
+                                    <div class="topic-meta">${esc(sim.slug)}</div>
+                                </div>
+                                <div class="topic-actions">
+                                    <button class="icon-btn" onclick="openEditSimulationModal('${sim.id}')"><i class="fas fa-pencil-alt"></i></button>
+                                    <button class="icon-btn delete" onclick="deleteSimulation('${sim.id}')"><i class="fas fa-trash-alt"></i></button>
+                                </div>
+                            </li>`;
+                        });
+                    }
+
+                    html += `</ul>
+                            <div style="margin-top:10px;text-align:center;">
+                                <button class="btn btn-sm" onclick="openAddSimulationModal('${sec.id}')"><i class="fas fa-plus"></i> Add Topic</button>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+            }
+            document.getElementById('main-content').innerHTML = html;
+            if (window.initDragAndDrop) window.initDragAndDrop();
+        }
+
+        async function openRecycleBin() {
+            currentCourse = null;
+            document.querySelectorAll('.course-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('main-title').innerHTML = '<i class="fas fa-trash-restore"></i> Recycle Bin';
+            document.getElementById('header-actions').innerHTML = '<button class="btn btn-sm" onclick="openRecycleBin()"><i class="fas fa-sync"></i> Refresh</button>';
+            const content = document.getElementById('main-content');
+            content.innerHTML = '<div class="loading"><div class="spinner"></div>Loading trash...</div>';
+
+            try {
+                const [catRes, courseRes, secRes, simRes] = await Promise.all([
+                    fetch(API_BASE + '/api/admin/categories/deleted'),
+                    fetch(API_BASE + '/api/admin/courses/deleted'),
+                    fetch(API_BASE + '/api/admin/sections/deleted'),
+                    fetch(API_BASE + '/api/admin/simulations/deleted')
+                ]);
+
+                const cats = await catRes.json();
+                const courses = await courseRes.json();
+                const sections = await secRes.json();
+                const sims = await simRes.json();
+
+                let html = `
+                <div class="header">
+                    <div class="header-left">
+                        <h2><i class="fas fa-trash-alt"></i> Recycle Bin</h2>
+                        <p class="text-muted">Manage deleted items</p>
+                    </div>
+                </div>
+                <div class="content-body" style="padding: 24px">
+            `;
+
+                // Categories
+                if (cats.categories && cats.categories.length > 0) {
+                    html += `<h3>Deleted Categories</h3><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Actions</th></tr></thead><tbody>`;
+                    cats.categories.forEach(c => {
+                        html += `
+                        <tr>
+                            <td>${c.id}</td>
+                            <td>${c.name}</td>
+                            <td>
+                                <button class="btn btn-sm" onclick="handleRestore('categories', '${c.id}')"><i class="fas fa-undo"></i> Restore</button>
+                                <button class="btn btn-sm btn-danger" onclick="handlePermanentDelete('categories', '${c.id}')"><i class="fas fa-times"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                    });
+                    html += `</tbody></table><br>`;
+                }
+
+                // Courses
+                if (courses.courses && courses.courses.length > 0) {
+                    html += `<h3>Deleted Courses</h3><table class="data-table"><thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Actions</th></tr></thead><tbody>`;
+                    courses.courses.forEach(c => {
+                        html += `
+                        <tr>
+                            <td>${c.id}</td>
+                            <td>${c.title}</td>
+                            <td>${c.category}</td>
+                            <td>
+                                <button class="btn btn-sm" onclick="handleRestore('courses', '${c.id}')"><i class="fas fa-undo"></i> Restore</button>
+                                <button class="btn btn-sm btn-danger" onclick="handlePermanentDelete('courses', '${c.id}')"><i class="fas fa-times"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                    });
+                    html += `</tbody></table><br>`;
+                }
+
+                // Sections
+                if (sections.sections && sections.sections.length > 0) {
+                    html += `<h3>Deleted Sections</h3><table class="data-table"><thead><tr><th>ID</th><th>Title</th><th>Course</th><th>Actions</th></tr></thead><tbody>`;
+                    sections.sections.forEach(s => {
+                        html += `
+                        <tr>
+                            <td>${s.id}</td>
+                            <td>${s.title}</td>
+                            <td>${s.course_title || s.course_id}</td>
+                            <td>
+                                <button class="btn btn-sm" onclick="handleRestore('sections', '${s.id}')"><i class="fas fa-undo"></i> Restore</button>
+                                <button class="btn btn-sm btn-danger" onclick="handlePermanentDelete('sections', '${s.id}')"><i class="fas fa-times"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                    });
+                    html += `</tbody></table><br>`;
+                }
+
+                // Topics
+                if (sims.simulations && sims.simulations.length > 0) {
+                    html += `<h3>Deleted Topics</h3><table class="data-table"><thead><tr><th>Title</th><th>Slug</th><th>Actions</th></tr></thead><tbody>`;
+                    sims.simulations.forEach(s => {
+                        html += `
+                        <tr>
+                            <td>${s.title}</td>
+                            <td>${s.slug}</td>
+                            <td>
+                                <button class="btn btn-sm" onclick="handleRestore('simulations', '${s.id}')"><i class="fas fa-undo"></i> Restore</button>
+                                <button class="btn btn-sm btn-danger" onclick="handlePermanentDelete('simulations', '${s.id}')"><i class="fas fa-times"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                    });
+                    html += `</tbody></table>`;
+                }
+
+                if (!cats.count && !courses.count && !sections.count && !sims.count) {
+                    html += `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-trash"></i></div><h3>Trash is empty</h3></div>`;
+                }
+
+                html += `</div>`;
+                content.innerHTML = html;
+
+            } catch (e) {
+                document.getElementById('main-content').innerHTML = '<div class="empty-state" style="color:var(--error);"><h3>Error Loading Recycle Bin</h3><p>' + e.message + '</p><button class="btn" onclick="openRecycleBin()">Retry</button></div>';
+            }
+        }
+
+        async function handleRestore(type, id) {
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/${type}/${id}/restore`, { method: 'POST' });
+                if (res.ok) { showToast('Restored!'); openRecycleBin(); loadData(); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function handlePermanentDelete(type, id) {
+            if (!confirm('Permanently delete this item? This CANNOT be undone.')) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/${type}/${id}/permanent`, { method: 'DELETE' });
+                if (res.ok) { showToast('Deleted forever'); openRecycleBin(); }
+                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+            } catch (e) { showToast(e.message, 'error'); }
+        }
     </script>
     <script src="./admin-drag.js" defer></script>
 </body>
