@@ -1,0 +1,21 @@
+{
+    "course_id": "aws",
+    "section_id": "aws-sec-001",
+    "items": [
+        {
+            "filepath": "C:\\Users\\sabar\\OneDrive\\Desktop\\IAM.html",
+            "title": "IAM",
+            "display_order": 1
+        },
+        {
+            "filepath": "C:\\Users\\sabar\\OneDrive\\Desktop\\admin-edit.html",
+            "title": "Admin Edit",
+            "display_order": 2
+        },
+        {
+            "filepath": "C:\\Users\\sabar\\OneDrive\\Desktop\\ELB.HTML",
+            "title": "ELB",
+            "display_order": 3
+        }
+    ]
+}

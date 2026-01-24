@@ -18,6 +18,17 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         /* * GLOBAL RESET & VARIABLES */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            /* STRICT LOCK */
+            overscroll-behavior: none;
+        }
+
         :root {
             /* Color Palette - Slate / Clean White */
             --bg-body: #ffffff;
@@ -1290,27 +1301,125 @@
 
         /* --- MAIN CONTENT AREA --- */
         .main-content {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
+            position: fixed;
+            /* NUCLEAR PIN: Lock to screen edges */
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
             background-color: var(--bg-body);
             overflow: hidden;
-            position: relative;
-            margin: 0;
-            padding: 0;
-            min-width: 0;
-            /* Prevent flex item from overflowing */
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
         }
 
         .view-section {
-            display: flex;
-            flex-direction: column;
-            flex-grow: 1;
-            overflow-y: auto;
-            /* Main Scroll here */
-            overflow-x: hidden;
+            display: grid;
+            /* NUCLEAR FIX: Switch root container to Grid */
+            grid-template-rows: 1fr;
+            /* Single row taking available space */
+            overflow: hidden !important;
+            /* Force no scroll at this level */
             width: 100%;
             height: 100%;
+            min-height: 0;
+        }
+
+        /* --- COURSE OBSOLETE FLEX STYLES REMOVED --- */
+
+        .course-container {
+            display: grid;
+            /* NUCLEAR FIX: Grid layout for course wrapper */
+            grid-template-columns: 300px 1fr;
+            /* Sidebar Fixed | Content Auto */
+            grid-template-rows: 1fr;
+            /* Full height */
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-body);
+        }
+
+        /* Left: Chapter List */
+        .chapter-sidebar {
+            /* Grid Item: Column 1 */
+            grid-column: 1;
+            width: 300px;
+            /* Explicit width */
+            height: 100% !important;
+            /* Force full height */
+            min-height: 0 !important;
+            /* Allow shrink */
+            overflow-y: auto !important;
+            /* Enforce scroll */
+            border-right: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-body);
+        }
+
+        /* Right: Content Viewer */
+        /* Right: Content Viewer */
+        .viewer-pane {
+            /* Grid Item: Column 2 */
+            grid-column: 2;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            overflow: hidden !important;
+            position: relative;
+            background: var(--bg-body);
+            min-height: 0 !important;
+        }
+
+        /* Empty Viewer Box - ABSOLUTE POSITIONING STRATEGY */
+        /* This removes the iframe container from the flex flow negotiation entirely */
+        .viewer-screen {
+            flex: 1 1 0%;
+            display: block;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #f3f4f6;
+            min-height: 0 !important;
+        }
+
+        .viewer-screen iframe {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* CLAUDE SPECIFIC OVERRIDES - ENSURE PRECEDENCE */
+        /* Re-enforce these rules to defeat any media query overrides */
+        .viewer-screen {
+            min-height: 0 !important;
+            /* Forces override of any 300px legacy rule */
+            flex-basis: 0% !important;
+        }
+
+        body.is-course-view .viewer-screen {
+            height: auto !important;
+            /* Prevent 100% expansion loop */
+        }
+
+        .course-container,
+        .main-content,
+        .view-section {
+            display: flex !important;
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
         }
 
         /* --- HERO SECTION (Single Page Flow) --- */
@@ -2065,22 +2174,28 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
+        .course-title::after {
+            content: " v2025.2 (DEBUG)";
+            font-size: 12px;
+            color: #ffcccc;
+            margin-left: 10px;
+            border: 1px solid red;
+            padding: 2px 5px;
+        }
+
         .course-container {
             display: flex;
-            flex: 1;
-            overflow: hidden;
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
             /* Contains scroll */
             padding: 0;
-            /* Removed padding to eliminate gutters (Top, Left, Right) */
             gap: 0;
-            /* Remove gap to prevent white spaces */
             background: var(--bg-body);
             max-width: none;
-            /* Remove max-width to fill available space */
             margin: 0;
             width: 100%;
             min-width: 0;
-            /* Prevent flex overflow */
         }
 
         /* Left: Chapter List */
@@ -2255,68 +2370,47 @@
         }
 
         /* Right: Content Viewer */
+        /* FIX: Constrain the viewer-pane to available space */
         .viewer-pane {
-            min-width: 50%;
-            flex: 1 1 auto;
+            flex: 1 1 0% !important;
+            /* Use 0% flex-basis, not auto */
+            min-height: 0 !important;
+            /* Allow shrinking below content */
+            height: auto !important;
+            /* Remove the 100% height */
+            overflow: hidden !important;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            background: var(--bg-body);
-            /* Ensure background color */
             width: 100%;
-            /* Fill available width */
             max-width: 100%;
-            /* Prevent overflow */
-            height: 100%;
-            /* Ensure full height */
             position: relative;
-            /* For expand handle positioning */
+            background: var(--bg-body);
         }
 
-        /* Empty Viewer Box */
+        /* FIX: Make viewer-screen shrink to fit, not expand */
         .viewer-screen {
-            flex: 1;
-            /* Take up all available space */
-            min-height: 0;
-            /* Allow collapse when empty */
-            height: auto;
-            /* Auto height - expands with content */
-            background: #f3f4f6;
-            /* Light grey background like presentation mode */
-            border: none;
-            border-radius: 0;
-            margin-bottom: 12px;
-            overflow: hidden;
-            /* Hide overflow for clean presentation */
-            position: relative;
-            /* For positioning of content */
-            padding: 0;
-            /* No padding - iframe fills container */
-            display: flex;
-            flex-direction: column;
+            flex: 1 1 0% !important;
+            /* Take remaining space only */
+            min-height: 0 !important;
+            /* REMOVE the 300px min-height */
+            height: auto !important;
+            /* Remove 100% height */
+            position: relative !important;
+            overflow: hidden !important;
             width: 100%;
-            /* Fill available width */
-            max-width: 100%;
-            /* Prevent overflow */
-            box-sizing: border-box;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            border: none;
         }
 
         .viewer-screen iframe {
-            border: none !important;
-            display: block !important;
+            position: absolute !important;
+            inset: 0 !important;
             width: 100% !important;
             height: 100% !important;
+            border: none !important;
             background: white !important;
-            /* White background for content */
-            border-radius: 0 !important;
-            /* No rounded corners - full presentation view */
-            box-shadow: none !important;
-            /* No shadow - clean presentation */
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
         }
 
         /* Viewer Footer Controls */
@@ -2335,6 +2429,10 @@
             /* Light background globally */
             border-top: 1px solid rgba(0, 0, 0, 0.08);
             /* Subtle border for separation */
+            position: relative;
+            z-index: 20;
+            /* Ensure above iframe */
+            box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.03);
         }
 
         .action-left {
@@ -2407,6 +2505,11 @@
             /* Don't shrink */
             margin-top: 0;
             gap: 12px;
+            position: relative;
+            z-index: 20;
+            /* Ensure above iframe */
+            background-color: var(--bg-body);
+            /* Ensure opacity */
         }
 
         .meta-left {
@@ -4113,6 +4216,66 @@
                 }
             }
 
+            // --- LAYOUT ENFORCER (Fix for 33% Zoom Issue) ---
+            window.enforceLayout = function () {
+                const headerHeight = 72; // .course-header height
+                const viewportHeight = window.innerHeight;
+                const availableHeight = viewportHeight - headerHeight;
+
+                // 1. Force Course Container Height
+                const courseContainer = document.querySelector('.course-container');
+                if (courseContainer) {
+                    courseContainer.style.height = `${availableHeight}px`;
+                    courseContainer.style.minHeight = `${availableHeight}px`;
+                    courseContainer.style.maxHeight = `${availableHeight}px`;
+                    courseContainer.style.overflow = 'hidden';
+                }
+
+                // 2. Force Sidebar, Viewer Pane & Screen
+                const sidebar = document.querySelector('.chapter-sidebar');
+                if (sidebar) {
+                    sidebar.style.height = '100%';
+                    sidebar.style.minHeight = '0';
+                    sidebar.style.overflowY = 'auto';
+                }
+
+                const viewerPane = document.querySelector('.viewer-pane');
+                const viewerScreen = document.querySelector('.viewer-screen');
+
+                if (viewerPane) {
+                    viewerPane.style.height = '100%';
+                    viewerPane.style.minHeight = '0';
+                    viewerPane.style.overflow = 'hidden';
+                }
+
+                if (viewerScreen) {
+                    // Start with flex-basis 0 to allow shrink
+                    viewerScreen.style.flex = '1 1 0%';
+                    viewerScreen.style.minHeight = '0';
+                    viewerScreen.style.height = 'auto'; // Let flex handle it
+
+                    // IF flex fails (footer hidden), fallback to calc
+                    // Get footer height
+                    const footer = document.querySelector('.viewer-action-bar');
+                    const meta = document.querySelector('.viewer-meta-bar');
+                    if (footer && meta) {
+                        const footerH = footer.offsetHeight + meta.offsetHeight;
+                        const screenH = availableHeight - footerH;
+                        // Just ensure it doesn't blow out
+                        viewerScreen.style.maxHeight = `${screenH}px`;
+                    }
+                }
+
+                console.log('Layout Enforced:', availableHeight);
+            };
+
+            // Run on Load, Resize, and Route Change
+            window.addEventListener('load', window.enforceLayout);
+            window.addEventListener('resize', window.enforceLayout);
+            window.addEventListener('hashchange', () => setTimeout(window.enforceLayout, 100));
+            // Also run periodically to catch dynamic injections
+            setInterval(window.enforceLayout, 1000);
+
             // --- ROUTER & URL STATE MANAGEMENT ---
             function updateUrlState(courseId, sectionId, topicId) {
                 if (!courseId || courseId === 'home') {
@@ -4506,3 +4669,56 @@
 </body>
 
 </html>
+ < s c r i p t > 
+     / /   D E B U G   S C R I P T   R E Q U E S T E D   B Y   U S E R 
+     w i n d o w . d e b u g L a y o u t   =   f u n c t i o n ( )   { 
+     c o n s t   b o d y   =   d o c u m e n t . b o d y ; 
+     c o n s t   r o o t C o n t a i n e r   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . r o o t - c o n t a i n e r ' ) ; 
+     c o n s t   m a i n C o n t e n t   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . m a i n - c o n t e n t ' ) ; 
+     c o n s t   c o u r s e C o n t a i n e r   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . c o u r s e - c o n t a i n e r ' ) ; 
+     c o n s t   v i e w e r P a n e   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . v i e w e r - p a n e ' ) ; 
+     c o n s t   v i e w e r S c r e e n   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . v i e w e r - s c r e e n ' ) ; 
+     
+     c o n s o l e . l o g ( ' = = =   V I E W P O R T   = = = ' ) ; 
+     c o n s o l e . l o g ( ' W i n d o w   i n n e r   h e i g h t : ' ,   w i n d o w . i n n e r H e i g h t ) ; 
+     
+     c o n s o l e . l o g ( ' \ \ n = = =   A C T U A L   H E I G H T S 
+     ( g e t B o u n d i n g C l i e n t R e c t )   = = = ' ) ; 
+     c o n s o l e . l o g ( ' b o d y : ' , 
+     b o d y . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' r o o t - c o n t a i n e r : ' , 
+     r o o t C o n t a i n e r ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' m a i n - c o n t e n t : ' , 
+     m a i n C o n t e n t ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' c o u r s e - c o n t a i n e r : ' , 
+     c o u r s e C o n t a i n e r ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' v i e w e r - p a n e : ' , 
+     v i e w e r P a n e ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' v i e w e r - s c r e e n : ' , 
+     v i e w e r S c r e e n ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     
+     c o n s o l e . l o g ( ' \ \ n = = =   C O M P U T E D   S T Y L E S   = = = ' ) ; 
+     c o n s t   e l e m e n t s   =   { b o d y ,   r o o t C o n t a i n e r ,   m a i n C o n t e n t , 
+     c o u r s e C o n t a i n e r ,   v i e w e r P a n e ,   v i e w e r S c r e e n } ; 
+     f o r   ( c o n s t   [ n a m e ,   e l ]   o f   O b j e c t . e n t r i e s ( e l e m e n t s ) )   { 
+         i f   ( e l )   { 
+             c o n s t   s   =   g e t C o m p u t e d S t y l e ( e l ) ; 
+             c o n s o l e . l o g ( \ \ \ n \ : \ ) ; 
+             c o n s o l e . l o g ( \     h e i g h t :   \ \ ) ; 
+             c o n s o l e . l o g ( \     m i n - h e i g h t :   \ \ ) ; 
+             c o n s o l e . l o g ( \     m a x - h e i g h t :   \ \ ) ; 
+             c o n s o l e . l o g ( \     f l e x :   \ \ ) ; 
+             c o n s o l e . l o g ( \     o v e r f l o w :   \ \ ) ; 
+         } 
+     } 
+     } ; 
+     / /   A u t o - r u n   o n   l o a d 
+     w i n d o w . a d d E v e n t L i s t e n e r ( ' l o a d ' ,   w i n d o w . d e b u g L a y o u t ) ; 
+     <  / s c r i p t > 
+         
+         

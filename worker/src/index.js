@@ -806,6 +806,22 @@ async function handleServeSimulation(path, env, corsHeaders) {
   });
 }
 
+/**
+ * Helper to ensure unique slug by appending counter
+ */
+async function getUniqueSlug(env, baseSlug) {
+  let slug = baseSlug;
+  let counter = 1;
+
+  while (true) {
+    const existing = await env.DB.prepare('SELECT id FROM simulations WHERE slug = ?').bind(slug).first();
+    if (!existing) return slug;
+
+    slug = `${baseSlug}-${counter}`;
+    counter++;
+  }
+}
+
 // ===== ADMIN HANDLER FUNCTIONS =====
 
 /**
@@ -839,13 +855,16 @@ async function handleAdminAddCourse(data, env, corsHeaders) {
  * Add a new simulation
  */
 async function handleAdminAddSimulation(data, env, corsHeaders) {
-  const { id, section_id, course_id, slug, title, file_path, has_simulation = 0, display_order = 0 } = data;
+  const { id, section_id, course_id, slug: requestedSlug, title, file_path, has_simulation = 0, display_order = 0 } = data;
 
-  if (!id || !section_id || !course_id || !slug || !title || !file_path) {
+  if (!id || !section_id || !course_id || !requestedSlug || !title || !file_path) {
     return jsonResponse({ error: 'Missing required fields' }, 400, corsHeaders);
   }
 
   try {
+    // Ensure unique slug
+    const slug = await getUniqueSlug(env, requestedSlug);
+
     await env.DB.prepare(`
       INSERT INTO simulations (id, section_id, course_id, slug, title, file_path, has_simulation, display_order)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -855,7 +874,7 @@ async function handleAdminAddSimulation(data, env, corsHeaders) {
     await env.KV.delete(`metadata:${course_id}`);
     await env.KV.delete('recent:all');
 
-    return jsonResponse({ success: true, id }, 201, corsHeaders);
+    return jsonResponse({ success: true, id, slug }, 201, corsHeaders);
   } catch (err) {
     return jsonResponse({ error: err.message }, 500, corsHeaders);
   }
@@ -889,10 +908,13 @@ async function handleAdminBulkImport(data, env, corsHeaders) {
             VALUES (?, ?, ?, ?)
           `).bind(item.id, item.course_id, item.title, item.display_order || 0).run();
         } else if (type === 'simulations') {
+          // Unique slug check for bulk import
+          const uniqueSlug = await getUniqueSlug(env, item.slug);
+
           await env.DB.prepare(`
             INSERT INTO simulations (id, section_id, course_id, slug, title, file_path, has_simulation, display_order)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-          `).bind(item.id, item.section_id, item.course_id, item.slug, item.title, item.file_path, item.has_simulation || 0, item.display_order || 0).run();
+          `).bind(item.id, item.section_id, item.course_id, uniqueSlug, item.title, item.file_path, item.has_simulation || 0, item.display_order || 0).run();
         }
         inserted++;
       } catch (itemErr) {
@@ -921,7 +943,7 @@ async function handleAdminUploadSimulation(request, env, corsHeaders) {
     const course_id = formData.get('course_id');
     const section_id = formData.get('section_id');
     const title = formData.get('title');
-    let slug = formData.get('slug');
+    let baseSlug = formData.get('slug');
     const has_simulation = formData.get('has_simulation') === '1' ? 1 : 0;
     // Safe Version: Parse display_order, default to 9999 if missing (resequence will fix)
     const display_order = parseInt(formData.get('display_order')) || 9999;
@@ -931,9 +953,12 @@ async function handleAdminUploadSimulation(request, env, corsHeaders) {
     }
 
     // Generate slug from title if not provided
-    if (!slug) {
-      slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    if (!baseSlug) {
+      baseSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     }
+
+    // Ensure unique slug
+    const slug = await getUniqueSlug(env, baseSlug);
 
     // Generate unique ID
     const id = `sim-${course_id}-${Date.now()}`;
@@ -990,7 +1015,11 @@ async function handleAdminBulkUpload(request, env, corsHeaders) {
         // Extract title from filename (remove .html extension)
         const filename = file.name;
         const title = filename.replace(/\.html$/i, '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-        const slug = filename.replace(/\.html$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const baseSlug = filename.replace(/\.html$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+        // Ensure unique slug
+        const slug = await getUniqueSlug(env, baseSlug);
+
         const id = `sim-${course_id}-${Date.now()}-${uploaded}`;
         const file_path = `simulations/${course_id}/${slug}/index.html`;
 
