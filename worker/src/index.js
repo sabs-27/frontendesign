@@ -79,6 +79,36 @@ export default {
         return await handleGetAllCategories(env, corsHeaders);
       }
 
+      // 8. Get comments for a simulation
+      // GET /api/comments/:simId
+      if (path.match(/^\/api\/comments\/[a-zA-Z0-9-]+$/) && request.method === 'GET') {
+        const simId = path.split('/').pop();
+        return await handleGetComments(simId, env, corsHeaders);
+      }
+
+      // 9. Post a comment
+      // POST /api/comments/:simId
+      if (path.match(/^\/api\/comments\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
+        const simId = path.split('/').pop();
+        const data = await request.json();
+        return await handlePostComment(simId, data, env, corsHeaders);
+      }
+
+      // 10. Upvote a comment
+      // POST /api/comments/:commentId/upvote
+      if (path.match(/^\/api\/comments\/[0-9]+\/upvote$/) && request.method === 'POST') {
+        const commentId = path.split('/')[3];
+        return await handleUpvoteComment(commentId, env, corsHeaders);
+      }
+
+      // 11. Toggle dislike
+      // POST /api/dislikes/:simId
+      if (path.match(/^\/api\/dislikes\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
+        const simId = path.split('/').pop();
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        return await handleToggleDislike(simId, ip, env, corsHeaders);
+      }
+
       // ===== ADMIN ROUTES =====
 
       // POST /api/admin/courses - Add new course
@@ -341,6 +371,7 @@ export default {
             headers: {
               ...corsHeaders,
               'Content-Type': 'text/html',
+              'Cache-Control': 'no-cache, no-store, must-revalidate'
             }
           });
         }
@@ -501,6 +532,7 @@ async function handleGetCourse(courseId, env, corsHeaders) {
       sim.icon_class as sim_icon,
       sim.has_simulation,
       sim.display_order as sim_order,
+      sim.upload_date,
       COALESCE(st.views, 0) as views,
       COALESCE(st.likes, 0) as likes
     FROM courses c
@@ -552,12 +584,13 @@ async function handleGetCourse(courseId, env, corsHeaders) {
         id: row.section_id,
         title: row.section_title,
         display_order: row.section_order,
-        items: []
+        items: [],
+        simulations: []
       });
     }
 
     if (row.sim_id) {
-      sectionsMap.get(row.section_id).items.push({
+      const simData = {
         id: row.sim_id,
         slug: row.slug,
         name: row.sim_title,
@@ -566,8 +599,11 @@ async function handleGetCourse(courseId, env, corsHeaders) {
         link: row.has_simulation ? `simulations/${courseId}/${row.slug}/index.html` : null,
         display_order: row.sim_order,
         views: row.views,
-        likes: row.likes
-      });
+        likes: row.likes,
+        upload_date: row.upload_date
+      };
+      sectionsMap.get(row.section_id).items.push(simData);
+      sectionsMap.get(row.section_id).simulations.push(simData);
       courseData.totalItems++;
     }
   });
@@ -1741,6 +1777,98 @@ async function handleSetupCategoriesTable(env, corsHeaders) {
 
     return jsonResponse({ success: true, message: 'Categories table created and backfilled' }, 200, corsHeaders);
   } catch (err) { return jsonResponse({ error: err.message }, 500, corsHeaders); }
+}
+
+// ===== COMMENT HANDLERS =====
+
+/**
+ * GET /api/comments/:simId
+ * Get all comments for a simulation
+ */
+async function handleGetComments(simId, env, corsHeaders) {
+  try {
+    const { results } = await env.DB.prepare(`
+      SELECT id, simulation_id, author_name, text, upvotes, created_at
+      FROM comments
+      WHERE simulation_id = ?
+      ORDER BY created_at DESC
+    `).bind(simId).all();
+
+    return jsonResponse({ comments: results || [] }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+/**
+ * POST /api/comments/:simId
+ * Post a new comment
+ */
+async function handlePostComment(simId, data, env, corsHeaders) {
+  try {
+    const { author_name = 'Anonymous', text } = data;
+
+    if (!text || !text.trim()) {
+      return jsonResponse({ error: 'Comment text is required' }, 400, corsHeaders);
+    }
+
+    const result = await env.DB.prepare(`
+      INSERT INTO comments (simulation_id, author_name, text, upvotes, created_at)
+      VALUES (?, ?, ?, 0, datetime('now'))
+    `).bind(simId, author_name.trim(), text.trim()).run();
+
+    const comment = await env.DB.prepare(`
+      SELECT id, simulation_id, author_name, text, upvotes, created_at
+      FROM comments
+      WHERE id = ?
+    `).bind(result.meta.last_row_id).first();
+
+    return jsonResponse({ comment }, 201, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+/**
+ * POST /api/comments/:commentId/upvote
+ * Upvote a comment
+ */
+async function handleUpvoteComment(commentId, env, corsHeaders) {
+  try {
+    await env.DB.prepare(`
+      UPDATE comments
+      SET upvotes = upvotes + 1
+      WHERE id = ?
+    `).bind(commentId).run();
+
+    const comment = await env.DB.prepare(`
+      SELECT upvotes FROM comments WHERE id = ?
+    `).bind(commentId).first();
+
+    return jsonResponse({ upvotes: comment?.upvotes || 0 }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+/**
+ * POST /api/dislikes/:simId
+ * Toggle dislike (similar to like, stored in KV)
+ */
+async function handleToggleDislike(simId, ip, env, corsHeaders) {
+  try {
+    const ipHash = await hashString(`${ip}:${simId}:dislike`);
+    const key = `dislike:${ipHash}`;
+
+    const existing = await env.KV.get(key);
+    const disliked = existing === 'true';
+
+    await env.KV.put(key, disliked ? 'false' : 'true');
+
+    return jsonResponse({ disliked: !disliked }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
 }
 
 // ===== UTILITY FUNCTIONS =====

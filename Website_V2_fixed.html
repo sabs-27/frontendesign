@@ -18,6 +18,17 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         /* * GLOBAL RESET & VARIABLES */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            /* STRICT LOCK */
+            overscroll-behavior: none;
+        }
+
         :root {
             /* Color Palette - Slate / Clean White */
             --bg-body: #ffffff;
@@ -732,7 +743,7 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            width: 100%;
+            width: 100vw;
             height: 100vh;
             overflow: hidden;
             background-color: var(--bg-body);
@@ -740,6 +751,17 @@
             display: flex;
             margin: 0;
             padding: 0;
+
+            /* Render Gating: Start hidden, fade in when bootstrapped */
+            opacity: 0;
+            transition: opacity 0.2s ease-in;
+            visibility: hidden;
+            /* Prevent interaction */
+        }
+
+        body.app-loaded {
+            opacity: 1;
+            visibility: visible;
         }
 
         h1,
@@ -1040,11 +1062,12 @@
 
         /* Sidebar Toggle Button */
         .sidebar-toggle {
-            display: none; /* Hidden - replaced by resize handle */
+            display: none;
+            /* Hidden - replaced by resize handle */
         }
 
         /* ===== RESIZABLE SIDEBAR DIVIDERS ===== */
-        
+
         /* Main Sidebar Resize Handle - Always visible grip */
         .sidebar-resize-handle {
             position: absolute;
@@ -1278,32 +1301,125 @@
 
         /* --- MAIN CONTENT AREA --- */
         .main-content {
-            flex: 1 1 0%;
-            /* FIXED: Use 0% flex-basis instead of flex-grow: 1 */
-            display: flex;
-            flex-direction: column;
+            position: fixed;
+            /* NUCLEAR PIN: Lock to screen edges */
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
             background-color: var(--bg-body);
             overflow: hidden;
-            position: relative;
-            margin: 0;
-            padding: 0;
-            min-width: 0;
-            /* Prevent flex item from overflowing */
-            min-height: 0;
-            /* FIXED: Allow shrinking below content size */
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
         }
 
         .view-section {
+            display: grid;
+            /* NUCLEAR FIX: Switch root container to Grid */
+            grid-template-rows: 1fr;
+            /* Single row taking available space */
+            overflow: hidden !important;
+            /* Force no scroll at this level */
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+        }
+
+        /* --- COURSE OBSOLETE FLEX STYLES REMOVED --- */
+
+        .course-container {
+            display: grid;
+            /* NUCLEAR FIX: Grid layout for course wrapper */
+            grid-template-columns: 300px 1fr;
+            /* Sidebar Fixed | Content Auto */
+            grid-template-rows: 1fr;
+            /* Full height */
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-body);
+        }
+
+        /* Left: Chapter List */
+        .chapter-sidebar {
+            /* Grid Item: Column 1 */
+            grid-column: 1;
+            width: 300px;
+            /* Explicit width */
+            height: 100% !important;
+            /* Force full height */
+            min-height: 0 !important;
+            /* Allow shrink */
+            overflow-y: auto !important;
+            /* Enforce scroll */
+            border-right: 1px solid rgba(0, 0, 0, 0.05);
             display: flex;
             flex-direction: column;
-            flex: 1 1 0%;
-            /* FIXED: Use 0% flex-basis */
-            overflow-y: auto;
-            /* Main Scroll here */
-            overflow-x: hidden;
+            background: var(--bg-body);
+        }
+
+        /* Right: Content Viewer */
+        /* Right: Content Viewer */
+        .viewer-pane {
+            /* Grid Item: Column 2 */
+            grid-column: 2;
+            display: flex;
+            flex-direction: column;
             width: 100%;
-            min-height: 0;
-            /* FIXED: Allow shrinking below content size */
+            height: 100%;
+            overflow: hidden !important;
+            position: relative;
+            background: var(--bg-body);
+            min-height: 0 !important;
+        }
+
+        /* Empty Viewer Box - ABSOLUTE POSITIONING STRATEGY */
+        /* This removes the iframe container from the flex flow negotiation entirely */
+        .viewer-screen {
+            flex: 1 1 0%;
+            display: block;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #f3f4f6;
+            min-height: 0 !important;
+        }
+
+        .viewer-screen iframe {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* CLAUDE SPECIFIC OVERRIDES - ENSURE PRECEDENCE */
+        /* Re-enforce these rules to defeat any media query overrides */
+        .viewer-screen {
+            min-height: 0 !important;
+            /* Forces override of any 300px legacy rule */
+            flex-basis: 0% !important;
+        }
+
+        body.is-course-view .viewer-screen {
+            height: auto !important;
+            /* Prevent 100% expansion loop */
+        }
+
+        .course-container,
+        .main-content,
+        .view-section {
+            display: flex !important;
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
         }
 
         /* --- HERO SECTION (Single Page Flow) --- */
@@ -1429,7 +1545,7 @@
         .carousel-container {
             display: flex;
             gap: 16px;
-            overflow-x: hidden;
+            overflow-x: auto;
             padding-bottom: 12px;
             /* Scrollbar space */
             padding-right: 40px;
@@ -2058,25 +2174,28 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
+        .course-title::after {
+            content: " v2025.2 (DEBUG)";
+            font-size: 12px;
+            color: #ffcccc;
+            margin-left: 10px;
+            border: 1px solid red;
+            padding: 2px 5px;
+        }
+
         .course-container {
             display: flex;
-            flex: 1 1 0%;
-            /* FIXED: Use 0% flex-basis */
-            overflow: hidden;
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
             /* Contains scroll */
             padding: 0;
-            /* Removed padding to eliminate gutters (Top, Left, Right) */
             gap: 0;
-            /* Remove gap to prevent white spaces */
             background: var(--bg-body);
             max-width: none;
-            /* Remove max-width to fill available space */
             margin: 0;
             width: 100%;
             min-width: 0;
-            /* Prevent flex overflow */
-            min-height: 0;
-            /* FIXED: Allow shrinking below content size */
         }
 
         /* Left: Chapter List */
@@ -2251,69 +2370,47 @@
         }
 
         /* Right: Content Viewer */
+        /* FIX: Constrain the viewer-pane to available space */
         .viewer-pane {
-            min-width: 50%;
-            flex: 1 1 0%;
-            /* FIXED: Use 0% flex-basis to allow proper shrinking */
+            flex: 1 1 0% !important;
+            /* Use 0% flex-basis, not auto */
+            min-height: 0 !important;
+            /* Allow shrinking below content */
+            height: auto !important;
+            /* Remove the 100% height */
+            overflow: hidden !important;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            background: var(--bg-body);
-            /* Ensure background color */
             width: 100%;
-            /* Fill available width */
             max-width: 100%;
-            /* Prevent overflow */
-            min-height: 0;
-            /* FIXED: Allow shrinking below content size */
             position: relative;
-            /* For expand handle positioning */
+            background: var(--bg-body);
         }
 
-        /* Empty Viewer Box */
+        /* FIX: Make viewer-screen shrink to fit, not expand */
         .viewer-screen {
-            flex: 1 1 0%;
-            /* FIXED: Use 0% flex-basis */
-            min-height: 0;
-            /* FIXED: Allow collapse/shrink - removed 300px min */
-            height: auto;
-            /* Auto height - expands with content */
-            background: #f3f4f6;
-            /* Light grey background like presentation mode */
-            border: none;
-            border-radius: 0;
-            margin-bottom: 12px;
-            overflow: hidden;
-            /* Hide overflow for clean presentation */
-            position: relative;
-            /* For positioning of content */
-            padding: 0;
-            /* No padding - iframe fills container */
-            display: flex;
-            flex-direction: column;
+            flex: 1 1 0% !important;
+            /* Take remaining space only */
+            min-height: 0 !important;
+            /* REMOVE the 300px min-height */
+            height: auto !important;
+            /* Remove 100% height */
+            position: relative !important;
+            overflow: hidden !important;
             width: 100%;
-            /* Fill available width */
-            max-width: 100%;
-            /* Prevent overflow */
-            box-sizing: border-box;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            border: none;
         }
 
         .viewer-screen iframe {
-            border: none !important;
-            display: block !important;
+            position: absolute !important;
+            inset: 0 !important;
             width: 100% !important;
             height: 100% !important;
+            border: none !important;
             background: white !important;
-            /* White background for content */
-            border-radius: 0 !important;
-            /* No rounded corners - full presentation view */
-            box-shadow: none !important;
-            /* No shadow - clean presentation */
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
         }
 
         /* Viewer Footer Controls */
@@ -2332,6 +2429,10 @@
             /* Light background globally */
             border-top: 1px solid rgba(0, 0, 0, 0.08);
             /* Subtle border for separation */
+            position: relative;
+            z-index: 20;
+            /* Ensure above iframe */
+            box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.03);
         }
 
         .action-left {
@@ -2404,6 +2505,11 @@
             /* Don't shrink */
             margin-top: 0;
             gap: 12px;
+            position: relative;
+            z-index: 20;
+            /* Ensure above iframe */
+            background-color: var(--bg-body);
+            /* Ensure opacity */
         }
 
         .meta-left {
@@ -2643,7 +2749,8 @@
 
         body.is-course-view .viewer-screen {
             margin-bottom: 0 !important;
-            /* FIXED: Remove height: 100% - let flex handle it */
+            height: 100%;
+            /* Take remaining space */
         }
 
         body.is-course-view .viewer-pane {
@@ -2958,8 +3065,7 @@
         /* Course container must fill viewport */
         .course-container {
             height: calc(100vh - 72px) !important;
-            /* FIXED: Removed min-height to allow proper flex behavior */
-            min-height: 0 !important;
+            min-height: calc(100vh - 72px) !important;
         }
 
         /* Chapter sidebar fixed width */
@@ -2972,21 +3078,17 @@
 
         /* Viewer pane fills remaining space */
         .viewer-pane {
-            flex: 1 1 0% !important;
-            /* FIXED: Use 0% flex-basis */
+            flex: 1 !important;
             display: flex !important;
             flex-direction: column !important;
-            min-height: 0 !important;
-            /* FIXED: Allow shrinking */
+            height: 100% !important;
             min-width: 0 !important;
         }
 
         /* Viewer screen takes all available space */
         .viewer-screen {
-            flex: 1 1 0% !important;
-            /* FIXED: Use 0% flex-basis */
-            min-height: 0 !important;
-            /* FIXED: REMOVED 300px - this was causing the overflow! */
+            flex: 1 !important;
+            min-height: 300px !important;
             position: relative !important;
             background: #f3f4f6 !important;
             margin-bottom: 0 !important;
@@ -3009,655 +3111,673 @@
 
     <div class="root-container">
 
-        <body>
 
-            <!-- CANVAS TOP BAR (Shared) -->
-            <div id="canvas-top-bar" class="canvas-top-bar">
-                <div class="canvas-left">
-                    <span id="canvas-title" class="canvas-title">Course Name</span>
-                </div>
-                <div class="canvas-center">
-                    <span id="canvas-step" class="canvas-step">Step 1 / 15</span>
-                </div>
-                <div class="canvas-right">
-                    <button class="canvas-btn" onclick="toggleFullscreen()"><i data-lucide="minimize"
-                            width="18"></i></button>
-                    <button class="canvas-btn exit-btn" onclick="exitCanvasMode()"><i data-lucide="x"
-                            width="20"></i></button>
-                </div>
+
+        <!-- CANVAS TOP BAR (Shared) -->
+        <div id="canvas-top-bar" class="canvas-top-bar">
+            <div class="canvas-left">
+                <span id="canvas-title" class="canvas-title">Course Name</span>
             </div>
+            <div class="canvas-center">
+                <span id="canvas-step" class="canvas-step">Step 1 / 15</span>
+            </div>
+            <div class="canvas-right">
+                <button class="canvas-btn" onclick="toggleFullscreen()"><i data-lucide="minimize"
+                        width="18"></i></button>
+                <button class="canvas-btn exit-btn" onclick="exitCanvasMode()"><i data-lucide="x"
+                        width="20"></i></button>
+            </div>
+        </div>
 
-            <div class="root-container">
-                <!-- LEFT SIDEBAR -->
-                <aside class="sidebar" id="main-sidebar">
-                    <!-- Sidebar Resize Handle -->
-                    <div class="sidebar-resize-handle" id="sidebar-resize-handle"></div>
-                    
-                    <div class="sidebar-search-box search-container">
-                        <i data-lucide="search" width="16" height="16"></i>
-                        <input type="text" id="service-search" placeholder="Search Services">
-                        <div id="clear-service-search" class="clear-btn-wrapper">
-                            <i data-lucide="x" width="14" height="14"></i>
+        <div class="root-container">
+            <!-- LEFT SIDEBAR -->
+            <aside class="sidebar" id="main-sidebar">
+                <!-- Sidebar Resize Handle -->
+                <div class="sidebar-resize-handle" id="sidebar-resize-handle"></div>
+
+                <div class="sidebar-search-box search-container">
+                    <i data-lucide="search" width="16" height="16"></i>
+                    <input type="text" id="service-search" placeholder="Search Services">
+                    <div id="clear-service-search" class="clear-btn-wrapper">
+                        <i data-lucide="x" width="14" height="14"></i>
+                    </div>
+                </div>
+
+                <div class="sidebar-scroll-content">
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-item active" id="nav-home" onclick="switchProvider('home')">
+                            <i data-lucide="home"></i> <span>Console Home</span>
+                        </li>
+                    </ul>
+
+                    <!-- DYNAMIC SIDEBAR CONTENT -->
+                    <div id="dynamic-sidebar-content">
+                        <div style="padding: 12px; color: var(--text-muted); font-size: 12px;">
+                            <i data-lucide="loader" class="spinning"></i> Loading navigation...
                         </div>
                     </div>
+                </div>
 
-                    <div class="sidebar-scroll-content">
-                        <ul class="sidebar-menu">
-                            <li class="sidebar-item active" id="nav-home" onclick="switchProvider('home')">
-                                <i data-lucide="home"></i> <span>Console Home</span>
-                            </li>
-                        </ul>
+                <!-- Theme Picker Button -->
+                <button class="theme-picker-btn" id="theme-picker-btn">
+                    <i data-lucide="palette" width="16" height="16"></i>
+                    <span>Choose Theme</span>
+                </button>
 
-                        <!-- DYNAMIC SIDEBAR CONTENT -->
-                        <div id="dynamic-sidebar-content">
-                            <div style="padding: 12px; color: var(--text-muted); font-size: 12px;">
-                                <i data-lucide="loader" class="spinning"></i> Loading navigation...
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Theme Picker Button -->
-                    <button class="theme-picker-btn" id="theme-picker-btn">
-                        <i data-lucide="palette" width="16" height="16"></i>
+                <!-- Theme Picker Popover -->
+                <div class="theme-picker-popover" id="theme-picker-popover">
+                    <div class="theme-picker-header">
                         <span>Choose Theme</span>
-                    </button>
-
-                    <!-- Theme Picker Popover -->
-                    <div class="theme-picker-popover" id="theme-picker-popover">
-                        <div class="theme-picker-header">
-                            <span>Choose Theme</span>
-                            <button class="theme-picker-close" id="theme-picker-close">
-                                <i data-lucide="x" width="16" height="16"></i>
-                            </button>
+                        <button class="theme-picker-close" id="theme-picker-close">
+                            <i data-lucide="x" width="16" height="16"></i>
+                        </button>
+                    </div>
+                    <div class="theme-options">
+                        <!-- Theme 1: Azure Light (Default) -->
+                        <div class="theme-option selected" data-theme="azure">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg"
+                                    style="background: linear-gradient(180deg, rgba(240, 244, 248, 0.98), rgba(230, 237, 243, 0.95));">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #0078d4;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Azure Light</div>
+                                <div class="theme-desc">Default Blue-Gray</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
                         </div>
-                        <div class="theme-options">
-                            <!-- Theme 1: Azure Light (Default) -->
-                            <div class="theme-option selected" data-theme="azure">
-                                <div class="theme-swatch">
-                                    <div class="theme-swatch-bg"
-                                        style="background: linear-gradient(180deg, rgba(240, 244, 248, 0.98), rgba(230, 237, 243, 0.95));">
+
+                        <!-- Theme 2: Classic Navy -->
+                        <div class="theme-option" data-theme="navy">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg"
+                                    style="background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(10, 20, 40, 0.92));">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #38bdf8;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Classic Navy</div>
+                                <div class="theme-desc">High Contrast Dark</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 3: Facebook Blue -->
+                        <div class="theme-option" data-theme="facebook">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg" style="background: #1877F2;">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Facebook Blue</div>
+                                <div class="theme-desc">Clean light theme</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 4: Cloudflare Dark -->
+                        <div class="theme-option" data-theme="cloudflare">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg"
+                                    style="background: linear-gradient(180deg, rgba(21, 30, 48, 0.95), rgba(15, 23, 42, 0.92));">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #f6821f;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">AWS Dark</div>
+                                <div class="theme-desc">Orange accent</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 5: Airbnb Red -->
+                        <div class="theme-option" data-theme="airbnb">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg" style="background: #FF385C;">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Airbnb Red</div>
+                                <div class="theme-desc">Friendly light theme</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 6: NVIDIA Green -->
+                        <div class="theme-option" data-theme="nvidia">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg" style="background: #0F1311;">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #76B900;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">NVIDIA Green</div>
+                                <div class="theme-desc">GPU console dark</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+                        <!-- Theme 7: Instagram Gradient -->
+                        <div class="theme-option" data-theme="instagram">
+                            <div class="theme-swatch">
+                                <div class="theme-swatch-bg"
+                                    style="background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);">
+                                </div>
+                                <div class="theme-swatch-accent" style="background: #E1306C;"></div>
+                            </div>
+                            <div class="theme-info">
+                                <div class="theme-name">Instagram</div>
+                                <div class="theme-desc">Vibrant Gradient</div>
+                            </div>
+                            <div class="theme-check">
+                                <i data-lucide="check" width="12" height="12"></i>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+            </aside>
+
+            <!-- MAIN CONTENT -->
+            <main class="main-content">
+
+                <!-- HOME VIEW -->
+                <div id="view-home" class="view-section">
+                    <!-- HERO SECTION -->
+                    <div class="hero-section">
+                        <div class="hero-content">
+                            <span class="hero-kicker">Welcome 👋</span>
+                            <h1 class="hero-headline">
+                                This is an interactive learning platform designed to make complex technical topics
+                                easier to
+                                understand. Master cloud computing, DevOps, databases, and more through hands-on
+                                practice
+                                and
+                                step-by-step guidance.
+                            </h1>
+                        </div>
+                        <div class="hero-image-wrapper">
+                            <img src="https://raw.githubusercontent.com/sabs-27/images/main/screenshot_20260119_035916.jpg"
+                                alt="Cloud Learning" class="hero-bg-img">
+                            <div class="hero-bottom-transition"></div>
+                        </div>
+                        <div class="carousel-wrapper">
+                            <div class="carousel-nav-btn nav-prev" onclick="scrollCarousel(-1)"><i
+                                    data-lucide="chevron-left" width="16"></i></div>
+                            <div class="carousel-container" id="subject-carousel">
+                                <div class="subject-card card-aws" onclick="switchProvider('aws')">
+                                    <div>
+                                        <div class="subject-icon"><i class="fa-brands fa-aws"></i></div>
+                                        <div class="subject-title">AWS Cloud</div>
+                                        <div class="subject-desc">Master EC2, S3, IAM, and cloud fundamentals.</div>
+                                        <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                            Learning</button>
                                     </div>
-                                    <div class="theme-swatch-accent" style="background: #0078d4;"></div>
                                 </div>
-                                <div class="theme-info">
-                                    <div class="theme-name">Azure Light</div>
-                                    <div class="theme-desc">Default Blue-Gray</div>
+                                <div class="subject-card card-gcp" onclick="switchProvider('gcp')">
+                                    <div>
+                                        <div class="subject-icon"><i class="fa-brands fa-google"></i></div>
+                                        <div class="subject-title">Google Cloud</div>
+                                        <div class="subject-desc">Learn Compute Engine, Cloud Storage, and IAM.</div>
+                                        <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                            Learning</button>
+                                    </div>
                                 </div>
-                                <div class="theme-check">
-                                    <i data-lucide="check" width="12" height="12"></i>
+                                <div class="subject-card card-linux">
+                                    <div>
+                                        <div class="subject-icon"><i class="fa-brands fa-linux"></i></div>
+                                        <div class="subject-title">Linux Fundamentals</div>
+                                        <div class="subject-desc">Understand Linux commands, file systems, and
+                                            permissions.</div>
+                                        <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                            Learning</button>
+                                    </div>
+                                </div>
+                                <div class="subject-card card-sql" onclick="switchProvider('sql')">
+                                    <div>
+                                        <div class="subject-icon"><i class="fa-solid fa-database"></i></div>
+                                        <div class="subject-title">SQL Mastery</div>
+                                        <div class="subject-desc">Learn databases, queries, and performance
+                                            optimization.</div>
+                                        <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                            Learning</button>
+                                    </div>
+                                </div>
+                                <div class="subject-card card-docker">
+                                    <div>
+                                        <div class="subject-icon"><i class="fa-brands fa-docker"></i></div>
+                                        <div class="subject-title">Docker & Containers</div>
+                                        <div class="subject-desc">Build, run, and manage containers efficiently.</div>
+                                        <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                            Learning</button>
+                                    </div>
+                                </div>
+                                <div class="subject-card card-devops">
+                                    <div>
+                                        <div class="subject-icon"><i class="fa-solid fa-gears"></i></div>
+                                        <div class="subject-title">DevOps Essentials</div>
+                                        <div class="subject-desc">Learn CI/CD pipelines, automation, and best practices.
+                                        </div>
+                                        <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                            Learning</button>
+                                    </div>
+                                </div>
+                                <div class="subject-card card-backend">
+                                    <div>
+                                        <div class="subject-icon"><i class="fa-solid fa-server"></i></div>
+                                        <div class="subject-title">Backend Systems</div>
+                                        <div class="subject-desc">Understand APIs, servers, and backend architecture.
+                                        </div>
+                                        <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                            Learning</button>
+                                    </div>
                                 </div>
                             </div>
-
-                            <!-- Theme 2: Classic Navy -->
-                            <div class="theme-option" data-theme="navy">
-                                <div class="theme-swatch">
-                                    <div class="theme-swatch-bg"
-                                        style="background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(10, 20, 40, 0.92));">
-                                    </div>
-                                    <div class="theme-swatch-accent" style="background: #38bdf8;"></div>
-                                </div>
-                                <div class="theme-info">
-                                    <div class="theme-name">Classic Navy</div>
-                                    <div class="theme-desc">High Contrast Dark</div>
-                                </div>
-                                <div class="theme-check">
-                                    <i data-lucide="check" width="12" height="12"></i>
-                                </div>
-                            </div>
-
-                            <!-- Theme 3: Facebook Blue -->
-                            <div class="theme-option" data-theme="facebook">
-                                <div class="theme-swatch">
-                                    <div class="theme-swatch-bg" style="background: #1877F2;">
-                                    </div>
-                                    <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
-                                </div>
-                                <div class="theme-info">
-                                    <div class="theme-name">Facebook Blue</div>
-                                    <div class="theme-desc">Clean light theme</div>
-                                </div>
-                                <div class="theme-check">
-                                    <i data-lucide="check" width="12" height="12"></i>
-                                </div>
-                            </div>
-
-                            <!-- Theme 4: Cloudflare Dark -->
-                            <div class="theme-option" data-theme="cloudflare">
-                                <div class="theme-swatch">
-                                    <div class="theme-swatch-bg"
-                                        style="background: linear-gradient(180deg, rgba(21, 30, 48, 0.95), rgba(15, 23, 42, 0.92));">
-                                    </div>
-                                    <div class="theme-swatch-accent" style="background: #f6821f;"></div>
-                                </div>
-                                <div class="theme-info">
-                                    <div class="theme-name">AWS Dark</div>
-                                    <div class="theme-desc">Orange accent</div>
-                                </div>
-                                <div class="theme-check">
-                                    <i data-lucide="check" width="12" height="12"></i>
-                                </div>
-                            </div>
-
-                            <!-- Theme 5: Airbnb Red -->
-                            <div class="theme-option" data-theme="airbnb">
-                                <div class="theme-swatch">
-                                    <div class="theme-swatch-bg" style="background: #FF385C;">
-                                    </div>
-                                    <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
-                                </div>
-                                <div class="theme-info">
-                                    <div class="theme-name">Airbnb Red</div>
-                                    <div class="theme-desc">Friendly light theme</div>
-                                </div>
-                                <div class="theme-check">
-                                    <i data-lucide="check" width="12" height="12"></i>
-                                </div>
-                            </div>
-
-                            <!-- Theme 6: NVIDIA Green -->
-                            <div class="theme-option" data-theme="nvidia">
-                                <div class="theme-swatch">
-                                    <div class="theme-swatch-bg" style="background: #0F1311;">
-                                    </div>
-                                    <div class="theme-swatch-accent" style="background: #76B900;"></div>
-                                </div>
-                                <div class="theme-info">
-                                    <div class="theme-name">NVIDIA Green</div>
-                                    <div class="theme-desc">GPU console dark</div>
-                                </div>
-                                <div class="theme-check">
-                                    <i data-lucide="check" width="12" height="12"></i>
-                                </div>
-                            </div>
-
-                            <!-- Theme 7: Instagram Gradient -->
-                            <div class="theme-option" data-theme="instagram">
-                                <div class="theme-swatch">
-                                    <div class="theme-swatch-bg"
-                                        style="background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);">
-                                    </div>
-                                    <div class="theme-swatch-accent" style="background: #E1306C;"></div>
-                                </div>
-                                <div class="theme-info">
-                                    <div class="theme-name">Instagram</div>
-                                    <div class="theme-desc">Vibrant Gradient</div>
-                                </div>
-                                <div class="theme-check">
-                                    <i data-lucide="check" width="12" height="12"></i>
-                                </div>
-                            </div>
-
-
+                            <div class="carousel-nav-btn nav-next" onclick="scrollCarousel(1)"><i
+                                    data-lucide="chevron-right" width="16"></i></div>
                         </div>
                     </div>
 
-                </aside>
-
-                <!-- MAIN CONTENT -->
-                <main class="main-content">
-
-                    <!-- HOME VIEW -->
-                    <div id="view-home" class="view-section">
-                        <!-- HERO SECTION -->
-                        <div class="hero-section">
-                            <div class="hero-content">
-                                <span class="hero-kicker">Welcome 👋</span>
-                                <h1 class="hero-headline">
-                                    This is an interactive learning platform designed to make complex technical topics
-                                    easier to
-                                    understand. Master cloud computing, DevOps, databases, and more through hands-on
-                                    practice
-                                    and
-                                    step-by-step guidance.
-                                </h1>
-                            </div>
-                            <div class="hero-image-wrapper">
-                                <img src="https://raw.githubusercontent.com/sabs-27/images/main/screenshot_20260119_035916.jpg"
-                                    alt="Cloud Learning" class="hero-bg-img">
-                                <div class="hero-bottom-transition"></div>
-                            </div>
-                            <div class="carousel-wrapper">
-                                <div class="carousel-nav-btn nav-prev" onclick="scrollCarousel(-1)"><i
-                                        data-lucide="chevron-left" width="16"></i></div>
-                                <div class="carousel-container" id="subject-carousel">
-                                    <div class="subject-card card-aws" onclick="switchProvider('aws')">
-                                        <div>
-                                            <div class="subject-icon"><i class="fa-brands fa-aws"></i></div>
-                                            <div class="subject-title">AWS Cloud</div>
-                                            <div class="subject-desc">Master EC2, S3, IAM, and cloud fundamentals.</div>
-                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start Learning</button>
+                    <!-- LOWER SECTION -->
+                    <div class="home-lower-section">
+                        <div class="lower-content-grid">
+                            <div class="recent-topics-column">
+                                <h3 class="section-heading"><i data-lucide="clock"></i> Recently Added Topics</h3>
+                                <div class="recent-topics-list" id="recent-topics-container">
+                                    <!-- Placeholder items - will be dynamically replaced -->
+                                    <div class="recent-topic-card" onclick="switchProvider('aws')">
+                                        <div class="recent-topic-left">
+                                            <span class="recent-topic-badge">1.1</span>
+                                            <span class="recent-topic-title">EC2 Instances & Security Groups</span>
                                         </div>
+                                        <span class="recent-topic-chip" data-subject="aws"><i
+                                                data-lucide="book-open"></i> AWS Cloud</span>
                                     </div>
-                                    <div class="subject-card card-gcp" onclick="switchProvider('gcp')">
-                                        <div>
-                                            <div class="subject-icon"><i class="fa-brands fa-google"></i></div>
-                                            <div class="subject-title">Google Cloud</div>
-                                            <div class="subject-desc">Learn Compute Engine, Cloud Storage, and IAM.</div>
-                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start Learning</button>
+                                    <div class="recent-topic-card" onclick="switchProvider('aws')">
+                                        <div class="recent-topic-left">
+                                            <span class="recent-topic-badge">1.2</span>
+                                            <span class="recent-topic-title">S3 Buckets, Policies, and Access
+                                                Control</span>
                                         </div>
+                                        <span class="recent-topic-chip" data-subject="aws"><i
+                                                data-lucide="book-open"></i> AWS Cloud</span>
                                     </div>
-                                    <div class="subject-card card-linux">
-                                        <div>
-                                            <div class="subject-icon"><i class="fa-brands fa-linux"></i></div>
-                                            <div class="subject-title">Linux Fundamentals</div>
-                                            <div class="subject-desc">Understand Linux commands, file systems, and permissions.</div>
-                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start Learning</button>
+                                    <div class="recent-topic-card" onclick="switchProvider('linux')">
+                                        <div class="recent-topic-left">
+                                            <span class="recent-topic-badge">1.3</span>
+                                            <span class="recent-topic-title">Linux File Permissions (chmod,
+                                                chown)</span>
                                         </div>
+                                        <span class="recent-topic-chip" data-subject="linux"><i
+                                                data-lucide="book-open"></i> Linux</span>
                                     </div>
-                                    <div class="subject-card card-sql" onclick="switchProvider('sql')">
-                                        <div>
-                                            <div class="subject-icon"><i class="fa-solid fa-database"></i></div>
-                                            <div class="subject-title">SQL Mastery</div>
-                                            <div class="subject-desc">Learn databases, queries, and performance optimization.</div>
-                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start Learning</button>
+                                    <div class="recent-topic-card" onclick="switchProvider('sql')">
+                                        <div class="recent-topic-left">
+                                            <span class="recent-topic-badge">1.4</span>
+                                            <span class="recent-topic-title">SQL SELECT Queries and Filtering</span>
                                         </div>
+                                        <span class="recent-topic-chip" data-subject="sql"><i
+                                                data-lucide="book-open"></i> SQL</span>
                                     </div>
-                                    <div class="subject-card card-docker">
-                                        <div>
-                                            <div class="subject-icon"><i class="fa-brands fa-docker"></i></div>
-                                            <div class="subject-title">Docker & Containers</div>
-                                            <div class="subject-desc">Build, run, and manage containers efficiently.</div>
-                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start Learning</button>
+                                    <div class="recent-topic-card" onclick="switchProvider('docker')">
+                                        <div class="recent-topic-left">
+                                            <span class="recent-topic-badge">1.5</span>
+                                            <span class="recent-topic-title">Docker Images and Containers Basics</span>
                                         </div>
-                                    </div>
-                                    <div class="subject-card card-devops">
-                                        <div>
-                                            <div class="subject-icon"><i class="fa-solid fa-gears"></i></div>
-                                            <div class="subject-title">DevOps Essentials</div>
-                                            <div class="subject-desc">Learn CI/CD pipelines, automation, and best practices.</div>
-                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start Learning</button>
-                                        </div>
-                                    </div>
-                                    <div class="subject-card card-backend">
-                                        <div>
-                                            <div class="subject-icon"><i class="fa-solid fa-server"></i></div>
-                                            <div class="subject-title">Backend Systems</div>
-                                            <div class="subject-desc">Understand APIs, servers, and backend architecture.</div>
-                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start Learning</button>
-                                        </div>
+                                        <span class="recent-topic-chip" data-subject="docker"><i
+                                                data-lucide="book-open"></i> Docker</span>
                                     </div>
                                 </div>
-                                <div class="carousel-nav-btn nav-next" onclick="scrollCarousel(1)"><i
-                                        data-lucide="chevron-right" width="16"></i></div>
                             </div>
-                        </div>
-
-                        <!-- LOWER SECTION -->
-                        <div class="home-lower-section">
-                            <div class="lower-content-grid">
-                                <div class="recent-topics-column">
-                                    <h3 class="section-heading"><i data-lucide="clock"></i> Recently Added Topics</h3>
-                                    <div class="recent-topics-list" id="recent-topics-container">
-                                        <!-- Placeholder items - will be dynamically replaced -->
-                                        <div class="recent-topic-card" onclick="switchProvider('aws')">
-                                            <div class="recent-topic-left">
-                                                <span class="recent-topic-badge">1.1</span>
-                                                <span class="recent-topic-title">EC2 Instances & Security Groups</span>
-                                            </div>
-                                            <span class="recent-topic-chip" data-subject="aws"><i data-lucide="book-open"></i> AWS Cloud</span>
-                                        </div>
-                                        <div class="recent-topic-card" onclick="switchProvider('aws')">
-                                            <div class="recent-topic-left">
-                                                <span class="recent-topic-badge">1.2</span>
-                                                <span class="recent-topic-title">S3 Buckets, Policies, and Access Control</span>
-                                            </div>
-                                            <span class="recent-topic-chip" data-subject="aws"><i data-lucide="book-open"></i> AWS Cloud</span>
-                                        </div>
-                                        <div class="recent-topic-card" onclick="switchProvider('linux')">
-                                            <div class="recent-topic-left">
-                                                <span class="recent-topic-badge">1.3</span>
-                                                <span class="recent-topic-title">Linux File Permissions (chmod, chown)</span>
-                                            </div>
-                                            <span class="recent-topic-chip" data-subject="linux"><i data-lucide="book-open"></i> Linux</span>
-                                        </div>
-                                        <div class="recent-topic-card" onclick="switchProvider('sql')">
-                                            <div class="recent-topic-left">
-                                                <span class="recent-topic-badge">1.4</span>
-                                                <span class="recent-topic-title">SQL SELECT Queries and Filtering</span>
-                                            </div>
-                                            <span class="recent-topic-chip" data-subject="sql"><i data-lucide="book-open"></i> SQL</span>
-                                        </div>
-                                        <div class="recent-topic-card" onclick="switchProvider('docker')">
-                                            <div class="recent-topic-left">
-                                                <span class="recent-topic-badge">1.5</span>
-                                                <span class="recent-topic-title">Docker Images and Containers Basics</span>
-                                            </div>
-                                            <span class="recent-topic-chip" data-subject="docker"><i data-lucide="book-open"></i> Docker</span>
-                                        </div>
-                                    </div>
+                            <div class="info-cards-column">
+                                <div class="info-card">
+                                    Designed for learning, not as a substitute for textbooks or official
+                                    documentation.
                                 </div>
-                                <div class="info-cards-column">
-                                    <div class="info-card">
-                                        Designed for learning, not as a substitute for textbooks or official
-                                        documentation.
-                                    </div>
-                                    <div class="info-card">
-                                        Explore freely, learn one concept at a time, and move at your own pace.
-                                    </div>
+                                <div class="info-card">
+                                    Explore freely, learn one concept at a time, and move at your own pace.
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- DYNAMIC COURSE VIEWS - Generated from API -->
-                    <div id="dynamic-course-views">
-                        <!-- Course view sections created dynamically -->
-                    </div>
+                <!-- DYNAMIC COURSE VIEWS - Generated from API -->
+                <div id="dynamic-course-views">
+                    <!-- Course view sections created dynamically -->
+                </div>
 
-                    <!-- FOOTER -->
-                    <footer class="footer">
-                        <span>Course Contents: 0</span>
-                        <span>v3.1 Navy Course</span>
-                    </footer>
+                <!-- FOOTER -->
+                <footer class="footer">
+                    <span>Course Contents: 0</span>
+                    <span>v3.1 Navy Course</span>
+                </footer>
 
-                </main>
-            </div>
+            </main>
+        </div>
 
-            <script>
-                // ===== API CLIENT CONFIGURATION =====
-                const API_CONFIG = {
-                    baseUrl: 'https://learning-platform-api.sabareeshrao.workers.dev',
-                    timeout: 10000,
-                    retryAttempts: 2
-                };
+        <script>
+            // ===== API CLIENT CONFIGURATION =====
+            const API_CONFIG = {
+                baseUrl: 'https://learning-platform-api.sabareeshrao.workers.dev',
+                timeout: 10000,
+                retryAttempts: 2
+            };
 
-                // ===== API CLIENT CLASS =====
-                class LearningPlatformAPI {
-                    constructor(config) {
-                        this.baseUrl = config.baseUrl;
-                        this.timeout = config.timeout;
-                        this.retryAttempts = config.retryAttempts;
-                    }
+            // ===== API CLIENT CLASS =====
+            class LearningPlatformAPI {
+                constructor(config) {
+                    this.baseUrl = config.baseUrl;
+                    this.timeout = config.timeout;
+                    this.retryAttempts = config.retryAttempts;
+                }
 
-                    async request(endpoint, options = {}) {
-                        const url = `${this.baseUrl}${endpoint}`;
-                        const controller = new AbortController();
-                        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
+                async request(endpoint, options = {}) {
+                    const url = `${this.baseUrl}${endpoint}`;
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), this.timeout);
 
-                        const defaultOptions = {
-                            signal: controller.signal,
-                            headers: { 'Content-Type': 'application/json' },
-                            ...options
-                        };
+                    const defaultOptions = {
+                        signal: controller.signal,
+                        headers: { 'Content-Type': 'application/json' },
+                        ...options
+                    };
 
-                        let lastError;
-                        for (let attempt = 0; attempt <= this.retryAttempts; attempt++) {
-                            try {
-                                const response = await fetch(url, defaultOptions);
-                                clearTimeout(timeoutId);
-                                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                                return await response.json();
-                            } catch (error) {
-                                lastError = error;
-                                if (attempt < this.retryAttempts) {
-                                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000));
-                                }
+                    let lastError;
+                    for (let attempt = 0; attempt <= this.retryAttempts; attempt++) {
+                        try {
+                            const response = await fetch(url, defaultOptions);
+                            clearTimeout(timeoutId);
+                            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                            return await response.json();
+                        } catch (error) {
+                            lastError = error;
+                            if (attempt < this.retryAttempts) {
+                                await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000));
                             }
                         }
-                        throw lastError;
                     }
-
-                    async getCourse(courseId) {
-                        return this.request(`/api/courses/${courseId}`);
-                    }
-
-                    async getSimulation(slug) {
-                        return this.request(`/api/simulations/${slug}`);
-                    }
-
-                    async incrementView(simId) {
-                        return this.request(`/api/views/${simId}`, { method: 'POST' });
-                    }
-
-                    async toggleLike(simId) {
-                        return this.request(`/api/likes/${simId}`, { method: 'POST' });
-                    }
-
-                    async search(query, courseId = '') {
-                        const params = new URLSearchParams({ q: query });
-                        if (courseId) params.append('course', courseId);
-                        return this.request(`/api/search?${params}`);
-                    }
-
-                    async getRecentSimulations(limit = 10) {
-                        return this.request(`/api/recent?limit=${limit}`);
-                    }
-
-                    getSimulationUrl(filePath) {
-                        return `${this.baseUrl}/${filePath}`;
-                    }
+                    throw lastError;
                 }
 
-                const api = new LearningPlatformAPI(API_CONFIG);
-
-                // ===== CACHED API WRAPPER =====
-                class APICache {
-                    constructor(ttl = 300000) {
-                        this.cache = new Map();
-                        this.ttl = ttl;
-                    }
-                    get(key) {
-                        const item = this.cache.get(key);
-                        if (!item || Date.now() > item.expiry) return null;
-                        return item.data;
-                    }
-                    set(key, data) {
-                        this.cache.set(key, { data, expiry: Date.now() + this.ttl });
-                    }
+                async getCourse(courseId) {
+                    return this.request(`/api/courses/${courseId}`);
                 }
 
-                const apiCache = new APICache();
-                const cachedAPI = {
-                    async getCourse(courseId) {
-                        const cacheKey = `course:${courseId}`;
-                        let data = apiCache.get(cacheKey);
-                        if (!data) {
-                            data = await api.getCourse(courseId);
-                            apiCache.set(cacheKey, data);
-                        }
-                        return data;
-                    },
-                    async getRecentSimulations(limit = 10) {
-                        const cacheKey = `recent:${limit}`;
-                        let data = apiCache.get(cacheKey);
-                        if (!data) {
-                            data = await api.getRecentSimulations(limit);
-                            apiCache.set(cacheKey, data);
-                        }
-                        return data;
+                async getSimulation(slug) {
+                    return this.request(`/api/simulations/${slug}`);
+                }
+
+                async incrementView(simId) {
+                    return this.request(`/api/views/${simId}`, { method: 'POST' });
+                }
+
+                async toggleLike(simId) {
+                    return this.request(`/api/likes/${simId}`, { method: 'POST' });
+                }
+
+                async search(query, courseId = '') {
+                    const params = new URLSearchParams({ q: query });
+                    if (courseId) params.append('course', courseId);
+                    return this.request(`/api/search?${params}`);
+                }
+
+                async getRecentSimulations(limit = 10) {
+                    return this.request(`/api/recent?limit=${limit}`);
+                }
+
+                getSimulationUrl(filePath) {
+                    return `${this.baseUrl}/${filePath}`;
+                }
+            }
+
+            const api = new LearningPlatformAPI(API_CONFIG);
+
+            // ===== CACHED API WRAPPER =====
+            class APICache {
+                constructor(ttl = 300000) {
+                    this.cache = new Map();
+                    this.ttl = ttl;
+                }
+                get(key) {
+                    const item = this.cache.get(key);
+                    if (!item || Date.now() > item.expiry) return null;
+                    return item.data;
+                }
+                set(key, data) {
+                    this.cache.set(key, { data, expiry: Date.now() + this.ttl });
+                }
+            }
+
+            const apiCache = new APICache();
+            const cachedAPI = {
+                async getCourse(courseId) {
+                    const cacheKey = `course:${courseId}`;
+                    let data = apiCache.get(cacheKey);
+                    if (!data) {
+                        data = await api.getCourse(courseId);
+                        apiCache.set(cacheKey, data);
                     }
+                    return data;
+                },
+                async getRecentSimulations(limit = 10) {
+                    const cacheKey = `recent:${limit}`;
+                    let data = apiCache.get(cacheKey);
+                    if (!data) {
+                        data = await api.getRecentSimulations(limit);
+                        apiCache.set(cacheKey, data);
+                    }
+                    return data;
+                }
+            };
+
+            window.LearningAPI = { api, cachedAPI };
+
+            // Initialize Icons
+            lucide.createIcons();
+
+            // ===== RESIZABLE SIDEBAR FUNCTIONS =====
+
+            // Initialize main sidebar resize
+            function initSidebarResize() {
+                const sidebar = document.getElementById('main-sidebar');
+                const handle = document.getElementById('sidebar-resize-handle');
+
+                if (!sidebar || !handle) return;
+
+                let isResizing = false;
+                let startX, startWidth;
+
+                // Use default width (230px) - don't restore from localStorage
+
+                handle.addEventListener('mousedown', (e) => {
+                    isResizing = true;
+                    startX = e.clientX;
+                    startWidth = sidebar.offsetWidth;
+                    document.body.classList.add('resizing');
+                    handle.classList.add('dragging');
+                    e.preventDefault();
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isResizing) return;
+
+                    const diff = e.clientX - startX;
+                    const newWidth = Math.max(60, Math.min(400, startWidth + diff));
+                    sidebar.style.width = newWidth + 'px';
+
+                    // Auto-collapse if very small
+                    if (newWidth <= 80) {
+                        sidebar.classList.add('collapsed');
+                    } else {
+                        sidebar.classList.remove('collapsed');
+                    }
+                });
+
+                document.addEventListener('mouseup', () => {
+                    if (isResizing) {
+                        isResizing = false;
+                        document.body.classList.remove('resizing');
+                        handle.classList.remove('dragging');
+                    }
+                });
+            }
+            window.initSidebarResize = initSidebarResize;
+
+            // Initialize chapter sidebar resize (called after course loads)
+            function initChapterSidebarResize(courseId) {
+                const sidebar = document.getElementById(`chapter-sidebar-${courseId}`);
+                const handle = sidebar?.querySelector('.chapter-resize-handle');
+                const courseContainer = sidebar?.closest('.course-container');
+
+                if (!sidebar || !handle || !courseContainer) return;
+
+                let isResizing = false;
+                let startX, startWidth;
+
+                // Use default width (300px) - don't restore from localStorage on first load
+                // This ensures users start with the original layout
+
+                handle.addEventListener('mousedown', (e) => {
+                    isResizing = true;
+                    startX = e.clientX;
+                    startWidth = sidebar.offsetWidth;
+                    document.body.classList.add('resizing');
+                    handle.classList.add('dragging');
+                    e.preventDefault();
+                });
+
+                const handleMouseMove = (e) => {
+                    if (!isResizing) return;
+
+                    const diff = e.clientX - startX;
+                    const newWidth = Math.max(50, Math.min(600, startWidth + diff));
+                    sidebar.style.width = newWidth + 'px';
+                    sidebar.classList.remove('collapsed');
+                    courseContainer.classList.remove('sidebar-collapsed');
                 };
 
-                window.LearningAPI = { api, cachedAPI };
+                const handleMouseUp = () => {
+                    if (isResizing) {
+                        isResizing = false;
+                        document.body.classList.remove('resizing');
+                        handle.classList.remove('dragging');
 
-                // Initialize Icons
-                lucide.createIcons();
-
-                // ===== RESIZABLE SIDEBAR FUNCTIONS =====
-                
-                // Initialize main sidebar resize
-                function initSidebarResize() {
-                    const sidebar = document.getElementById('main-sidebar');
-                    const handle = document.getElementById('sidebar-resize-handle');
-                    
-                    if (!sidebar || !handle) return;
-                    
-                    let isResizing = false;
-                    let startX, startWidth;
-                    
-                    // Use default width (230px) - don't restore from localStorage
-                    
-                    handle.addEventListener('mousedown', (e) => {
-                        isResizing = true;
-                        startX = e.clientX;
-                        startWidth = sidebar.offsetWidth;
-                        document.body.classList.add('resizing');
-                        handle.classList.add('dragging');
-                        e.preventDefault();
-                    });
-                    
-                    document.addEventListener('mousemove', (e) => {
-                        if (!isResizing) return;
-                        
-                        const diff = e.clientX - startX;
-                        const newWidth = Math.max(60, Math.min(400, startWidth + diff));
-                        sidebar.style.width = newWidth + 'px';
-                        
-                        // Auto-collapse if very small
-                        if (newWidth <= 80) {
+                        const currentWidth = parseInt(sidebar.style.width) || sidebar.offsetWidth;
+                        // Only collapse if dragged to very small width
+                        if (currentWidth < 50) {
                             sidebar.classList.add('collapsed');
-                        } else {
-                            sidebar.classList.remove('collapsed');
+                            courseContainer.classList.add('sidebar-collapsed');
+                            sidebar.style.width = '0px';
                         }
-                    });
-                    
-                    document.addEventListener('mouseup', () => {
-                        if (isResizing) {
-                            isResizing = false;
-                            document.body.classList.remove('resizing');
-                            handle.classList.remove('dragging');
-                        }
-                    });
-                }
-                window.initSidebarResize = initSidebarResize;
-
-                // Initialize chapter sidebar resize (called after course loads)
-                function initChapterSidebarResize(courseId) {
-                    const sidebar = document.getElementById(`chapter-sidebar-${courseId}`);
-                    const handle = sidebar?.querySelector('.chapter-resize-handle');
-                    const courseContainer = sidebar?.closest('.course-container');
-                    
-                    if (!sidebar || !handle || !courseContainer) return;
-                    
-                    let isResizing = false;
-                    let startX, startWidth;
-                    
-                    // Use default width (300px) - don't restore from localStorage on first load
-                    // This ensures users start with the original layout
-                    
-                    handle.addEventListener('mousedown', (e) => {
-                        isResizing = true;
-                        startX = e.clientX;
-                        startWidth = sidebar.offsetWidth;
-                        document.body.classList.add('resizing');
-                        handle.classList.add('dragging');
-                        e.preventDefault();
-                    });
-                    
-                    const handleMouseMove = (e) => {
-                        if (!isResizing) return;
-                        
-                        const diff = e.clientX - startX;
-                        const newWidth = Math.max(50, Math.min(600, startWidth + diff));
-                        sidebar.style.width = newWidth + 'px';
-                        sidebar.classList.remove('collapsed');
-                        courseContainer.classList.remove('sidebar-collapsed');
-                    };
-                    
-                    const handleMouseUp = () => {
-                        if (isResizing) {
-                            isResizing = false;
-                            document.body.classList.remove('resizing');
-                            handle.classList.remove('dragging');
-                            
-                            const currentWidth = parseInt(sidebar.style.width) || sidebar.offsetWidth;
-                            // Only collapse if dragged to very small width
-                            if (currentWidth < 50) {
-                                sidebar.classList.add('collapsed');
-                                courseContainer.classList.add('sidebar-collapsed');
-                                sidebar.style.width = '0px';
-                            }
-                        }
-                    };
-                    
-                    document.addEventListener('mousemove', handleMouseMove);
-                    document.addEventListener('mouseup', handleMouseUp);
-                }
-                window.initChapterSidebarResize = initChapterSidebarResize;
-
-                // Expand chapter sidebar (called from expand handle)
-                function expandChapterSidebar(courseId) {
-                    const sidebar = document.getElementById(`chapter-sidebar-${courseId}`);
-                    const courseContainer = sidebar?.closest('.course-container');
-                    if (sidebar && courseContainer) {
-                        sidebar.classList.remove('collapsed');
-                        courseContainer.classList.remove('sidebar-collapsed');
-                        sidebar.style.width = '300px'; // Default width
-                        if (window.lucide) lucide.createIcons();
                     }
-                }
-                window.expandChapterSidebar = expandChapterSidebar;
+                };
 
-                // Toggle sidebar category (course groups)
-                function toggleSidebarCategory(categoryId) {
-                    const header = document.getElementById(`sidebar-header-${categoryId}`);
-                    const menu = document.getElementById(`menu-${categoryId}`);
-                    
-                    if (header && menu) {
-                        header.classList.toggle('collapsed');
-                        menu.classList.toggle('collapsed');
-                        
-                        // Save collapsed state
-                        const collapsedCategories = JSON.parse(localStorage.getItem('collapsedCategories') || '{}');
-                        collapsedCategories[categoryId] = header.classList.contains('collapsed');
-                        localStorage.setItem('collapsedCategories', JSON.stringify(collapsedCategories));
-                    }
-                }
-                window.toggleSidebarCategory = toggleSidebarCategory;
+                document.addEventListener('mousemove', handleMouseMove);
+                document.addEventListener('mouseup', handleMouseUp);
+            }
+            window.initChapterSidebarResize = initChapterSidebarResize;
 
-                // Toggle course section (within course content)
-                function toggleCourseSection(sectionId) {
-                    const header = document.getElementById(`header-${sectionId}`);
-                    const items = document.getElementById(`items-${sectionId}`);
-                    
-                    if (header && items) {
-                        header.classList.toggle('collapsed');
-                        items.classList.toggle('collapsed');
-                        
-                        // Save collapsed state
-                        const collapsedSections = JSON.parse(localStorage.getItem('collapsedSections') || '{}');
-                        collapsedSections[sectionId] = header.classList.contains('collapsed');
-                        localStorage.setItem('collapsedSections', JSON.stringify(collapsedSections));
-                    }
+            // Expand chapter sidebar (called from expand handle)
+            function expandChapterSidebar(courseId) {
+                const sidebar = document.getElementById(`chapter-sidebar-${courseId}`);
+                const courseContainer = sidebar?.closest('.course-container');
+                if (sidebar && courseContainer) {
+                    sidebar.classList.remove('collapsed');
+                    courseContainer.classList.remove('sidebar-collapsed');
+                    sidebar.style.width = '300px'; // Default width
+                    if (window.lucide) lucide.createIcons();
                 }
-                window.toggleCourseSection = toggleCourseSection;
+            }
+            window.expandChapterSidebar = expandChapterSidebar;
 
-                // Restore collapsed states on page load
-                function restoreCollapsedStates() {
-                    // Restore category collapsed states
+            // Toggle sidebar category (course groups)
+            function toggleSidebarCategory(categoryId) {
+                const header = document.getElementById(`sidebar-header-${categoryId}`);
+                const menu = document.getElementById(`menu-${categoryId}`);
+
+                if (header && menu) {
+                    header.classList.toggle('collapsed');
+                    menu.classList.toggle('collapsed');
+
+                    // Save collapsed state
                     const collapsedCategories = JSON.parse(localStorage.getItem('collapsedCategories') || '{}');
-                    Object.keys(collapsedCategories).forEach(catId => {
-                        if (collapsedCategories[catId]) {
-                            const header = document.getElementById(`sidebar-header-${catId}`);
-                            const menu = document.getElementById(`menu-${catId}`);
-                            if (header) header.classList.add('collapsed');
-                            if (menu) menu.classList.add('collapsed');
-                        }
-                    });
-
-                    // Restore section collapsed states
-                    const collapsedSections = JSON.parse(localStorage.getItem('collapsedSections') || '{}');
-                    Object.keys(collapsedSections).forEach(sectionId => {
-                        if (collapsedSections[sectionId]) {
-                            const header = document.getElementById(`header-${sectionId}`);
-                            const items = document.getElementById(`items-${sectionId}`);
-                            if (header) header.classList.add('collapsed');
-                            if (items) items.classList.add('collapsed');
-                        }
-                    });
+                    collapsedCategories[categoryId] = header.classList.contains('collapsed');
+                    localStorage.setItem('collapsedCategories', JSON.stringify(collapsedCategories));
                 }
-                window.restoreCollapsedStates = restoreCollapsedStates;
+            }
+            window.toggleSidebarCategory = toggleSidebarCategory;
 
-                // --- DATA STRUCTURES (DEPRECATED - WILL BE REMOVED) ---
-                // Hardcoded data removed - now loaded from API
+            // Toggle course section (within course content)
+            function toggleCourseSection(sectionId) {
+                const header = document.getElementById(`header-${sectionId}`);
+                const items = document.getElementById(`items-${sectionId}`);
 
-                // --- DYNAMIC COURSE LOADER ---
-                async function loadAndRenderCourse(courseId, containerId, title, iconClass) {
-                    const container = document.getElementById(containerId);
-                    if (!container) return;
+                if (header && items) {
+                    header.classList.toggle('collapsed');
+                    items.classList.toggle('collapsed');
 
-                    // Show loading state
-                    container.innerHTML = `
+                    // Save collapsed state
+                    const collapsedSections = JSON.parse(localStorage.getItem('collapsedSections') || '{}');
+                    collapsedSections[sectionId] = header.classList.contains('collapsed');
+                    localStorage.setItem('collapsedSections', JSON.stringify(collapsedSections));
+                }
+            }
+            window.toggleCourseSection = toggleCourseSection;
+
+            // Restore collapsed states on page load
+            function restoreCollapsedStates() {
+                // Restore category collapsed states
+                const collapsedCategories = JSON.parse(localStorage.getItem('collapsedCategories') || '{}');
+                Object.keys(collapsedCategories).forEach(catId => {
+                    if (collapsedCategories[catId]) {
+                        const header = document.getElementById(`sidebar-header-${catId}`);
+                        const menu = document.getElementById(`menu-${catId}`);
+                        if (header) header.classList.add('collapsed');
+                        if (menu) menu.classList.add('collapsed');
+                    }
+                });
+
+                // Restore section collapsed states
+                const collapsedSections = JSON.parse(localStorage.getItem('collapsedSections') || '{}');
+                Object.keys(collapsedSections).forEach(sectionId => {
+                    if (collapsedSections[sectionId]) {
+                        const header = document.getElementById(`header-${sectionId}`);
+                        const items = document.getElementById(`items-${sectionId}`);
+                        if (header) header.classList.add('collapsed');
+                        if (items) items.classList.add('collapsed');
+                    }
+                });
+            }
+            window.restoreCollapsedStates = restoreCollapsedStates;
+
+            // --- DATA STRUCTURES (DEPRECATED - WILL BE REMOVED) ---
+            // Hardcoded data removed - now loaded from API
+
+            // --- DYNAMIC COURSE LOADER ---
+            async function loadAndRenderCourse(courseId, containerId, title, iconClass) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+
+                // Show loading state
+                container.innerHTML = `
                 <div class="course-header">
                     <div class="course-logo"><i class="${iconClass}"></i></div>
                     <div class="course-title">${title}</div>
@@ -3668,13 +3788,13 @@
                 </div>
             `;
 
-                    try {
-                        const courseData = await window.LearningAPI.cachedAPI.getCourse(courseId);
-                        renderCourseView(courseData, containerId, title, iconClass, courseId);
-                        return courseData.totalItems || 0;
-                    } catch (error) {
-                        console.error(`Failed to load ${courseId}:`, error);
-                        container.innerHTML = `
+                try {
+                    const courseData = await window.LearningAPI.cachedAPI.getCourse(courseId);
+                    renderCourseView(courseData, containerId, title, iconClass, courseId);
+                    return courseData.totalItems || 0;
+                } catch (error) {
+                    console.error(`Failed to load ${courseId}:`, error);
+                    container.innerHTML = `
                     <div class="course-header">
                         <div class="course-logo"><i class="${iconClass}"></i></div>
                         <div class="course-title">${title}</div>
@@ -3684,21 +3804,21 @@
                         <button onclick="loadAndRenderCourse('${courseId}', '${containerId}', '${title}', '${iconClass}')" style="margin-top: 16px; padding: 8px 16px; border: 1px solid #ccc; border-radius: 6px; cursor: pointer;">Retry</button>
                     </div>
                 `;
-                        return 0;
-                    }
+                    return 0;
                 }
+            }
 
-                function renderCourseView(courseData, containerId, title, iconClass, courseId) {
-                    console.log('renderCourseView called for:', containerId, 'with data:', courseData);  // DEBUG
-                    const container = document.getElementById(containerId);
-                    console.log('Container element:', container);  // DEBUG
-                    if (!container) return;
+            function renderCourseView(courseData, containerId, title, iconClass, courseId) {
+                console.log('renderCourseView called for:', containerId, 'with data:', courseData);  // DEBUG
+                const container = document.getElementById(containerId);
+                console.log('Container element:', container);  // DEBUG
+                if (!container) return;
 
-                    const viewerId = `viewer-screen-${courseId}`; // Unique ID
+                const viewerId = `viewer-screen-${courseId}`; // Unique ID
 
-                    // Handle empty courses (no sections)
-                    if (!courseData.sections || courseData.sections.length === 0) {
-                        container.innerHTML = `
+                // Handle empty courses (no sections)
+                if (!courseData.sections || courseData.sections.length === 0) {
+                    container.innerHTML = `
                             <div class="course-header">
                                 <div class="course-logo"><i class="${iconClass}"></i></div>
                                 <div class="course-title">${title}</div>
@@ -3710,18 +3830,18 @@
                                 <a href="/admin-edit.html" style="display: inline-block; padding: 10px 20px; background: #4f46e5; color: white; border-radius: 8px; text-decoration: none;">Add Content in Admin</a>
                             </div>
                         `;
-                        if (window.lucide) lucide.createIcons();
-                        return;
-                    }
+                    if (window.lucide) lucide.createIcons();
+                    return;
+                }
 
-                    let chapterHtml = '';
-                    courseData.sections.forEach((section, sIdx) => {
-                        const sectionNumber = sIdx + 1;
-                        const sectionTitle = `Section ${sectionNumber}: ${section.title}`;
-                        const sectionId = `section-${courseId}-${sIdx}`;
-                        
-                        // Section header with collapse toggle
-                        chapterHtml += `
+                let chapterHtml = '';
+                courseData.sections.forEach((section, sIdx) => {
+                    const sectionNumber = sIdx + 1;
+                    const sectionTitle = `Section ${sectionNumber}: ${section.title}`;
+                    const sectionId = `section-${courseId}-${sIdx}`;
+
+                    // Section header with collapse toggle
+                    chapterHtml += `
                             <div class="chapter-section-header" id="header-${sectionId}" onclick="toggleCourseSection('${sectionId}')">
                                 <span class="chapter-section-header-text">${sectionTitle}</span>
                                 <i data-lucide="chevron-down" class="chapter-section-chevron"></i>
@@ -3729,11 +3849,11 @@
                             <div class="chapter-section-items" id="items-${sectionId}">
                         `;
 
-                        section.items.forEach((item, iIdx) => {
-                            const itemNumber = iIdx + 1;
-                            const indexStr = `${sectionNumber}.${itemNumber}`;
-                            console.log(`Item ${indexStr}:`, item.name, 'link:', item.link);  // DEBUG
-                            chapterHtml += `
+                    section.items.forEach((item, iIdx) => {
+                        const itemNumber = iIdx + 1;
+                        const indexStr = `${sectionNumber}.${itemNumber}`;
+                        console.log(`Item ${indexStr}:`, item.name, 'link:', item.link);  // DEBUG
+                        chapterHtml += `
                         <div class="chapter-item" onclick="selectChapter(this)" 
                              data-sim-id="${item.id}"
                              data-slug="${item.slug}"
@@ -3746,12 +3866,12 @@
                             </div>
                         </div>
                     `;
-                        });
-                        
-                        chapterHtml += `</div>`; // Close chapter-section-items
                     });
 
-                    const fullHtml = `
+                    chapterHtml += `</div>`; // Close chapter-section-items
+                });
+
+                const fullHtml = `
                 <div class="course-header">
                     <div class="course-logo"><i class="${iconClass}"></i></div>
                     <div class="course-title">${title}</div>
@@ -3797,545 +3917,808 @@
                 </div>
             `;
 
-                    container.innerHTML = fullHtml;
-                    console.log('HTML inserted into container:', containerId, 'viewer-screen exists:', !!document.getElementById(viewerId));  // DEBUG
-                    lucide.createIcons();
-                    
-                    // Initialize chapter sidebar resize for this course
-                    initChapterSidebarResize(courseId);
+                container.innerHTML = fullHtml;
+                console.log('HTML inserted into container:', containerId, 'viewer-screen exists:', !!document.getElementById(viewerId));  // DEBUG
+                lucide.createIcons();
+
+                // Initialize chapter sidebar resize for this course
+                initChapterSidebarResize(courseId);
+            }
+
+            // --- CHAPTER INTERACTION ---
+            window.selectChapter = function (el) {
+                console.log('selectChapter called, element:', el);  // DEBUG
+                console.log('data-link:', el.dataset.link);  // DEBUG
+                console.log('data-sim-id:', el.dataset.simId);  // DEBUG
+
+                const sidebar = el.closest('.chapter-sidebar');
+                sidebar.querySelectorAll('.chapter-item').forEach(i => i.classList.remove('selected'));
+                el.classList.add('selected');
+
+                const courseContainer = el.closest('.course-container');
+                const actionCenter = courseContainer.querySelector('.action-center');
+                if (actionCenter) {
+                    let topicTitle = el.querySelector('.chapter-title')?.textContent || 'Unknown Topic';
+                    topicTitle = topicTitle.replace(/\s*\(Simulation\)\s*/gi, '').trim();
+                    const hasSimulation = el.dataset.link ? ' (Simulation)' : '';
+                    actionCenter.textContent = topicTitle + hasSimulation;
                 }
 
-                // --- CHAPTER INTERACTION ---
-                window.selectChapter = function (el) {
-                    console.log('selectChapter called, element:', el);  // DEBUG
-                    console.log('data-link:', el.dataset.link);  // DEBUG
-                    console.log('data-sim-id:', el.dataset.simId);  // DEBUG
+                const viewerId = el.dataset.viewerId; // Get unique viewer ID
+                if (el.dataset.link) {
+                    console.log('Calling openSimulation with:', el.dataset.link);  // DEBUG
+                    const simId = el.dataset.simId || null;
+                    openSimulation(el.dataset.link, simId, viewerId);
+                } else {
+                    console.log('No data-link found, calling closeSimulation');  // DEBUG
+                    closeSimulation(viewerId);
+                }
 
-                    const sidebar = el.closest('.chapter-sidebar');
-                    sidebar.querySelectorAll('.chapter-item').forEach(i => i.classList.remove('selected'));
-                    el.classList.add('selected');
+                // --- URL STATE UPDATE ---
+                // Find parent section index/id
+                const itemsContainer = el.closest('.chapter-section-items');
+                let sectionId = null;
+                if (itemsContainer) {
+                    const headerId = itemsContainer.id.replace('items-', ''); // section-courseId-idx
+                    sectionId = headerId;
+                }
 
-                    const courseContainer = el.closest('.course-container');
-                    const actionCenter = courseContainer.querySelector('.action-center');
-                    if (actionCenter) {
-                        let topicTitle = el.querySelector('.chapter-title')?.textContent || 'Unknown Topic';
-                        topicTitle = topicTitle.replace(/\s*\(Simulation\)\s*/gi, '').trim();
-                        const hasSimulation = el.dataset.link ? ' (Simulation)' : '';
-                        actionCenter.textContent = topicTitle + hasSimulation;
-                    }
+                // Determine Course ID from sidebar parent
+                const courseId = sidebar.id.replace('chapter-sidebar-', '');
 
-                    const viewerId = el.dataset.viewerId; // Get unique viewer ID
-                    if (el.dataset.link) {
-                        console.log('Calling openSimulation with:', el.dataset.link);  // DEBUG
-                        const simId = el.dataset.simId || null;
-                        openSimulation(el.dataset.link, simId, viewerId);
-                    } else {
-                        console.log('No data-link found, calling closeSimulation');  // DEBUG
-                        closeSimulation(viewerId);
-                    }
-                };
+                // Update URL
+                updateUrlState(courseId, sectionId, el.dataset.simId || el.dataset.slug);
+            };
 
-                // --- CHAPTER SEARCH FUNCTIONALITY ---
-                window.filterChapters = function (searchInput, containerId) {
-                    if (!searchInput) return;
+            // --- CHAPTER SEARCH FUNCTIONALITY ---
+            window.filterChapters = function (searchInput, containerId) {
+                if (!searchInput) return;
 
-                    const searchTerm = searchInput.value.toLowerCase().trim();
-                    const sidebar = searchInput.closest('.chapter-sidebar');
-                    if (!sidebar) return;
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                const sidebar = searchInput.closest('.chapter-sidebar');
+                if (!sidebar) return;
 
-                    const chapterContent = sidebar.querySelector('.chapter-content');
-                    if (!chapterContent) return;
+                const chapterContent = sidebar.querySelector('.chapter-content');
+                if (!chapterContent) return;
 
-                    const allItems = chapterContent.querySelectorAll('.chapter-item');
-                    const allHeaders = chapterContent.querySelectorAll('.chapter-section-header');
+                const allItems = chapterContent.querySelectorAll('.chapter-item');
+                const allHeaders = chapterContent.querySelectorAll('.chapter-section-header');
 
-                    if (!searchTerm) {
-                        // Show all items and headers
-                        allItems.forEach(item => {
-                            item.style.display = '';
-                        });
-                        allHeaders.forEach(header => {
-                            header.style.display = '';
-                        });
-                        return;
-                    }
-
-                    // Filter items
+                if (!searchTerm) {
+                    // Show all items and headers
                     allItems.forEach(item => {
-                        const title = item.querySelector('.chapter-title')?.textContent.toLowerCase() || '';
-                        const badge = item.querySelector('.chapter-badge')?.textContent || '';
-
-                        if (title.includes(searchTerm) || badge.includes(searchTerm)) {
-                            item.style.display = '';
-                        } else {
-                            item.style.display = 'none';
-                        }
+                        item.style.display = '';
                     });
-
-                    // Show/hide headers based on whether their section has visible items
                     allHeaders.forEach(header => {
-                        let hasVisibleItems = false;
-                        let next = header.nextElementSibling;
-
-                        while (next && !next.classList.contains('chapter-section-header')) {
-                            if (next.classList.contains('chapter-item') && next.style.display !== 'none') {
-                                hasVisibleItems = true;
-                                break;
-                            }
-                            next = next.nextElementSibling;
-                        }
-
-                        header.style.display = hasVisibleItems ? '' : 'none';
+                        header.style.display = '';
                     });
-                };
-
-                // --- SIMULATION LOGIC WITH VIEW TRACKING ---
-                let currentSimulation = null;
-
-                window.openSimulation = async function (filePath, simId, viewerId) {
-                    console.log('openSimulation called with:', filePath, simId, viewerId);  // DEBUG
-
-                    // Use the specific viewer ID if provided, otherwise find active
-                    let screen;
-                    if (viewerId) {
-                        screen = document.getElementById(viewerId);
-                    } else {
-                        // Fallback for any legacy calls (though we updated callers)
-                        const activeView = document.querySelector('.view-section:not(.hidden)');
-                        screen = activeView ? activeView.querySelector('.viewer-screen') : null;
-                    }
-
-                    if (!screen) {
-                        console.error('No viewer screen found!');
-                        return;
-                    }
-
-                    // Clear previous
-                    screen.innerHTML = '';
-
-                    // Create iframe
-                    const iframe = document.createElement('iframe');
-                    iframe.src = window.LearningAPI.api.getSimulationUrl(filePath);
-                    iframe.title = "Simulation Viewer";
-                    iframe.allowFullscreen = true; // Allow fullscreen from within the iframe
-                    iframe.style = "width:100%; height:100%; border:none; display:block; position:absolute; top:0; left:0;";
-
-                    // Wait for load to ensure cleaner transition
-                    iframe.onload = () => {
-                        console.log('Iframe loaded:', filePath);
-                    };
-
-                    screen.appendChild(iframe);
-                    currentSimulation = simId;
-
-                    // Increment view count if simId exists
-                    if (simId) {
-                        try {
-                            const result = await window.LearningAPI.cachedAPI.incrementView(simId);
-                            const countEl = document.getElementById('view-counter');
-                            if (countEl) countEl.textContent = `VIEWS: ${result.views}`;
-                        } catch (err) {
-                            console.error('Failed to increment view:', err);
-                        }
-                    }
-                };
-
-                window.handleLikeClick = async function () {
-                    if (!currentSimulation || !currentSimulation.simId) return;
-
-                    const likeButton = document.getElementById('like-button');
-                    if (!likeButton) return;
-
-                    likeButton.disabled = true;
-                    try {
-                        const result = await window.LearningAPI.api.toggleLike(currentSimulation.simId);
-                        if (result.liked) {
-                            likeButton.style.color = '#4f46e5';
-                        } else {
-                            likeButton.style.color = '';
-                        }
-                    } catch (error) {
-                        console.error('Like failed:', error);
-                    } finally {
-                        likeButton.disabled = false;
-                    }
-                };
-
-                window.closeSimulation = function (viewerId) {
-                    let screen;
-                    if (viewerId) {
-                        screen = document.getElementById(viewerId);
-                    } else {
-                        const activeView = document.querySelector('.view-section:not(.hidden)');
-                        screen = activeView ? activeView.querySelector('.viewer-screen') : null;
-                    }
-
-                    if (screen) {
-                        screen.innerHTML = '';
-                    }
-                    currentSimulation = null;
-                };
-
-                // --- FULLSCREEN & CANVAS MODE LOGIC ---
-
-                window.toggleFullscreen = function (elementId) {
-                    // If exiting, we use the standard exit function
-                    if (document.body.classList.contains('canvas-mode')) {
-                        exitCanvasMode();
-                        return;
-                    }
-
-                    // ENTER CANVAS MODE
-                    document.body.classList.add('canvas-mode');
-
-                    // Try Browser Fullscreen for immersion
-                    const docEl = document.documentElement;
-                    if (docEl.requestFullscreen) docEl.requestFullscreen().catch(err => console.log(err));
-                    else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
-
-                    // Update Canvas Bar Info
-                    updateCanvasBarInfo(elementId);
-                };
-
-                window.exitCanvasMode = function () {
-                    document.body.classList.remove('canvas-mode');
-
-                    // Exit Browser Fullscreen
-                    if (document.fullscreenElement) {
-                        document.exitFullscreen().catch(err => console.log(err));
-                    }
-                };
-
-                function updateCanvasBarInfo(viewerId) {
-                    // Find active course info
-                    const activeView = document.querySelector('.view-section:not(.hidden)');
-                    if (!activeView) return;
-
-                    // Get title from course header (active view)
-                    // Note: In strict Canvas Mode, these are hidden, but DOM is still there
-                    // We need to capture state BEFORE hiding or from data attributes
-
-                    // Hacky but works: find the course title in the hidden header
-                    // A better way would be passing title to toggleFullscreen, but let's infer
-
-                    // Default text
-                    let title = "Simulation Lab";
-                    let step = "Interactive Mode";
-
-                    // Try to find the title from the visible container's header (before it was hidden)
-                    // or from the global state we might have set
-                    if (activeView) {
-                        // We generated the view, so we know structure
-                        const courseTitleEl = activeView.querySelector('.course-header .course-title');
-                        if (courseTitleEl) title = courseTitleEl.textContent;
-                    }
-
-                    // Update Top Bar
-                    document.getElementById('canvas-title').textContent = title;
-                    document.getElementById('canvas-step').textContent = step;
+                    return;
                 }
 
-                // Listen for Browser Fullscreen Exit (ESC key) to sync state
-                document.addEventListener('fullscreenchange', () => {
-                    if (!document.fullscreenElement && document.body.classList.contains('canvas-mode')) {
-                        // User pressed ESC
-                        exitCanvasMode();
+                // Filter items
+                allItems.forEach(item => {
+                    const title = item.querySelector('.chapter-title')?.textContent.toLowerCase() || '';
+                    const badge = item.querySelector('.chapter-badge')?.textContent || '';
+
+                    if (title.includes(searchTerm) || badge.includes(searchTerm)) {
+                        item.style.display = '';
+                    } else {
+                        item.style.display = 'none';
                     }
                 });
 
-                // --- NAVIGATION LOGIC ---
-                function switchProvider(provider) {
-                    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
-                    const navId = `nav-${provider}`;
-                    const navEl = document.getElementById(navId);
-                    if (navEl) navEl.classList.add('active');
+                // Show/hide headers based on whether their section has visible items
+                allHeaders.forEach(header => {
+                    let hasVisibleItems = false;
+                    let next = header.nextElementSibling;
 
-                    document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-                    const viewId = `view-${provider}`;
-                    const viewEl = document.getElementById(viewId);
-                    if (viewEl) viewEl.classList.remove('hidden');
-
-                    // Toggle Course View Class (Hides Footer & Expands Layout)
-                    if (provider !== 'home') {
-                        document.body.classList.add('is-course-view');
-                    } else {
-                        document.body.classList.remove('is-course-view');
+                    while (next && !next.classList.contains('chapter-section-header')) {
+                        if (next.classList.contains('chapter-item') && next.style.display !== 'none') {
+                            hasVisibleItems = true;
+                            break;
+                        }
+                        next = next.nextElementSibling;
                     }
 
-                    // Update Footer with dynamic count
-                    const footerSpan = document.querySelector('.footer span:first-child');
-                    if (provider === 'home') {
-                        footerSpan.textContent = 'Welcome Home';
+                    header.style.display = hasVisibleItems ? '' : 'none';
+                });
+            };
+
+            // --- SIMULATION LOGIC WITH VIEW TRACKING ---
+            let currentSimulation = null;
+
+            window.openSimulation = async function (filePath, simId, viewerId) {
+                console.log('openSimulation called with:', filePath, simId, viewerId);  // DEBUG
+
+                // Use the specific viewer ID if provided, otherwise find active
+                let screen;
+                if (viewerId) {
+                    screen = document.getElementById(viewerId);
+                } else {
+                    // Fallback for any legacy calls (though we updated callers)
+                    const activeView = document.querySelector('.view-section:not(.hidden)');
+                    screen = activeView ? activeView.querySelector('.viewer-screen') : null;
+                }
+
+                if (!screen) {
+                    console.error('No viewer screen found!');
+                    return;
+                }
+
+                // Clear previous
+                screen.innerHTML = '';
+
+                // Create iframe
+                const iframe = document.createElement('iframe');
+                iframe.src = window.LearningAPI.api.getSimulationUrl(filePath);
+                iframe.title = "Simulation Viewer";
+                iframe.allowFullscreen = true; // Allow fullscreen from within the iframe
+                iframe.style = "width:100%; height:100%; border:none; display:block; position:absolute; top:0; left:0;";
+
+                // Wait for load to ensure cleaner transition
+                iframe.onload = () => {
+                    console.log('Iframe loaded:', filePath);
+                };
+
+                screen.appendChild(iframe);
+                currentSimulation = simId;
+
+                // Increment view count if simId exists
+                if (simId) {
+                    try {
+                        const result = await window.LearningAPI.cachedAPI.incrementView(simId);
+                        const countEl = document.getElementById('view-counter');
+                        if (countEl) countEl.textContent = `VIEWS: ${result.views}`;
+                    } catch (err) {
+                        console.error('Failed to increment view:', err);
+                    }
+                }
+            };
+
+            window.handleLikeClick = async function () {
+                if (!currentSimulation || !currentSimulation.simId) return;
+
+                const likeButton = document.getElementById('like-button');
+                if (!likeButton) return;
+
+                likeButton.disabled = true;
+                try {
+                    const result = await window.LearningAPI.api.toggleLike(currentSimulation.simId);
+                    if (result.liked) {
+                        likeButton.style.color = '#4f46e5';
                     } else {
-                        const count = window.courseItemCounts?.[provider] || 0;
-                        footerSpan.textContent = `Course Contents: ${count}`;
+                        likeButton.style.color = '';
+                    }
+                } catch (error) {
+                    console.error('Like failed:', error);
+                } finally {
+                    likeButton.disabled = false;
+                }
+            };
+
+            window.closeSimulation = function (viewerId) {
+                let screen;
+                if (viewerId) {
+                    screen = document.getElementById(viewerId);
+                } else {
+                    const activeView = document.querySelector('.view-section:not(.hidden)');
+                    screen = activeView ? activeView.querySelector('.viewer-screen') : null;
+                }
+
+                if (screen) {
+                    screen.innerHTML = '';
+                }
+                currentSimulation = null;
+            };
+
+            // --- FULLSCREEN & CANVAS MODE LOGIC ---
+
+            window.toggleFullscreen = function (elementId) {
+                // If exiting, we use the standard exit function
+                if (document.body.classList.contains('canvas-mode')) {
+                    exitCanvasMode();
+                    return;
+                }
+
+                // ENTER CANVAS MODE
+                document.body.classList.add('canvas-mode');
+
+                // Try Browser Fullscreen for immersion
+                const docEl = document.documentElement;
+                if (docEl.requestFullscreen) docEl.requestFullscreen().catch(err => console.log(err));
+                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+
+                // Update Canvas Bar Info
+                updateCanvasBarInfo(elementId);
+            };
+
+            window.exitCanvasMode = function () {
+                document.body.classList.remove('canvas-mode');
+
+                // Exit Browser Fullscreen
+                if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(err => console.log(err));
+                }
+            };
+
+            function updateCanvasBarInfo(viewerId) {
+                // Find active course info
+                const activeView = document.querySelector('.view-section:not(.hidden)');
+                if (!activeView) return;
+
+                // Get title from course header (active view)
+                // Note: In strict Canvas Mode, these are hidden, but DOM is still there
+                // We need to capture state BEFORE hiding or from data attributes
+
+                // Hacky but works: find the course title in the hidden header
+                // A better way would be passing title to toggleFullscreen, but let's infer
+
+                // Default text
+                let title = "Simulation Lab";
+                let step = "Interactive Mode";
+
+                // Try to find the title from the visible container's header (before it was hidden)
+                // or from the global state we might have set
+                if (activeView) {
+                    // We generated the view, so we know structure
+                    const courseTitleEl = activeView.querySelector('.course-header .course-title');
+                    if (courseTitleEl) title = courseTitleEl.textContent;
+                }
+
+                // Update Top Bar
+                document.getElementById('canvas-title').textContent = title;
+                document.getElementById('canvas-step').textContent = step;
+            }
+
+            // Listen for Browser Fullscreen Exit (ESC key) to sync state
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement && document.body.classList.contains('canvas-mode')) {
+                    // User pressed ESC
+                    exitCanvasMode();
+                }
+            });
+
+            // --- NAVIGATION LOGIC ---
+            function switchProvider(provider) {
+                document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+                const navId = `nav-${provider}`;
+                const navEl = document.getElementById(navId);
+                if (navEl) navEl.classList.add('active');
+
+                document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+                const viewId = `view-${provider}`;
+                const viewEl = document.getElementById(viewId);
+                if (viewEl) viewEl.classList.remove('hidden');
+
+                // Toggle Course View Class (Hides Footer & Expands Layout)
+                if (provider !== 'home') {
+                    document.body.classList.add('is-course-view');
+                    // Update URL for course switch (only if not restoring full deep link)
+                    // If we are just switching provider, we clear section/topic
+                    // But we check if we are currently RESTORING state, if so, we don't overwrite with just course
+                    if (!window.isRestoringState) {
+                        updateUrlState(provider, null, null);
+                    }
+                } else {
+                    document.body.classList.remove('is-course-view');
+                    if (!window.isRestoringState) {
+                        history.pushState(null, '', '#/'); // Home state
                     }
                 }
 
-                // --- CAROUSEL SCROLL LOGIC ---
-                window.scrollCarousel = function (direction) {
-                    const container = document.getElementById('subject-carousel');
-                    if (container) {
-                        const scrollAmount = 220;
-                        container.scrollBy({ left: scrollAmount * direction, behavior: 'smooth' });
+                // Update Footer with dynamic count
+                const footerSpan = document.querySelector('.footer span:first-child');
+                if (provider === 'home') {
+                    footerSpan.textContent = 'Welcome Home';
+                } else {
+                    const count = window.courseItemCounts?.[provider] || 0;
+                    footerSpan.textContent = `Course Contents: ${count}`;
+                }
+            }
+
+            // --- LAYOUT ENFORCER (Fix for 33% Zoom Issue) ---
+            window.enforceLayout = function () {
+                const headerHeight = 72; // .course-header height
+                const viewportHeight = window.innerHeight;
+                const availableHeight = viewportHeight - headerHeight;
+
+                // 1. Force Course Container Height
+                const courseContainer = document.querySelector('.course-container');
+                if (courseContainer) {
+                    courseContainer.style.height = `${availableHeight}px`;
+                    courseContainer.style.minHeight = `${availableHeight}px`;
+                    courseContainer.style.maxHeight = `${availableHeight}px`;
+                    courseContainer.style.overflow = 'hidden';
+                }
+
+                // 2. Force Sidebar, Viewer Pane & Screen
+                const sidebar = document.querySelector('.chapter-sidebar');
+                if (sidebar) {
+                    sidebar.style.height = '100%';
+                    sidebar.style.minHeight = '0';
+                    sidebar.style.overflowY = 'auto';
+                }
+
+                const viewerPane = document.querySelector('.viewer-pane');
+                const viewerScreen = document.querySelector('.viewer-screen');
+
+                if (viewerPane) {
+                    viewerPane.style.height = '100%';
+                    viewerPane.style.minHeight = '0';
+                    viewerPane.style.overflow = 'hidden';
+                }
+
+                if (viewerScreen) {
+                    // Start with flex-basis 0 to allow shrink
+                    viewerScreen.style.flex = '1 1 0%';
+                    viewerScreen.style.minHeight = '0';
+                    viewerScreen.style.height = 'auto'; // Let flex handle it
+
+                    // IF flex fails (footer hidden), fallback to calc
+                    // Get footer height
+                    const footer = document.querySelector('.viewer-action-bar');
+                    const meta = document.querySelector('.viewer-meta-bar');
+                    if (footer && meta) {
+                        const footerH = footer.offsetHeight + meta.offsetHeight;
+                        const screenH = availableHeight - footerH;
+                        // Just ensure it doesn't blow out
+                        viewerScreen.style.maxHeight = `${screenH}px`;
                     }
-                };
+                }
 
-                // --- SEARCH LOGIC ---
-                const setupSearch = (inputId, clearId) => {
-                    const input = document.getElementById(inputId);
-                    const clearBtn = document.getElementById(clearId);
-                    if (!input) return;
+                console.log('Layout Enforced:', availableHeight);
+            };
 
-                    const handleInput = () => {
-                        const val = input.value.toLowerCase();
-                        if (val.length > 0) clearBtn.classList.add('show');
-                        else clearBtn.classList.remove('show');
+            // Run on Load, Resize, and Route Change
+            window.addEventListener('load', window.enforceLayout);
+            window.addEventListener('resize', window.enforceLayout);
+            window.addEventListener('hashchange', () => setTimeout(window.enforceLayout, 100));
+            // Also run periodically to catch dynamic injections
+            setInterval(window.enforceLayout, 1000);
 
-                        document.querySelectorAll('.sidebar-item').forEach(item => {
-                            if (item.closest('.search-container')) return;
-                            item.style.display = item.textContent.toLowerCase().includes(val) ? 'flex' : 'none';
-                        });
+            // --- ROUTER & URL STATE MANAGEMENT ---
+            function updateUrlState(courseId, sectionId, topicId) {
+                if (!courseId || courseId === 'home') {
+                    history.pushState(null, '', '#/');
+                    return;
+                }
 
-                        document.querySelectorAll('.sidebar-header').forEach(header => {
-                            const nextMenu = header.nextElementSibling;
-                            const hasVisible = Array.from(nextMenu.children).some(child => child.style.display !== 'none');
-                            header.style.display = hasVisible ? 'block' : 'none';
-                        });
-                    };
+                let hash = `#/course/${courseId}`;
+                if (sectionId) {
+                    // Extract index if it's the ID string
+                    // ID format: 'section-courseId-idx'
+                    // We just use the ID string for robustness or clean it up?
+                    // Let's use the full ID for exact matching on restore
+                    hash += `/section/${sectionId}`;
+                }
+                if (topicId) {
+                    hash += `/topic/${topicId}`;
+                }
 
-                    input.addEventListener('input', handleInput);
-                    if (clearBtn) {
-                        clearBtn.addEventListener('click', () => {
-                            input.value = '';
-                            handleInput();
-                        });
+                history.pushState(null, '', hash);
+                // Save scroll position for main content?
+                // sessionStorage.setItem('scrollPos', ...);
+            }
+
+            async function restoreStateFromUrl() {
+                const hash = window.location.hash;
+                if (!hash || hash === '#/') return false;
+
+                // Format: #/course/<id>/section/<id>/topic/<id>
+                const parts = hash.split('/');
+                const courseIdx = parts.indexOf('course');
+                const sectionIdx = parts.indexOf('section');
+                const topicIdx = parts.indexOf('topic');
+
+                if (courseIdx === -1) return false;
+
+                const courseId = parts[courseIdx + 1];
+                if (!courseId) return false;
+
+                window.isRestoringState = true;
+                console.log('Restoring state for course:', courseId);
+
+                // 1. Switch Provider (Loads View)
+                switchProvider(courseId);
+
+                // Wait for content (it might be loaded via the main loop, we can just check DOM)
+                // Since main loop loads ALL courses, we just need to wait for the DOM element to exist/populate
+                // We'll poll briefly or assume main loop handles it.
+                // Actually, the main loop calls loadAndRenderCourse.
+
+                // 2. Section
+                if (sectionIdx !== -1) {
+                    const sectionId = parts[sectionIdx + 1];
+                    if (sectionId) {
+                        // Wait helper
+                        await waitForElement(`#header-${sectionId}`);
+                        const header = document.getElementById(`header-${sectionId}`);
+                        const items = document.getElementById(`items-${sectionId}`);
+                        if (header && items) {
+                            header.classList.remove('collapsed');
+                            items.classList.remove('collapsed');
+                            // Scroll section into view?
+                        }
                     }
-                };
+                }
 
-                // --- THEME PICKER LOGIC ---
-                const initThemePicker = () => {
-                    const themePickerBtn = document.getElementById('theme-picker-btn');
-                    const themePickerPopover = document.getElementById('theme-picker-popover');
-                    const themePickerClose = document.getElementById('theme-picker-close');
-                    const themeOptions = document.querySelectorAll('.theme-option');
+                // 3. Topic
+                if (topicIdx !== -1) {
+                    const topicId = parts[topicIdx + 1];
+                    if (topicId) {
+                        // Find element by data-sim-id OR data-slug
+                        // Waiting might be needed
+                        await waitForElement(`[data-sim-id="${topicId}"], [data-slug="${topicId}"]`);
 
-                    // Load saved theme from localStorage
-                    const savedTheme = localStorage.getItem('selectedTheme') || 'navy';
-                    applyTheme(savedTheme);
+                        const el = document.querySelector(`[data-sim-id="${topicId}"]`) || document.querySelector(`[data-slug="${topicId}"]`);
+                        if (el) {
+                            console.log('Restoring topic:', topicId);
+                            selectChapter(el);
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }
+                }
 
-                    // Toggle popover
-                    themePickerBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        themePickerPopover.classList.toggle('show');
+                window.isRestoringState = false;
+                return true;
+            }
+
+            function waitForElement(selector) {
+                return new Promise(resolve => {
+                    if (document.querySelector(selector)) {
+                        return resolve(document.querySelector(selector));
+                    }
+
+                    const observer = new MutationObserver(mutations => {
+                        if (document.querySelector(selector)) {
+                            observer.disconnect();
+                            resolve(document.querySelector(selector));
+                        }
                     });
 
-                    // Close popover
-                    themePickerClose.addEventListener('click', () => {
+                    observer.observe(document.body, {
+                        childList: true,
+                        subtree: true
+                    });
+
+                    // Timeout fallback
+                    setTimeout(() => {
+                        observer.disconnect();
+                        resolve(null);
+                    }, 5000);
+                });
+            }
+
+            // --- CAROUSEL SCROLL LOGIC ---
+            window.scrollCarousel = function (direction) {
+                const container = document.getElementById('subject-carousel');
+                if (container) {
+                    const scrollAmount = 220;
+                    container.scrollBy({ left: scrollAmount * direction, behavior: 'smooth' });
+                }
+            };
+
+            // --- SEARCH LOGIC ---
+            const setupSearch = (inputId, clearId) => {
+                const input = document.getElementById(inputId);
+                const clearBtn = document.getElementById(clearId);
+                if (!input) return;
+
+                const handleInput = () => {
+                    const val = input.value.toLowerCase();
+                    if (val.length > 0) clearBtn.classList.add('show');
+                    else clearBtn.classList.remove('show');
+
+                    document.querySelectorAll('.sidebar-item').forEach(item => {
+                        if (item.closest('.search-container')) return;
+                        item.style.display = item.textContent.toLowerCase().includes(val) ? 'flex' : 'none';
+                    });
+
+                    document.querySelectorAll('.sidebar-header').forEach(header => {
+                        const nextMenu = header.nextElementSibling;
+                        const hasVisible = Array.from(nextMenu.children).some(child => child.style.display !== 'none');
+                        header.style.display = hasVisible ? 'block' : 'none';
+                    });
+                };
+
+                input.addEventListener('input', handleInput);
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', () => {
+                        input.value = '';
+                        handleInput();
+                    });
+                }
+            };
+
+            // --- THEME PICKER LOGIC ---
+            const initThemePicker = () => {
+                const themePickerBtn = document.getElementById('theme-picker-btn');
+                const themePickerPopover = document.getElementById('theme-picker-popover');
+                const themePickerClose = document.getElementById('theme-picker-close');
+                const themeOptions = document.querySelectorAll('.theme-option');
+
+                // Load saved theme from localStorage
+                const savedTheme = localStorage.getItem('selectedTheme') || 'navy';
+                applyTheme(savedTheme);
+
+                // Toggle popover
+                themePickerBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    themePickerPopover.classList.toggle('show');
+                });
+
+                // Close popover
+                themePickerClose.addEventListener('click', () => {
+                    themePickerPopover.classList.remove('show');
+                });
+
+                // Close popover when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (!themePickerPopover.contains(e.target) && !themePickerBtn.contains(e.target)) {
                         themePickerPopover.classList.remove('show');
-                    });
-
-                    // Close popover when clicking outside
-                    document.addEventListener('click', (e) => {
-                        if (!themePickerPopover.contains(e.target) && !themePickerBtn.contains(e.target)) {
-                            themePickerPopover.classList.remove('show');
-                        }
-                    });
-
-                    // Handle theme selection
-                    themeOptions.forEach(option => {
-                        option.addEventListener('click', () => {
-                            const theme = option.getAttribute('data-theme');
-                            applyTheme(theme);
-                            localStorage.setItem('selectedTheme', theme);
-
-                            // Update selected state
-                            themeOptions.forEach(opt => opt.classList.remove('selected'));
-                            option.classList.add('selected');
-
-                            // Close popover after selection
-                            setTimeout(() => {
-                                themePickerPopover.classList.remove('show');
-                            }, 200);
-                        });
-                    });
-
-                    function applyTheme(theme) {
-                        // Always apply the theme attribute explicitly
-                        document.body.setAttribute('data-theme', theme);
-
-                        // Update selected state in UI
-                        themeOptions.forEach(opt => {
-                            if (opt.getAttribute('data-theme') === theme) {
-                                opt.classList.add('selected');
-                            } else {
-                                opt.classList.remove('selected');
-                            }
-                        });
                     }
-                };
+                });
 
+                // Handle theme selection
+                themeOptions.forEach(option => {
+                    option.addEventListener('click', () => {
+                        const theme = option.getAttribute('data-theme');
+                        applyTheme(theme);
+                        localStorage.setItem('selectedTheme', theme);
 
-                // --- INITIALIZATION ---
-                // Store item counts for each course
-                window.courseItemCounts = {};
+                        // Update selected state
+                        themeOptions.forEach(opt => opt.classList.remove('selected'));
+                        option.classList.add('selected');
 
-                document.addEventListener('DOMContentLoaded', async () => {
-                    console.log('Learning Platform initializing...');
+                        // Close popover after selection
+                        setTimeout(() => {
+                            themePickerPopover.classList.remove('show');
+                        }, 200);
+                    });
+                });
 
-                    setupSearch('service-search', 'clear-service-search');
-                    initThemePicker();
+                function applyTheme(theme) {
+                    // Always apply the theme attribute explicitly
+                    document.body.setAttribute('data-theme', theme);
 
-                    try {
-                        // 1. Fetch courses AND categories
-                        const API_BASE = 'https://learning-platform-api.sabareeshrao.workers.dev';
-                        const [coursesRes, catsRes] = await Promise.all([
-                            fetch(`${API_BASE}/api/courses`),
-                            fetch(`${API_BASE}/api/categories`)
-                        ]);
-
-                        const coursesData = await coursesRes.json();
-                        const courses = coursesData.courses || [];
-
-                        const catsData = await catsRes.json();
-                        let categories = catsData.categories || [];
-
-                        // Helper function to create course sidebar item
-                        function createCourseItem(course) {
-                            const li = document.createElement('li');
-                            li.className = 'sidebar-item';
-                            li.id = `nav-${course.id}`;
-                            li.onclick = () => switchProvider(course.id);
-                            li.innerHTML = `<i class="${course.icon_class}"></i> <span>${course.title}</span>`;
-                            return li;
+                    // Update selected state in UI
+                    themeOptions.forEach(opt => {
+                        if (opt.getAttribute('data-theme') === theme) {
+                            opt.classList.add('selected');
+                        } else {
+                            opt.classList.remove('selected');
                         }
+                    });
+                }
+            };
 
-                        // Render Sidebar
-                        const sidebarContainer = document.getElementById('dynamic-sidebar-content');
-                        sidebarContainer.innerHTML = '';
 
-                        // If no categories, maybe fallback or show empty
-                        if (categories.length === 0 && courses.length > 0) {
-                            // Only happens if DB empty or fetch failed.
-                            // We can synthesize 'Skill Based' if absolutely needed, but let's trust API.
-                        }
+            // --- INITIALIZATION ---
+            // Store item counts for each course
+            window.courseItemCounts = {};
 
-                        categories.forEach((cat, catIndex) => {
-                            // Filter courses for this category
-                            const catCourses = courses.filter(c => (c.category || 'skill') === cat.id);
+            document.addEventListener('DOMContentLoaded', async () => {
+                console.log('Learning Platform initializing...');
 
-                            // Only show category if it has courses? Or show empty? 
-                            // User said: "Category must appear in Website sidebar (empty state allowed)"?
-                            // "Category must appear in Website sidebar (empty state allowed)" -> Yes.
+                setupSearch('service-search', 'clear-service-search');
+                initThemePicker();
 
-                            const header = document.createElement('div');
-                            header.className = 'sidebar-header';
-                            header.id = `sidebar-header-${cat.id}`;
-                            header.innerHTML = `
+                try {
+                    // 1. Fetch courses AND categories
+                    const API_BASE = 'https://learning-platform-api.sabareeshrao.workers.dev';
+                    const [coursesRes, catsRes] = await Promise.all([
+                        fetch(`${API_BASE}/api/courses`),
+                        fetch(`${API_BASE}/api/categories`)
+                    ]);
+
+                    const coursesData = await coursesRes.json();
+                    const courses = coursesData.courses || [];
+
+                    const catsData = await catsRes.json();
+                    let categories = catsData.categories || [];
+
+                    // Helper function to create course sidebar item
+                    function createCourseItem(course) {
+                        const li = document.createElement('li');
+                        li.className = 'sidebar-item';
+                        li.id = `nav-${course.id}`;
+                        li.onclick = () => switchProvider(course.id);
+                        li.innerHTML = `<i class="${course.icon_class}"></i> <span>${course.title}</span>`;
+                        return li;
+                    }
+
+                    // Render Sidebar
+                    const sidebarContainer = document.getElementById('dynamic-sidebar-content');
+                    sidebarContainer.innerHTML = '';
+
+                    // If no categories, maybe fallback or show empty
+                    if (categories.length === 0 && courses.length > 0) {
+                        // Only happens if DB empty or fetch failed.
+                        // We can synthesize 'Skill Based' if absolutely needed, but let's trust API.
+                    }
+
+                    categories.forEach((cat, catIndex) => {
+                        // Filter courses for this category
+                        const catCourses = courses.filter(c => (c.category || 'skill') === cat.id);
+
+                        // Only show category if it has courses? Or show empty? 
+                        // User said: "Category must appear in Website sidebar (empty state allowed)"?
+                        // "Category must appear in Website sidebar (empty state allowed)" -> Yes.
+
+                        const header = document.createElement('div');
+                        header.className = 'sidebar-header';
+                        header.id = `sidebar-header-${cat.id}`;
+                        header.innerHTML = `
                                 <span class="sidebar-header-text">${cat.name}</span>
                                 <i data-lucide="chevron-down" class="sidebar-header-chevron"></i>
                             `;
-                            header.onclick = () => toggleSidebarCategory(cat.id);
-                            sidebarContainer.appendChild(header);
+                        header.onclick = () => toggleSidebarCategory(cat.id);
+                        sidebarContainer.appendChild(header);
 
-                            const ul = document.createElement('ul');
-                            ul.className = 'sidebar-menu';
-                            ul.id = `menu-${cat.id}`;
+                        const ul = document.createElement('ul');
+                        ul.className = 'sidebar-menu';
+                        ul.id = `menu-${cat.id}`;
 
-                            if (catCourses.length === 0) {
-                                ul.innerHTML = '<li class="sidebar-item" style="color:var(--text-muted);font-size:12px;cursor:default;">No courses</li>';
-                            } else {
-                                catCourses.forEach(c => ul.appendChild(createCourseItem(c)));
-                            }
-                            sidebarContainer.appendChild(ul);
-                        });
-
-                        // Re-initialize Lucide icons for new elements
-                        if (window.lucide) lucide.createIcons();
-
-                        // Restore collapsed states from localStorage
-                        restoreCollapsedStates();
-                        
-                        // Initialize main sidebar resize
-                        initSidebarResize();
-
-                        // 3. Create view sections dynamically
-                        const viewsContainer = document.getElementById('dynamic-course-views');
-                        viewsContainer.innerHTML = '';
-
-                        courses.forEach(course => {
-                            const viewDiv = document.createElement('div');
-                            viewDiv.id = `view-${course.id}`;
-                            viewDiv.className = 'view-section hidden';
-                            viewsContainer.appendChild(viewDiv);
-                        });
-
-                        // 4. Load course content for each course
-                        for (const course of courses) {
-                            const itemCount = await loadAndRenderCourse(
-                                course.id,
-                                `view-${course.id}`,
-                                course.title,
-                                course.icon_class
-                            );
-                            window.courseItemCounts[course.id] = itemCount;
+                        if (catCourses.length === 0) {
+                            ul.innerHTML = '<li class="sidebar-item" style="color:var(--text-muted);font-size:12px;cursor:default;">No courses</li>';
+                        } else {
+                            catCourses.forEach(c => ul.appendChild(createCourseItem(c)));
                         }
+                        sidebarContainer.appendChild(ul);
+                    });
 
-                        // 5. Load recent simulations
-                        const recentData = await window.LearningAPI.cachedAPI.getRecentSimulations(5);
-                        const recentContainer = document.getElementById('recent-topics-container');
-                        if (recentContainer && recentData) {
-                            recentContainer.innerHTML = '';
-                            recentData.forEach((sim, index) => {
-                                const card = document.createElement('div');
-                                card.className = 'recent-topic-card';
-                                // Add click handler to navigate to course
-                                card.onclick = () => switchProvider(sim.course_id.toLowerCase());
-                                // Format badge number (e.g., 1.1, 1.2, etc.)
-                                const badgeNum = `1.${index + 1}`;
-                                // Get course display name
-                                const courseNames = {
-                                    'aws': 'AWS Cloud',
-                                    'gcp': 'Google Cloud',
-                                    'azure': 'Azure',
-                                    'linux': 'Linux',
-                                    'sql': 'SQL',
-                                    'docker': 'Docker',
-                                    'devops': 'DevOps',
-                                    'mito': 'Mito'
-                                };
-                                const courseName = courseNames[sim.course_id.toLowerCase()] || sim.course_id;
-                                card.innerHTML = `
+                    // Re-initialize Lucide icons for new elements
+                    if (window.lucide) lucide.createIcons();
+
+                    // Restore collapsed states from localStorage
+                    restoreCollapsedStates();
+
+                    // Initialize main sidebar resize
+                    initSidebarResize();
+
+                    // 3. Create view sections dynamically
+                    const viewsContainer = document.getElementById('dynamic-course-views');
+                    viewsContainer.innerHTML = '';
+
+                    courses.forEach(course => {
+                        const viewDiv = document.createElement('div');
+                        viewDiv.id = `view-${course.id}`;
+                        viewDiv.className = 'view-section hidden';
+                        viewsContainer.appendChild(viewDiv);
+                    });
+
+                    // 4. Load course content for each course
+                    for (const course of courses) {
+                        const itemCount = await loadAndRenderCourse(
+                            course.id,
+                            `view-${course.id}`,
+                            course.title,
+                            course.icon_class
+                        );
+                        window.courseItemCounts[course.id] = itemCount;
+                    }
+
+                    // 5. Load recent simulations
+                    const recentData = await window.LearningAPI.cachedAPI.getRecentSimulations(5);
+                    const recentContainer = document.getElementById('recent-topics-container');
+                    if (recentContainer && recentData) {
+                        recentContainer.innerHTML = '';
+                        recentData.forEach((sim, index) => {
+                            const card = document.createElement('div');
+                            card.className = 'recent-topic-card';
+                            // Add click handler to navigate to course
+                            card.onclick = () => switchProvider(sim.course_id.toLowerCase());
+                            // Format badge number (e.g., 1.1, 1.2, etc.)
+                            const badgeNum = `1.${index + 1}`;
+                            // Get course display name
+                            const courseNames = {
+                                'aws': 'AWS Cloud',
+                                'gcp': 'Google Cloud',
+                                'azure': 'Azure',
+                                'linux': 'Linux',
+                                'sql': 'SQL',
+                                'docker': 'Docker',
+                                'devops': 'DevOps',
+                                'mito': 'Mito'
+                            };
+                            const courseName = courseNames[sim.course_id.toLowerCase()] || sim.course_id;
+                            card.innerHTML = `
                                     <div class="recent-topic-left">
                                         <span class="recent-topic-badge">${badgeNum}</span>
                                         <span class="recent-topic-title">${sim.title}</span>
                                     </div>
                                     <span class="recent-topic-chip" data-subject="${sim.course_id.toLowerCase()}"><i data-lucide="book-open"></i> ${courseName}</span>
                                 `;
-                                recentContainer.appendChild(card);
-                            });
-                            // Re-initialize Lucide icons for the new elements
-                            if (window.lucide) lucide.createIcons();
-                        }
+                            recentContainer.appendChild(card);
+                        });
+                        // Re-initialize Lucide icons for the new elements
+                        if (window.lucide) lucide.createIcons();
+                    }
 
-                        console.log('Learning Platform ready!');
-                    } catch (error) {
-                        console.error('Failed to initialize:', error);
-                        // Show error in sidebar
-                        const sidebarMenu = document.getElementById('dynamic-courses-menu');
-                        if (sidebarMenu) {
-                            sidebarMenu.innerHTML = `
+                    console.log('Learning Platform ready!');
+                } catch (error) {
+                    console.error('Failed to initialize:', error);
+                    // Show error in sidebar
+                    const sidebarMenu = document.getElementById('dynamic-courses-menu');
+                    if (sidebarMenu) {
+                        sidebarMenu.innerHTML = `
                                 <li class="sidebar-item" style="color: #ef4444; font-size: 12px;">
                                     <i data-lucide="alert-circle"></i> Failed to load courses
                                 </li>
                             `;
-                        }
                     }
+                }
 
+
+                // 6. Restore State from URL (Routing) - CRITICAL BOOT STEP
+                // We MUST do this BEFORE revealling the app to prevent "Home Flash"
+                const restored = await restoreStateFromUrl();
+
+                if (!restored) {
+                    // Only render Home if NO state was restored
+                    switchProvider('home');
                     document.querySelector('.footer span:first-child').textContent = 'Welcome Home';
-                });
+                }
 
-            </script>
-        </body>
+                // 7. APP BOOTSTRAPPED - REVEAL UI
+                document.body.classList.add('app-loaded');
+                console.log('App Bootstrapped & Visible');
+            });
+
+        </script>
+</body>
 
 </html>
+ < s c r i p t > 
+     / /   D E B U G   S C R I P T   R E Q U E S T E D   B Y   U S E R 
+     w i n d o w . d e b u g L a y o u t   =   f u n c t i o n ( )   { 
+     c o n s t   b o d y   =   d o c u m e n t . b o d y ; 
+     c o n s t   r o o t C o n t a i n e r   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . r o o t - c o n t a i n e r ' ) ; 
+     c o n s t   m a i n C o n t e n t   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . m a i n - c o n t e n t ' ) ; 
+     c o n s t   c o u r s e C o n t a i n e r   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . c o u r s e - c o n t a i n e r ' ) ; 
+     c o n s t   v i e w e r P a n e   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . v i e w e r - p a n e ' ) ; 
+     c o n s t   v i e w e r S c r e e n   = 
+     d o c u m e n t . q u e r y S e l e c t o r ( ' . v i e w e r - s c r e e n ' ) ; 
+     
+     c o n s o l e . l o g ( ' = = =   V I E W P O R T   = = = ' ) ; 
+     c o n s o l e . l o g ( ' W i n d o w   i n n e r   h e i g h t : ' ,   w i n d o w . i n n e r H e i g h t ) ; 
+     
+     c o n s o l e . l o g ( ' \ \ n = = =   A C T U A L   H E I G H T S 
+     ( g e t B o u n d i n g C l i e n t R e c t )   = = = ' ) ; 
+     c o n s o l e . l o g ( ' b o d y : ' , 
+     b o d y . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' r o o t - c o n t a i n e r : ' , 
+     r o o t C o n t a i n e r ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' m a i n - c o n t e n t : ' , 
+     m a i n C o n t e n t ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' c o u r s e - c o n t a i n e r : ' , 
+     c o u r s e C o n t a i n e r ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' v i e w e r - p a n e : ' , 
+     v i e w e r P a n e ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     c o n s o l e . l o g ( ' v i e w e r - s c r e e n : ' , 
+     v i e w e r S c r e e n ? . g e t B o u n d i n g C l i e n t R e c t ( ) . h e i g h t ) ; 
+     
+     c o n s o l e . l o g ( ' \ \ n = = =   C O M P U T E D   S T Y L E S   = = = ' ) ; 
+     c o n s t   e l e m e n t s   =   { b o d y ,   r o o t C o n t a i n e r ,   m a i n C o n t e n t , 
+     c o u r s e C o n t a i n e r ,   v i e w e r P a n e ,   v i e w e r S c r e e n } ; 
+     f o r   ( c o n s t   [ n a m e ,   e l ]   o f   O b j e c t . e n t r i e s ( e l e m e n t s ) )   { 
+         i f   ( e l )   { 
+             c o n s t   s   =   g e t C o m p u t e d S t y l e ( e l ) ; 
+             c o n s o l e . l o g ( \ \ \ n \ : \ ) ; 
+             c o n s o l e . l o g ( \     h e i g h t :   \ \ ) ; 
+             c o n s o l e . l o g ( \     m i n - h e i g h t :   \ \ ) ; 
+             c o n s o l e . l o g ( \     m a x - h e i g h t :   \ \ ) ; 
+             c o n s o l e . l o g ( \     f l e x :   \ \ ) ; 
+             c o n s o l e . l o g ( \     o v e r f l o w :   \ \ ) ; 
+         } 
+     } 
+     } ; 
+     / /   A u t o - r u n   o n   l o a d 
+     w i n d o w . a d d E v e n t L i s t e n e r ( ' l o a d ' ,   w i n d o w . d e b u g L a y o u t ) ; 
+     <  / s c r i p t > 
+         
+         

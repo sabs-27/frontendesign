@@ -187,7 +187,7 @@ async function insertIntoDB(simulations) {
     sql += `INSERT INTO simulations (
       id, section_id, course_id, slug, title, 
       description, icon_class, file_path, 
-      has_simulation, display_order, search_text
+      has_simulation, display_order, search_text, upload_date
     ) VALUES (
       '${sim.id}',
       '${sim.sectionId}',
@@ -199,7 +199,8 @@ async function insertIntoDB(simulations) {
       '${sim.filePath}',
       ${sim.hasSimulation ? 1 : 0},
       ${idx + 1},
-      '${sim.searchText.replace(/'/g, "''")}'
+      '${sim.searchText.replace(/'/g, "''")}',
+      date('now')
     );\n\n`;
     
     // Insert tags
