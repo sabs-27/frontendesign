@@ -1,0 +1,5138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Service Catalog - Modern</title>
+    <!-- Fonts: Inter for Body, Plus Jakarta Sans for Headings -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome for Brand Icons & Services -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Lucide Icons for UI controls -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* * GLOBAL RESET & VARIABLES */
+        :root {
+            /* Color Palette - Slate / Clean White */
+            --bg-body: #ffffff;
+            --bg-sidebar: #f8fafc;
+            /* Slate 50 */
+            --bg-surface: #ffffff;
+            --bg-hover: #f1f5f9;
+            /* Slate 100 */
+
+            --text-primary: #0f172a;
+            /* Slate 900 */
+            --text-secondary: #475569;
+            /* Slate 600 */
+            --text-muted: #94a3b8;
+            /* Slate 400 */
+
+            --border-color: #e2e8f0;
+            /* Slate 200 */
+            --border-focus: #cbd5e1;
+            /* Slate 300 */
+
+            --primary-color: #4f46e5;
+            /* Indigo 600 */
+
+            /* Course Specific Tokens (Updated to Light Navy Blue Theme) */
+            --course-selected-bg: #eef3fb;
+            --course-selected-border: #c7d6f3;
+            --course-accent: #2f5fd7;
+            --course-hover-bg: #f3f6fd;
+            --course-badge-bg: #f3f4f6;
+            --course-badge-text: #111827;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 14px;
+
+            --spacing-sm: 12px;
+            --spacing-md: 20px;
+            --spacing-lg: 32px;
+
+            /* Glassmorphism Tokens */
+            /* White Glass (Cards, Panels) */
+            --glass-white-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.88));
+            --glass-white-border: 1px solid rgba(255, 255, 255, 0.35);
+            --glass-white-blur: blur(14px);
+
+            /* Deep Navy Glass (Sidebar Variables) */
+            --sidebar-glass-border: 1px solid rgba(148, 163, 184, 0.15);
+            /* Slate-ish border, not bright white */
+            --sidebar-glass-shadow: 0 18px 45px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            --sidebar-glass-blur: blur(22px) saturate(110%) contrast(100%);
+            /* Reduced saturation to avoid color boost */
+
+            /* Card Glass Tokens */
+            --card-glass-blur: blur(16px) saturate(155%) contrast(120%);
+            --card-glass-border: 1px solid rgba(255, 255, 255, 0.28);
+            --card-glass-shadow: 0 10px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            /* Theme System Variables - Apply to Dark UI Areas Only */
+            /* Default Theme: Navy (Current) */
+            --sidebar-bg: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 20, 40, 0.92) 100%);
+            --header-bg: #1e3a5f;
+            --bottom-bar-bg: #1e3a5f;
+            --accent-color: #38bdf8;
+            --text-on-dark: rgba(255, 255, 255, 0.88);
+        }
+
+        /* Theme 2: Facebook Blue - LIGHT THEME */
+        body[data-theme="facebook"] {
+            --sidebar-bg: #0866FF;
+            --header-bg: #0866FF;
+            --bottom-bar-bg: #FFFFFF;
+            --accent-color: #0654D3;
+            --text-on-dark: #1C1E21;
+
+            /* Facebook-specific colors */
+            --fb-primary: #0866FF;
+            --fb-primary-dark: #0654D3;
+            --fb-primary-soft: #E7F0FF;
+            --fb-bg-main: #F5F6F7;
+            --fb-bg-panel: #FFFFFF;
+            --fb-border: #DADDE1;
+            --fb-text-primary: #1C1E21;
+            --fb-text-secondary: #65676B;
+            --fb-hover: #F0F2F5;
+        }
+
+        /* Theme 3: Cloudflare Dark */
+        body[data-theme="cloudflare"] {
+            --sidebar-bg: linear-gradient(180deg, rgba(21, 30, 48, 0.95) 0%, rgba(15, 23, 42, 0.92) 100%);
+            --header-bg: #1a2332;
+            --bottom-bar-bg: #1a2332;
+            --accent-color: #f6821f;
+            --text-on-dark: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Theme 4: Azure Light - LIGHT CONSOLE */
+        body[data-theme="azure"] {
+            --sidebar-bg: linear-gradient(180deg, rgba(240, 244, 248, 0.98) 0%, rgba(230, 237, 243, 0.95) 100%);
+            --header-bg: #e8eff5;
+            --bottom-bar-bg: #e8eff5;
+            --accent-color: #0078d4;
+            --text-on-dark: rgba(50, 49, 48, 0.95);
+        }
+
+        /* Theme 5: Airbnb Red - LIGHT THEME */
+        body[data-theme="airbnb"] {
+            --sidebar-bg: #FF385C;
+            --header-bg: #FF385C;
+            --bottom-bar-bg: #FFFFFF;
+            --accent-color: #E31C5F;
+            --text-on-dark: #222222;
+
+            /* Airbnb-specific colors */
+            --ab-primary: #FF385C;
+            --ab-primary-dark: #E31C5F;
+            --ab-primary-soft: #FFECEF;
+            --ab-bg-main: #F7F7F7;
+            --ab-bg-panel: #FFFFFF;
+            --ab-border: #DDDDDD;
+            --ab-text-primary: #222222;
+            --ab-text-secondary: #717171;
+            --ab-hover: #F7F7F7;
+        }
+
+        /* Theme 6: NVIDIA Green - DARK THEME */
+        body[data-theme="nvidia"] {
+            --sidebar-bg: #0F1311;
+            --header-bg: #0B0F0C;
+            --bottom-bar-bg: #0F1311;
+            --accent-color: #76B900;
+            --text-on-dark: #E6EAE6;
+
+            /* NVIDIA-specific colors */
+            --nv-primary: #76B900;
+            --nv-primary-hover: #8EDC00;
+            --nv-primary-soft: rgba(118, 185, 0, 0.18);
+            --nv-bg-main: #0B0F0C;
+            --nv-bg-panel: #111614;
+            --nv-bg-elevated: #161B18;
+            --nv-border: rgba(255, 255, 255, 0.08);
+            --nv-text-primary: #E6EAE6;
+            --nv-text-secondary: #9FA6A0;
+            --nv-text-muted: #6E756F;
+        }
+
+        /* Theme 7: Instagram Gradient - LIGHT THEME */
+        body[data-theme="instagram"] {
+            --sidebar-bg: linear-gradient(45deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            --header-bg: #FFFFFF;
+            --bottom-bar-bg: #FFFFFF;
+            --accent-color: #E1306C;
+            --text-on-dark: #FFFFFF;
+            --ig-gradient: linear-gradient(45deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+        }
+
+
+
+        /* Facebook Blue Theme - Complete Light Theme Overrides */
+
+        /* Sidebar - Facebook Blue Background */
+        body[data-theme="facebook"] .sidebar {
+            background: #0866FF !important;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        body[data-theme="facebook"] .sidebar-item {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .sidebar-item.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+            border-left: 2px solid #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .sidebar-header {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        body[data-theme="facebook"] .sidebar-search-box {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        body[data-theme="facebook"] .sidebar-search-box input {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .sidebar-search-box input::placeholder {
+            color: #E4E6EB;
+        }
+
+        body[data-theme="facebook"] .sidebar-search-box i,
+        body[data-theme="facebook"] .sidebar-search-box svg {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Headers - Facebook Blue Background with White Text */
+        body[data-theme="facebook"] .course-header {
+            background: #0866FF !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body[data-theme="facebook"] .course-title {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .course-logo {
+            color: #FFFFFF;
+        }
+
+        /* Section Headers - Darker Blue Text for Better Contrast */
+
+
+        /* Chapter Items - White Background */
+        body[data-theme="facebook"] .chapter-item {
+            background: #FFFFFF;
+            border: 1px solid #DADDE1;
+        }
+
+        body[data-theme="facebook"] .chapter-item:hover {
+            background: #F0F2F5;
+        }
+
+        body[data-theme="facebook"] .chapter-item.selected {
+            background: #E7F0FF;
+            border: 1px solid #0654D3;
+        }
+
+        body[data-theme="facebook"] .chapter-badge {
+            background: #E7F0FF;
+            color: #0654D3;
+        }
+
+        body[data-theme="facebook"] .chapter-item.selected .chapter-badge {
+            background: #0654D3;
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .chapter-title {
+            color: #1C1E21;
+        }
+
+        /* Bottom Bar - White Background with Blue Text */
+
+
+        body[data-theme="facebook"] .icon-btn {
+            background: #FFFFFF;
+            border: 1px solid #DADDE1;
+            color: #65676B;
+        }
+
+        body[data-theme="facebook"] .icon-btn:hover {
+            background: #F0F2F5;
+            color: #0654D3;
+        }
+
+        /* Theme Picker Button */
+        body[data-theme="facebook"] .theme-picker-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #FFFFFF;
+        }
+
+        body[data-theme="facebook"] .theme-picker-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #FFFFFF;
+        }
+
+        /* Chapter Sidebar Background */
+        body[data-theme="facebook"] .chapter-sidebar {
+            background: #F5F6F7;
+        }
+
+        /* Azure Light Theme Overrides */
+        body[data-theme="azure"] .sidebar-item,
+        body[data-theme="azure"] .sidebar-item {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .sidebar-item:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--accent-color);
+        }
+
+        body[data-theme="azure"] .sidebar-item.active {
+            background-color: rgba(9, 105, 218, 0.1);
+            color: var(--accent-color);
+            border-left: 2px solid var(--accent-color);
+        }
+
+        body[data-theme="azure"] .sidebar-header {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .sidebar-search-box {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+        }
+
+        body[data-theme="azure"] .sidebar-search-box input {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .sidebar-search-box input::placeholder {
+            color: rgba(0, 0, 0, 0.4);
+        }
+
+        body[data-theme="azure"] .course-title {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .course-logo {
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .action-center {
+            color: var(--text-on-dark);
+        }
+
+
+
+        body[data-theme="azure"] .theme-picker-btn {
+            background: rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            color: var(--text-on-dark);
+        }
+
+        body[data-theme="azure"] .theme-picker-btn:hover {
+            background: rgba(0, 0, 0, 0.12);
+            border-color: var(--accent-color);
+        }
+
+        /* Airbnb Red Theme - Complete Light Theme Overrides */
+
+        /* Sidebar - Airbnb Red Background */
+        body[data-theme="airbnb"] .sidebar,
+        body[data-theme="airbnb2"] .sidebar {
+            background: #FF385C !important;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        body[data-theme="airbnb"] .sidebar-item,
+        body[data-theme="airbnb2"] .sidebar-item {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-item:hover,
+        body[data-theme="airbnb2"] .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-item.active,
+        body[data-theme="airbnb2"] .sidebar-item.active {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+            border-left: 2px solid #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-header,
+        body[data-theme="airbnb2"] .sidebar-header {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        body[data-theme="airbnb"] .sidebar-search-box,
+        body[data-theme="airbnb2"] .sidebar-search-box {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        body[data-theme="airbnb"] .sidebar-search-box input,
+        body[data-theme="airbnb2"] .sidebar-search-box input {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-search-box input::placeholder,
+        body[data-theme="airbnb2"] .sidebar-search-box input::placeholder {
+            color: #FFECEF;
+        }
+
+        body[data-theme="airbnb"] .sidebar-search-box i,
+        body[data-theme="airbnb"] .sidebar-search-box svg,
+        body[data-theme="airbnb2"] .sidebar-search-box i,
+        body[data-theme="airbnb2"] .sidebar-search-box svg {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Headers - Airbnb Red Background with White Text */
+        body[data-theme="airbnb"] .course-header,
+        body[data-theme="airbnb2"] .course-header {
+            background: #FF385C !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body[data-theme="airbnb"] .course-title,
+        body[data-theme="airbnb2"] .course-title {
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .course-logo,
+        body[data-theme="airbnb2"] .course-logo {
+            color: #FFFFFF;
+        }
+
+        /* Section Headers - Red Text Labels */
+
+
+        /* Chapter Items - White Background */
+        body[data-theme="airbnb"] .chapter-item,
+        body[data-theme="airbnb2"] .chapter-item {
+            background: #FFFFFF;
+            border: 1px solid #DDDDDD;
+            border-radius: 12px;
+        }
+
+        body[data-theme="airbnb"] .chapter-item:hover,
+        body[data-theme="airbnb2"] .chapter-item:hover {
+            background: #F7F7F7;
+        }
+
+        body[data-theme="airbnb"] .chapter-item.selected,
+        body[data-theme="airbnb2"] .chapter-item.selected {
+            background: #FFECEF;
+            border: 1px solid #E31C5F;
+        }
+
+        body[data-theme="airbnb"] .chapter-badge,
+        body[data-theme="airbnb2"] .chapter-badge {
+            background: #FFECEF;
+            color: #E31C5F;
+        }
+
+        body[data-theme="airbnb"] .chapter-item.selected .chapter-badge,
+        body[data-theme="airbnb2"] .chapter-item.selected .chapter-badge {
+            background: #E31C5F;
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .chapter-title,
+        body[data-theme="airbnb2"] .chapter-title {
+            color: #222222;
+        }
+
+        /* Bottom Bar - White Background with Red Text */
+
+
+        body[data-theme="airbnb"] .icon-btn,
+        body[data-theme="airbnb2"] .icon-btn {
+            background: #FFFFFF;
+            border: 1px solid #DDDDDD;
+            color: #717171;
+        }
+
+        body[data-theme="airbnb"] .icon-btn:hover,
+        body[data-theme="airbnb2"] .icon-btn:hover {
+            background: #F7F7F7;
+            color: #E31C5F;
+        }
+
+        /* Theme Picker Button */
+        body[data-theme="airbnb"] .theme-picker-btn,
+        body[data-theme="airbnb2"] .theme-picker-btn {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #FFFFFF;
+        }
+
+        body[data-theme="airbnb"] .theme-picker-btn:hover,
+        body[data-theme="airbnb2"] .theme-picker-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+            border-color: #FFFFFF;
+        }
+
+        /* Chapter Sidebar Background */
+        body[data-theme="airbnb"] .chapter-sidebar {
+            background: #F7F7F7;
+        }
+
+        /* NVIDIA Green Theme - Complete Dark Theme Overrides */
+
+        /* Sidebar - Dark Graphite Background */
+        body[data-theme="nvidia"] .sidebar {
+            background: #0F1311 !important;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        body[data-theme="nvidia"] .sidebar-item {
+            color: #E6EAE6;
+        }
+
+        body[data-theme="nvidia"] .sidebar-item:hover {
+            background-color: rgba(118, 185, 0, 0.10);
+            color: #E6EAE6;
+        }
+
+        body[data-theme="nvidia"] .sidebar-item.active {
+            background-color: rgba(118, 185, 0, 0.18);
+            color: #76B900;
+            border-left: 2px solid #76B900;
+        }
+
+        body[data-theme="nvidia"] .sidebar-header {
+            color: #76B900;
+        }
+
+        body[data-theme="nvidia"] .sidebar-search-box {
+            background: #111614;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        body[data-theme="nvidia"] .sidebar-search-box input {
+            color: #E6EAE6;
+        }
+
+        body[data-theme="nvidia"] .sidebar-search-box input::placeholder {
+            color: #6E756F;
+        }
+
+        body[data-theme="nvidia"] .sidebar-search-box i,
+        body[data-theme="nvidia"] .sidebar-search-box svg {
+            color: #9FA6A0;
+        }
+
+        /* Headers - Dark Background with Green Text */
+        body[data-theme="nvidia"] .course-header {
+            background: #0B0F0C !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        body[data-theme="nvidia"] .course-title {
+            color: #76B900;
+        }
+
+        body[data-theme="nvidia"] .course-logo {
+            color: #76B900;
+        }
+
+        /* Section Headers - Green Text Labels */
+
+
+        /* Chapter Items - Dark Background */
+        body[data-theme="nvidia"] .chapter-item {
+            background: #111614;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+
+        body[data-theme="nvidia"] .chapter-item:hover {
+            background: rgba(118, 185, 0, 0.08);
+        }
+
+        body[data-theme="nvidia"] .chapter-item.selected {
+            background: #3d4a3a !important;
+            border: 1px solid #76B900 !important;
+            border-radius: 10px !important;
+        }
+
+        body[data-theme="nvidia"] .chapter-badge {
+            background: rgba(118, 185, 0, 0.18);
+            color: #76B900;
+        }
+
+        body[data-theme="nvidia"] .chapter-item.selected .chapter-badge {
+            background: #76B900 !important;
+            color: #0B0F0C !important;
+        }
+
+        body[data-theme="nvidia"] .chapter-title {
+            color: #E6EAE6;
+        }
+
+        /* NVIDIA: Selected item text should be white for contrast */
+        body[data-theme="nvidia"] .chapter-item.selected .chapter-title {
+            color: #FFFFFF !important;
+        }
+
+        /* Bottom Bar - Dark Background with Green Text */
+
+
+        body[data-theme="nvidia"] .icon-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #9FA6A0;
+        }
+
+        body[data-theme="nvidia"] .icon-btn:hover {
+            background: rgba(118, 185, 0, 0.08);
+            color: #76B900;
+        }
+
+        /* Theme Picker Button */
+        body[data-theme="nvidia"] .theme-picker-btn {
+            background: rgba(118, 185, 0, 0.10);
+            border: 1px solid rgba(118, 185, 0, 0.25);
+            color: #E6EAE6;
+        }
+
+        body[data-theme="nvidia"] .theme-picker-btn:hover {
+            background: rgba(118, 185, 0, 0.18);
+            border-color: #76B900;
+        }
+
+        /* Chapter Sidebar Background */
+        body[data-theme="nvidia"] .chapter-sidebar {
+            background: #0B0F0C;
+        }
+
+        /* Instagram Theme Overrides */
+        body[data-theme="instagram"] .chapter-item.selected .chapter-badge {
+            background-color: var(--accent-color) !important;
+            color: #FFFFFF;
+        }
+
+        body[data-theme="instagram"] .course-header {
+            background: var(--ig-gradient) !important;
+            color: white;
+        }
+
+        body[data-theme="instagram"] .course-title,
+        body[data-theme="instagram"] .course-logo {
+            color: white;
+        }
+
+        /* Cloudflare Theme - Badge Color Fix */
+        body[data-theme="cloudflare"] .chapter-item.selected .chapter-badge {
+            background-color: var(--accent-color) !important;
+            color: #FFFFFF;
+        }
+
+        /* Navy Theme - Darker Blue Text for White Areas (Section Headers & Action Bar) */
+        body[data-theme="navy"] .chapter-section-header,
+        body[data-theme="navy"] .action-center {
+            color: #1e40af !important;
+            /* Dark Blue */
+        }
+
+        /* === FINAL GLOBAL OVERRIDES (After All Themes) === */
+        /* These override ALL theme-specific styling for clean, borderless design */
+
+        /* Remove ALL borders from ALL chapter items (both selected and unselected) */
+        body[data-theme="navy"] .chapter-item,
+        body[data-theme="facebook"] .chapter-item,
+        body[data-theme="cloudflare"] .chapter-item,
+        body[data-theme="azure"] .chapter-item,
+        body[data-theme="airbnb"] .chapter-item,
+        body[data-theme="nvidia"] .chapter-item,
+        body[data-theme="instagram"] .chapter-item,
+
+        .chapter-item {
+            border: none !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-top: none !important;
+            border-bottom: none !important;
+        }
+
+        /* Extra specific: Remove ALL borders from selected items */
+        /* CRITICAL FIX: Also remove inset box-shadow (the actual source of the blue left bar) */
+        body[data-theme="navy"] .chapter-item.selected,
+        body[data-theme="facebook"] .chapter-item.selected,
+        body[data-theme="cloudflare"] .chapter-item.selected,
+        body[data-theme="azure"] .chapter-item.selected,
+        body[data-theme="airbnb"] .chapter-item.selected,
+        body[data-theme="nvidia"] .chapter-item.selected,
+        body[data-theme="instagram"] .chapter-item.selected,
+
+        .chapter-item.selected {
+            border: none !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-top: none !important;
+            border-bottom: none !important;
+            box-shadow: none !important;
+            /* This removes the blue left indicator bar */
+        }
+
+        /* Remove ALL borders and boxes from badges */
+        body[data-theme="navy"] .chapter-badge,
+        body[data-theme="facebook"] .chapter-badge,
+        body[data-theme="cloudflare"] .chapter-badge,
+        body[data-theme="azure"] .chapter-badge,
+        body[data-theme="airbnb"] .chapter-badge,
+        body[data-theme="nvidia"] .chapter-badge,
+        body[data-theme="instagram"] .chapter-badge,
+
+        .chapter-badge {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            display: flex;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1,
+        h2,
+        h3,
+        .heading-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* --- SCROLLBAR --- */
+        /* Hide scrollbar but keep functionality */
+        ::-webkit-scrollbar {
+            width: 0px;
+            height: 0px;
+            background: transparent;
+        }
+
+        /* Firefox */
+        * {
+            scrollbar-width: none;
+        }
+
+        /* Show thin scrollbar only on hover for chapter-sidebar */
+        .chapter-sidebar {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(128, 128, 128, 0.3) transparent;
+        }
+
+        .chapter-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chapter-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chapter-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(128, 128, 128, 0.3);
+            border-radius: 4px;
+        }
+
+        /* === GLOBAL CONTENT LIST OVERRIDES === */
+        /* These apply to ALL themes to ensure consistent, compact information density */
+        /* Azure-style layout: Keep section headers large, make content items compact */
+
+        /* Section Header - NO font-size override (preserve existing size) */
+        .chapter-section-header {
+            /* Font size intentionally not overridden - keeps existing design */
+        }
+
+        /* Content Items - Reduced Font Size (13px) for Compact Azure-style Layout */
+        .chapter-item {
+            font-size: 13px !important;
+            line-height: 1.4 !important;
+            padding: 8px 12px !important;
+            margin-bottom: 8px !important;
+        }
+
+        /* Selected Item - NO left border (clean background-only selection) */
+        .chapter-item.selected {
+            border-left: none !important;
+        }
+
+        /* Index Badge - Smaller, NO border/box */
+        .chapter-badge {
+            min-width: 28px !important;
+            width: 28px !important;
+            height: 28px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            border-radius: 8px !important;
+            margin-right: 10px !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Chapter Title - Match Reduced Content Font Size */
+        .chapter-title {
+            font-size: 13px !important;
+            line-height: 1.4 !important;
+            font-weight: 500;
+        }
+
+        /* Loading Spinner Animation */
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- UTILITIES --- */
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- LAYOUT CONTAINER --- */
+        .root-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-body);
+            /* Ensure background color */
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 230px;
+            /* Reduced from 260px */
+            /* Use theme variable for background */
+            background: var(--sidebar-bg) !important;
+
+            backdrop-filter: var(--sidebar-glass-blur);
+            -webkit-backdrop-filter: var(--sidebar-glass-blur);
+
+            border-right: var(--sidebar-glass-border);
+            /* Inner edge highlight handling via shadow */
+            box-shadow: var(--sidebar-glass-shadow);
+
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            padding: 24px 16px 24px 16px;
+            /* Added right padding */
+            height: 100%;
+            z-index: 20;
+            margin: 0;
+            /* Remove any margins */
+            min-width: 0;
+            /* Prevent flex overflow */
+            position: relative;
+            /* For toggle button positioning */
+            transition: width 0.2s ease, padding 0.2s ease;
+        }
+
+        .sidebar-scroll-content {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 0;
+            background: transparent !important;
+            /* Transparent for glass effect */
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: rgba(255, 255, 255, 0.88);
+            /* White text slightly softened */
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            /* Subtle white hover */
+            color: #FFFFFF;
+        }
+
+        .sidebar-item.active {
+            background-color: rgba(14, 165, 233, 0.15);
+            /* Light tint for active */
+            color: var(--accent-color);
+            font-weight: 600;
+            border-left: 2px solid var(--accent-color);
+            /* Left border indicator */
+        }
+
+        .sidebar-item i,
+        .sidebar-item svg {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.85;
+            /* 0.75-0.85 for icons */
+        }
+
+        /* Sidebar Search */
+        .search-container {
+            margin-bottom: 16px;
+            /* Removed padding-right as sidebar now has right padding */
+        }
+
+        .sidebar-search-box {
+            display: flex;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.4);
+            /* Dark Navy glass for input */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            /* Subtle border */
+            border-radius: var(--radius-md);
+            padding: 8px 12px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            box-shadow: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .sidebar-search-box:focus-within {
+            background: rgba(15, 23, 42, 0.6);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 10%, transparent);
+        }
+
+        .sidebar-search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            margin-left: 8px;
+            font-size: 13px;
+            color: #ffffff;
+            /* White text */
+            background: transparent;
+            /* Ensure no background */
+        }
+
+        .sidebar-search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .sidebar-search-box input::selection {
+            background: rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+        }
+
+        /* Icon colors in search */
+        .sidebar-search-box i,
+        .sidebar-search-box svg {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Sidebar Headers */
+        .sidebar-header {
+            font-size: 13px;
+            /* Increased from 11px */
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(255, 255, 255, 0.7);
+            /* Lighter text for blue glass */
+            font-weight: 700;
+            margin-top: 24px;
+            margin-bottom: 8px;
+            padding-left: 12px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            /* Collapsible header styles */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding-right: 8px;
+            border-radius: var(--radius-sm);
+            transition: background-color 0.15s;
+        }
+
+        .sidebar-header:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-header-text {
+            flex: 1;
+        }
+
+        .sidebar-header-chevron {
+            width: 16px;
+            height: 16px;
+            opacity: 0.6;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-header.collapsed .sidebar-header-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .sidebar-menu.collapsed {
+            display: none;
+        }
+
+        /* Sidebar Toggle Button */
+        .sidebar-toggle {
+            display: none;
+            /* Hidden - replaced by resize handle */
+        }
+
+        /* ===== RESIZABLE SIDEBAR DIVIDERS ===== */
+
+        /* Main Sidebar Resize Handle - Always visible grip */
+        .sidebar-resize-handle {
+            position: absolute;
+            bottom: 80px;
+            right: -8px;
+            width: 16px;
+            height: 50px;
+            cursor: col-resize;
+            z-index: 30;
+            background: #4b5563;
+            /* Dark grey background */
+            border-radius: 8px;
+            border: 1px solid #374151;
+            /* Darker grey border */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-resize-handle::before {
+            content: '⋮⋮';
+            font-size: 10px;
+            color: #ffffff;
+            /* White dots for visibility */
+            letter-spacing: 1px;
+        }
+
+        .sidebar-resize-handle:hover {
+            background: #6b7280;
+            /* Lighter grey on hover */
+            border-color: #4b5563;
+        }
+
+        .sidebar-resize-handle:hover::before {
+            color: #ffffff;
+        }
+
+        .sidebar-resize-handle.dragging {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .sidebar-resize-handle.dragging::before {
+            color: #ffffff;
+        }
+
+
+        /* Expand handle - shown when sidebar is collapsed */
+        .chapter-expand-handle {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 50px;
+            cursor: pointer;
+            z-index: 35;
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chapter-expand-handle:hover {
+            background: #cbd5e1;
+        }
+
+        .chapter-expand-handle i,
+        .chapter-expand-handle svg {
+            width: 16px;
+            height: 16px;
+            color: #475569;
+        }
+
+        /* Show expand handle when collapsed */
+        .course-container.sidebar-collapsed .chapter-expand-handle {
+            display: flex;
+        }
+
+        /* Prevent text selection while dragging */
+        body.resizing {
+            user-select: none;
+            cursor: col-resize !important;
+        }
+
+        body.resizing * {
+            cursor: col-resize !important;
+        }
+
+        /* Collapsed Sidebar State - minimal width */
+        .sidebar.collapsed {
+            width: 56px !important;
+            min-width: 56px !important;
+            padding: 24px 8px;
+        }
+
+        .sidebar.collapsed .sidebar-scroll-content,
+        .sidebar.collapsed .sidebar-search-box,
+        .sidebar.collapsed .theme-picker-btn,
+        .sidebar.collapsed .sidebar-header-text,
+        .sidebar.collapsed .sidebar-header-chevron,
+        .sidebar.collapsed .sidebar-item span {
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-header {
+            justify-content: center;
+            padding: 0;
+            margin: 16px 0 8px 0;
+        }
+
+        .sidebar.collapsed .sidebar-item {
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .sidebar.collapsed .sidebar-item i,
+        .sidebar.collapsed .sidebar-item svg {
+            margin: 0;
+        }
+
+        /* Chapter Sidebar Collapsed */
+        .chapter-sidebar.collapsed {
+            width: 0 !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+
+        /* Collapsible Section Headers in Course Content */
+        .chapter-section-header {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-color);
+            /* Use theme accent color for better contrast */
+            text-transform: uppercase;
+            /* Azure-style uppercase headers */
+            letter-spacing: 0.05em;
+            /* Slightly increased for uppercase */
+            margin-top: 24px;
+            /* Reduced from 32px */
+            margin-bottom: 8px;
+            /* Reduced from 16px */
+            padding: 10px 16px;
+            background: #FFFFFF;
+            /* White background for all themes */
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            /* Subtle gray border */
+            border-radius: 8px;
+            /* Rounded corners */
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            /* Uniform width for all sections */
+            box-sizing: border-box;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            /* Subtle shadow for depth */
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .chapter-section-header:hover {
+            background: #f8fafc;
+        }
+
+        .chapter-section-header-text {
+            flex: 1;
+        }
+
+        .chapter-section-chevron {
+            width: 16px;
+            height: 16px;
+            color: var(--text-secondary);
+            transition: transform 0.2s ease;
+            margin-left: auto;
+        }
+
+        .chapter-section-header.collapsed .chapter-section-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .chapter-section-items {
+            transition: all 0.2s ease;
+        }
+
+        .chapter-section-items.collapsed {
+            display: none;
+        }
+
+        .sidebar-header+.sidebar-menu .sidebar-item {
+            padding-left: 12px;
+        }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-body);
+            overflow: hidden;
+            position: relative;
+            margin: 0;
+            padding: 0;
+            min-width: 0;
+            /* Prevent flex item from overflowing */
+        }
+
+        .view-section {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            overflow-y: auto;
+            /* Main Scroll here */
+            overflow-x: hidden;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- HERO SECTION (Single Page Flow) --- */
+        .hero-section {
+            position: relative;
+            width: 100%;
+            min-height: 700px;
+            /* Increased height to show more image and accommodate carousel at bottom */
+            flex-shrink: 0;
+            display: flex;
+            background: var(--glass-white-bg);
+            backdrop-filter: var(--glass-white-blur);
+            border-bottom: var(--glass-white-border);
+            overflow: visible;
+            /* Changed to visible so cards below are fully visible */
+            margin: 0;
+            padding: 0;
+            padding-bottom: 50px;
+            /* Add padding to accommodate cards extending below */
+            box-sizing: border-box;
+        }
+
+        /* Left Text Area */
+        .hero-content {
+            width: 45%;
+            padding: 48px 40px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding-bottom: 80px;
+            /* Reduced padding since carousel is at bottom */
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        /* Kicker (Welcome) */
+        .hero-kicker {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 64px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: block;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        /* Headline (Description) */
+        .hero-headline {
+            font-family: 'Inter', sans-serif;
+            font-size: 22px;
+            /* Increased from 20px */
+            line-height: 1.6;
+            font-weight: 450;
+            color: #334155;
+            /* Slate 700 */
+            margin-bottom: 0;
+            max-width: 550px;
+            /* Increased to accommodate longer text */
+        }
+
+        /* Right Image Area - Stable on Zoom */
+        .hero-image-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            z-index: 1;
+            background-color: #ffffff;
+            overflow: hidden;
+            /* Keep overflow hidden for image only */
+        }
+
+        .hero-bg-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: right top;
+            image-rendering: auto;
+            /* Crisp */
+            transform-origin: right top;
+            display: block;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Bottom Edge Soft Transition */
+        .hero-bottom-transition {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 20px;
+            /* Minimal height to prevent spillover on cards */
+            background: linear-gradient(to top, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+            z-index: 2;
+            /* Keep below carousel (z-index 20) */
+            pointer-events: none;
+            opacity: 0.7;
+            /* Reduce opacity so it doesn't affect cards visually */
+        }
+
+        /* --- CAROUSEL OVERLAY --- */
+        .carousel-wrapper {
+            position: absolute;
+            bottom: -62px;
+            /* Moved down by 1.5x (from -25px, moved down 37.5px = -62px) */
+            left: 0;
+            right: 0;
+            padding: 0 40px;
+            /* Padding to match hero-content */
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .carousel-container {
+            display: flex;
+            gap: 16px;
+            overflow-x: hidden;
+            padding-bottom: 12px;
+            /* Scrollbar space */
+            padding-right: 40px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            scroll-behavior: smooth;
+            width: 100%;
+        }
+
+        .carousel-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Carousel Nav Buttons */
+        .carousel-nav-btn {
+            position: absolute;
+            bottom: 80px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 30;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            opacity: 0;
+        }
+
+        .carousel-wrapper:hover .carousel-nav-btn {
+            opacity: 1;
+        }
+
+        .carousel-nav-btn:hover {
+            background: #f8fafc;
+            color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        .nav-prev {
+            left: -16px;
+        }
+
+        .nav-next {
+            right: 20px;
+        }
+
+        /* --- VIBRANT SUBJECT CARDS --- */
+        .subject-card {
+            flex: 0 0 240px;
+            /* Increased from 200px */
+            height: 200px;
+            /* Increased from 180px to accommodate button */
+            border-radius: var(--radius-md);
+            padding: 20px;
+            /* Increased padding */
+
+            /* Richer Glass Style */
+            backdrop-filter: var(--card-glass-blur);
+            border: var(--card-glass-border);
+            box-shadow: var(--card-glass-shadow);
+
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            z-index: 25;
+            /* Ensure cards are above gradient */
+            isolation: isolate;
+            /* Create new stacking context */
+        }
+
+        .subject-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            z-index: 5;
+        }
+
+        .subject-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .subject-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .subject-desc {
+            font-size: 11px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            opacity: 0.9;
+        }
+
+        /* Start Learning Button for Subject Cards */
+        .subject-start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 12px;
+            background: rgba(255, 255, 255, 0.85);
+            color: inherit;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .subject-start-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .subject-start-btn i {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Color Variants with Richer Glass Opacity (0.78) */
+        .card-aws {
+            background-color: rgba(255, 255, 255, 0.78);
+            /* White glass - darker */
+            color: #FF9900;
+            /* AWS Orange text */
+        }
+
+        .card-aws .subject-icon {
+            color: #FF9900;
+            /* AWS Orange icon */
+        }
+
+        .card-gcp {
+            background-color: rgba(219, 234, 254, 0.78);
+            /* Light Blue glass */
+            color: #1e3a8a;
+        }
+
+        .card-gcp .subject-icon {
+            color: #2563eb;
+        }
+
+        .card-linux {
+            background-color: rgba(220, 252, 231, 0.78);
+            /* Light Green glass */
+            color: #14532d;
+        }
+
+        .card-linux .subject-icon {
+            color: #16a34a;
+        }
+
+        .card-sql {
+            background-color: rgba(243, 232, 255, 0.78);
+            /* Light Purple glass */
+            color: #581c87;
+        }
+
+        .card-sql .subject-icon {
+            color: #9333ea;
+        }
+
+        .card-docker {
+            background-color: rgba(207, 250, 254, 0.78);
+            /* Light Cyan glass */
+            color: #155e75;
+        }
+
+        .card-docker .subject-icon {
+            color: #0891b2;
+        }
+
+        .card-devops {
+            background-color: rgba(255, 228, 230, 0.78);
+            /* Light Rose glass */
+            color: #9f1239;
+        }
+
+        .card-devops .subject-icon {
+            color: #e11d48;
+        }
+
+        .card-backend {
+            background-color: rgba(254, 249, 195, 0.78);
+            /* Light Yellow glass */
+            color: #854d0e;
+        }
+
+        .card-backend .subject-icon {
+            color: #ca8a04;
+        }
+
+        /* --- LOWER CONTENT --- */
+        .home-lower-section {
+            padding: 0 40px 0 40px;
+            /* Removed bottom padding to touch footer */
+            background: #ffffff;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            margin-top: 75px;
+            /* Moved down by 0.5x (from 50px, moved down 25px = 75px) */
+            margin-bottom: 0;
+        }
+
+        .lower-content-grid {
+            display: flex;
+            gap: 40px;
+            max-width: 1400px;
+            margin: 0;
+            align-items: flex-start;
+        }
+
+        .signup-form-wrapper {
+            width: 350px;
+            margin-top: 30px;
+            /* Moved down more */
+            margin-left: auto;
+            margin-right: 0;
+            transform: translateX(-50px);
+            /* Moved left more (now negative to move left) */
+        }
+
+        .recent-topics-column {
+            flex: 0 0 55%;
+            max-width: 55%;
+            margin-top: 0px;
+            /* Reduced white space */
+        }
+
+        .info-cards-column {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding-top: 40px;
+            /* Moved down slightly */
+            align-items: start;
+        }
+
+        /* Sign Up Form Styles */
+        .signup-form-container {
+            background: #FF6B35;
+            /* Orange background */
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            margin: 0;
+        }
+
+        .signup-form-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: #6B46C1;
+            /* Dark purple */
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .signup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .signup-form input {
+            width: 100%;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            background: #ffffff;
+            color: #1f2937;
+            box-sizing: border-box;
+        }
+
+        .signup-form input::placeholder {
+            color: #9ca3af;
+        }
+
+        .signup-form input:focus {
+            outline: 2px solid #6B46C1;
+            outline-offset: 2px;
+        }
+
+        .signup-form-button {
+            background: #6B46C1;
+            /* Dark purple */
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        .signup-form-button:hover {
+            background: #5B21B6;
+            /* Darker purple on hover */
+        }
+
+        .signup-form-footer {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 12px;
+            color: #ffffff;
+        }
+
+        .signup-form-footer a {
+            color: #FFE5D9;
+            /* Light orange/peach */
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .signup-form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .section-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 20px;
+            /* Increased from 16px */
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-heading i {
+            color: var(--primary-color);
+        }
+
+        /* NEW: Recent Topics Card Design (Like Reference Image) */
+        .recent-topics-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .recent-topic-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .recent-topic-card:first-child {
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+
+        .recent-topic-card:last-child {
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            border-bottom: none;
+        }
+
+        .recent-topic-card:hover {
+            background: #f8fafc;
+        }
+
+        .recent-topic-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .recent-topic-badge {
+            min-width: 32px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #d97706;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            flex-shrink: 0;
+        }
+
+        .recent-topic-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .recent-topic-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #1e3a5f;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .recent-topic-chip i {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Topic Chip Color Variants */
+        .recent-topic-chip[data-subject="aws"] {
+            background: #FF9900;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="gcp"] {
+            background: #4285f4;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="azure"] {
+            background: #5865F2;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="linux"] {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="sql"] {
+            background: #9333ea;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="docker"] {
+            background: #0891b2;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="devops"] {
+            background: #e11d48;
+            color: #ffffff;
+        }
+
+        .recent-topic-chip[data-subject="mito"] {
+            background: #7c3aed;
+            color: #ffffff;
+        }
+
+        /* Wrapper border for the list */
+        .recent-topics-list {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Table-like List Structure - Compact (keeping for backward compatibility) */
+
+        .recent-table tr {
+            border-bottom: none;
+            /* Remove duplicate border */
+            background: #ffffff;
+            transition: background 0.1s;
+        }
+
+        .recent-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .recent-table tbody tr:not(:last-child) td {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .recent-table {
+            display: inline-table;
+            /* Size to content, not container width */
+            width: auto;
+            /* Let table size to content */
+            border: var(--glass-white-border);
+            border-radius: var(--radius-md);
+            background: var(--glass-white-bg);
+            backdrop-filter: var(--glass-white-blur);
+            border-spacing: 0;
+            border-collapse: separate;
+            overflow: hidden;
+            table-layout: fixed;
+            /* Fixed layout for controlled sizing */
+        }
+
+        .recent-table td {
+            padding: 5px 7px;
+            /* Comfortable but compact padding */
+            font-size: 15px;
+            /* Increased from 13px */
+            color: var(--text-primary);
+            height: auto;
+            /* Auto height to fit content */
+            min-height: 32px;
+            /* Comfortable row height */
+            line-height: 1.4;
+            /* Readable line height */
+            border-bottom: 1px solid var(--border-color);
+            cursor: default;
+        }
+
+        .recent-table td.recent-col-title {
+            padding-left: 8px;
+            padding-right: 80px;
+            /* Increased right padding 2x more again (4x total) */
+            padding-top: 6px;
+            padding-bottom: 6px;
+            /* Comfortable horizontal and vertical spacing */
+            width: max-content;
+            /* Prevent stretching to fill available width */
+            max-width: 688px;
+            /* Increased by 1/4th (25% more than 550px) */
+        }
+
+        .recent-table td.recent-col-title>* {
+            margin: 0;
+            /* Remove any margin on child elements */
+        }
+
+        .recent-table tr:hover td {
+            background: #f8fafc;
+        }
+
+        .recent-col-title {
+            font-weight: 500;
+            vertical-align: middle;
+            /* Better vertical alignment */
+            width: max-content;
+            /* Size to content only, no stretching */
+            max-width: 688px;
+            /* Increased by 1/4th (25% more than 550px) */
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            /* Truncate long text */
+        }
+
+        .recent-col-title span,
+        .recent-col-title * {
+            margin: 0;
+            padding: 0;
+            /* Remove all spacing from child elements */
+        }
+
+        .recent-col-meta {
+            text-align: right;
+            width: max-content;
+            /* Size to content only */
+            white-space: nowrap;
+            font-size: 14px;
+            /* Increased from 12px */
+            vertical-align: middle;
+            /* Better vertical alignment */
+            padding-left: 80px;
+            /* Increased left padding 2x more again (4x total) */
+            padding-right: 8px;
+            /* Comfortable horizontal padding */
+        }
+
+        /* Chip/Pill Component Styles */
+        .chip {
+            display: inline-block;
+            padding: 2px 8px;
+            /* Minimal padding */
+            border-radius: 9999px;
+            /* Pill shape */
+            font-size: 13px;
+            /* Increased from 11px */
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+            letter-spacing: 0.02em;
+            line-height: 1.3;
+            /* Tighter line height */
+            margin: 0;
+            /* No margin */
+        }
+
+        /* Subject-specific colors - Informational variant */
+        .recent-col-meta[data-subject="aws"] .chip {
+            background-color: #FFFFFF;
+            /* White background */
+            color: #FF9900;
+            /* AWS Orange text */
+            border: 1px solid #FF9900;
+            /* Orange border */
+        }
+
+        .recent-col-meta[data-subject="linux"] .chip {
+            background-color: #dcfce7;
+            /* Green 100 */
+            color: #166534;
+            /* Green 800 */
+        }
+
+        .recent-col-meta[data-subject="sql"] .chip {
+            background-color: #ede9fe;
+            /* Violet 100 */
+            color: #6b21a8;
+            /* Violet 800 */
+        }
+
+        .recent-col-meta[data-subject="docker"] .chip {
+            background-color: #cffafe;
+            /* Cyan 100 */
+            color: #155e75;
+            /* Cyan 800 */
+        }
+
+        /* Info Cards Styling (Colored Boxes) */
+        .info-card {
+            padding: 20px;
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            /* Slightly increased font size */
+            color: #ffffff;
+            /* White text */
+            line-height: 1.5;
+            transition: transform 0.2s;
+            height: auto;
+            /* Hug content */
+
+            /* Richer Glass Style (Same as Subject Cards) */
+            backdrop-filter: var(--card-glass-blur);
+            border: var(--card-glass-border);
+            box-shadow: var(--card-glass-shadow);
+        }
+
+        /* First card - Emerald Green Glass */
+        .info-card:nth-child(1) {
+            background: rgba(16, 185, 129, 0.78) !important;
+            /* Emerald green glass - 0.78 opacity */
+        }
+
+        .info-card:nth-child(1):hover {
+            background: rgba(5, 150, 105, 0.85) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Second card - Blue Glass */
+        .info-card:nth-child(2) {
+            background: rgba(59, 130, 246, 0.78) !important;
+            /* Blue glass - 0.78 opacity */
+        }
+
+        .info-card:nth-child(2):hover {
+            background: rgba(37, 99, 235, 0.85) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        /* --- COURSE LAYOUT STYLES (NEW) --- */
+        .course-header {
+            height: 72px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            /* Subtle divider */
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            background: var(--header-bg);
+            /* Use theme variable */
+            /* Removed glass-white vars to ensure contrast */
+            position: sticky;
+            top: 0;
+            /* Stick to top */
+            z-index: 20;
+            /* Stay above other content */
+            top: 0;
+            z-index: 50;
+            flex-shrink: 0;
+            color: #ffffff;
+            /* Default text color */
+        }
+
+        .course-logo {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 16px;
+            color: rgba(255, 255, 255, 0.9);
+            /* White Icon */
+        }
+
+        .course-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            /* White Text */
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .course-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            /* Contains scroll */
+            padding: 0;
+            /* Removed padding to eliminate gutters (Top, Left, Right) */
+            gap: 0;
+            /* Remove gap to prevent white spaces */
+            background: var(--bg-body);
+            max-width: none;
+            /* Remove max-width to fill available space */
+            position: relative;
+            /* Ensure positioning context for absolute children */
+            margin: 0;
+            width: 100%;
+            min-width: 0;
+            /* Prevent flex overflow */
+            height: 100%;
+            /* Ensure full height */
+            max-height: 100%;
+            /* Prevent exceeding parent */
+            min-height: 0;
+            /* Allow flex shrinking */
+        }
+
+        /* Left: Chapter List */
+        .chapter-sidebar {
+            width: 300px;
+            /* Reduced from 380px */
+            flex-shrink: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 12px;
+            /* Changed from padding-right only */
+            background: var(--bg-body);
+            /* Match background to prevent gaps */
+            margin: 0;
+            border-right: none;
+            /* Removed border - causes ugly line on colored themes */
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            /* For toggle button positioning */
+            transition: width 0.2s ease, padding 0.2s ease;
+            height: 100%;
+            /* Ensure full height */
+            max-height: 100%;
+            /* Prevent overflow */
+            min-height: 0;
+            /* Allow flex shrinking */
+        }
+
+        /* Prevent horizontal scrollbar - content should not scroll, parent sidebar does */
+        .chapter-content {
+            flex: 1 1 auto;
+            overflow-y: visible;
+            overflow-x: hidden;
+            min-width: 0;
+            width: 100%;
+            min-height: 0;
+            /* Allow flex shrinking */
+            display: flex;
+            flex-direction: column;
+            /* Border removed */
+            /* Visible but light boundary line */
+            border-radius: 4px;
+            /* Slight rounding for softer appearance */
+            margin: 4px;
+            /* Small margin to show the border */
+        }
+
+        /* Search bar for course contents */
+        .chapter-search-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        .chapter-search {
+            width: 100%;
+            padding: 10px 14px 10px 40px;
+            /* Left padding for icon */
+            margin-bottom: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            color: #000000;
+            /* Black text color */
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        .chapter-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: #9ca3af;
+            pointer-events: none;
+        }
+
+        .chapter-search:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .chapter-search::placeholder {
+            color: #9ca3af;
+        }
+
+        .chapter-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-width: 0;
+        }
+
+        .chapter-section-header {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-color);
+            /* Use theme accent color for better contrast */
+            text-transform: uppercase;
+            /* Azure-style uppercase headers */
+            letter-spacing: 0.05em;
+            /* Slightly increased for uppercase */
+            margin-top: 24px;
+            /* Reduced from 32px */
+            margin-bottom: 8px;
+            /* Reduced from 16px */
+            padding: 10px 16px;
+            background: #FFFFFF;
+            /* White background for all themes */
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            /* Subtle gray border */
+            border-radius: 8px;
+            /* Rounded corners */
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            /* Uniform width for all sections */
+            box-sizing: border-box;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            /* Subtle shadow for depth */
+        }
+
+        .chapter-section-header:first-child {
+            margin-top: 0;
+        }
+
+        .chapter-section-header::before {
+            display: none;
+            /* Remove the dot */
+        }
+
+        .chapter-item {
+            display: flex;
+            align-items: center;
+            height: 52px;
+            /* Reduced from 66px */
+            padding: 0 16px;
+            background: white;
+            border: 1px solid transparent;
+            border-radius: var(--radius-lg);
+            margin-bottom: 4px;
+            /* Reduced from 8px */
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chapter-item:hover {
+            background: var(--course-hover-bg);
+        }
+
+        /* Selected Topic Styling - Modern Blue Theme (REMOVED BORDERS/SHADOWS) */
+        .chapter-item.selected {
+            background: var(--course-selected-bg) !important;
+        }
+
+        .chapter-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            /* Rounded square */
+            background: #f3f4f6;
+            /* Light grey background */
+            color: #6b7280;
+            /* Dark grey text */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+
+        .chapter-item.selected .chapter-badge {
+            background: #3b82f6;
+            /* Popular blue - widely used */
+            color: white;
+        }
+
+        .chapter-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .chapter-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Right: Content Viewer */
+        .viewer-pane {
+            min-width: 50%;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-body);
+            /* Ensure background color */
+            width: 100%;
+            /* Fill available width */
+            max-width: 100%;
+            /* Prevent overflow */
+            height: 100%;
+            /* Ensure full height */
+            position: relative;
+            /* For expand handle positioning */
+        }
+
+        .viewer-screen {
+            flex: 1;
+            /* Take up all available space */
+            min-height: 0;
+            /* Allow collapse when empty */
+            height: auto;
+            /* Auto height - expands with content */
+            background: #f3f4f6;
+            /* Light grey background like presentation mode */
+            border: none;
+            border-radius: 0;
+            margin-bottom: 12px;
+            overflow: hidden;
+            /* Hide overflow for clean presentation */
+            position: relative;
+            /* For positioning of content */
+            padding: 0;
+            /* No padding - iframe fills container */
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            /* Fill available width */
+            max-width: 100%;
+            /* Prevent overflow */
+        }
+
+        .viewer-screen iframe {
+            border: none !important;
+            display: block !important;
+            width: 100% !important;
+            height: 100% !important;
+            background: white !important;
+            /* White background for content */
+            border-radius: 0 !important;
+            /* No rounded corners - full presentation view */
+            box-shadow: none !important;
+            /* No shadow - clean presentation */
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* Viewer Footer Controls */
+        .viewer-action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            /* Reduced padding */
+            gap: 16px;
+            flex-shrink: 0;
+            /* Don't shrink */
+            margin-top: auto;
+            /* Push to bottom */
+            background-color: #E3F2FD;
+            /* Light blue background */
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            /* Subtle border for separation */
+        }
+
+        .viewer-action-bar .action-left {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .action-left {
+            display: flex;
+            gap: 8px;
+            /* Removed flex: 1 to allow title to be on left */
+        }
+
+        .action-right {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .action-center {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 18px;
+            font-size: 18px;
+            /* Increased from 14px */
+            color: var(--accent-color);
+            /* Theme accent color */
+            text-align: left;
+            /* Left aligned */
+            margin-right: auto;
+            /* Push to left side */
+        }
+
+        .action-right {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-left: auto;
+            /* Push to right side */
+        }
+
+        .icon-btn {
+            background: #ffffff;
+            /* White chip background */
+            border: 1px solid #cbd5e1;
+            /* Clear visible border */
+            border-radius: 20px;
+            /* Pill shape for chip */
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+            /* Dark grey text */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.1s;
+        }
+
+        .icon-btn:hover {
+            background: #f3f4f6;
+            /* Slightly grey on hover */
+            color: var(--text-primary);
+            border-color: #9ca3af;
+        }
+
+        /* Viewer Meta Bar */
+        .viewer-meta-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            /* Reduced padding */
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            flex-shrink: 0;
+            /* Don't shrink */
+            margin-top: 0;
+            gap: 12px;
+            background-color: #BBDEFB;
+            /* Light blue background */
+        }
+
+        .meta-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            /* Gap between COMMENT and VIEWS */
+            cursor: pointer;
+            /* Make clickable */
+        }
+
+        .meta-left span:first-child:hover {
+            background: #e5e7eb;
+            /* Darker on hover */
+        }
+
+        .meta-left span,
+        .meta-center span,
+        .meta-right {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #f3f4f6;
+            /* Light grey chip background */
+            border-radius: 12px;
+            /* Pill shape */
+            font-size: 12px;
+            font-weight: 600;
+            color: #4b5563;
+            /* Dark grey text */
+        }
+
+        .meta-center {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .meta-btn {
+            background: #f3f4f6;
+            /* Chip-like background */
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+            /* Grey icon color */
+            padding: 6px 10px;
+            border-radius: 12px;
+            /* Pill shape */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .meta-btn:hover {
+            background: #e5e7eb;
+            /* Darker grey on hover */
+            color: var(--primary-color);
+        }
+
+        /* Comment Box Styles - YouTube Style */
+        .comment-box-container {
+            display: block;
+            background: transparent;
+            padding: 16px 0;
+            margin-top: 0;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            order: 3;
+            /* After meta bar - flows naturally below */
+        }
+
+        .comment-box-header {
+            padding: 16px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .comment-box-header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .comment-sort {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .comment-sort:hover {
+            color: var(--text-primary);
+        }
+
+        .comment-form {
+            padding: 0;
+            margin-bottom: 24px;
+        }
+
+        .comment-input-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 8px 0;
+            border: none;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+            font-size: 14px;
+            background: transparent;
+            outline: none;
+        }
+
+        .comment-input:focus {
+            border-bottom-color: #4f46e5;
+        }
+
+        .comment-submit-btn {
+            padding: 8px 16px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .comment-submit-btn:hover {
+            background: #4338ca;
+        }
+
+        .comment-submit-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .comment-box-body {
+            padding: 0;
+        }
+
+        .comment-item {
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            gap: 12px;
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            flex-shrink: 0;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .comment-text {
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .comment-meta {
+            font-size: 12px;
+            color: #9ca3af;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .comment-upvote {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 18px;
+        }
+
+        .comment-upvote:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .comment-empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: #9ca3af;
+        }
+
+        .comment-empty-state-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 16px;
+            opacity: 0.5;
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid var(--border-color);
+            padding: 16px 32px;
+            background: #ffffff;
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0;
+            margin-top: 0;
+        }
+
+        /* Clear Button */
+        .clear-btn-wrapper {
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            color: var(--text-muted);
+        }
+
+        .clear-btn-wrapper.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- CANVAS MODE (GEMINI STYLE) --- */
+        body.canvas-mode {
+            overflow: hidden !important;
+            /* Lock scrolling */
+        }
+
+        /* Hide Chrome in Canvas Mode */
+        body.canvas-mode .sidebar,
+        body.canvas-mode .hero-section,
+        body.canvas-mode .course-header,
+        body.canvas-mode .chapter-sidebar,
+        body.canvas-mode .viewer-action-bar,
+        body.canvas-mode .viewer-meta-bar,
+        body.canvas-mode .footer,
+        body.canvas-mode .home-lower-section,
+        body.canvas-mode .carousel-wrapper {
+            display: none !important;
+        }
+
+        /* Fullscreen Layout Overrides */
+        body.canvas-mode .root-container,
+        body.canvas-mode .main-content,
+        body.canvas-mode .view-section,
+        body.canvas-mode .course-container,
+        body.canvas-mode .viewer-pane {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            z-index: 999;
+            background: #0f172a;
+            /* Dark background behind canvas */
+        }
+
+        /* Loading spinner animation */
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinning {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Viewer Screen Fixed Positioning */
+        body.canvas-mode .viewer-screen {
+            position: fixed !important;
+            top: 60px !important;
+            /* Below top bar */
+            left: 0 !important;
+            width: 100vw !important;
+            height: calc(100vh - 60px) !important;
+            z-index: 1000 !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            background: #ffffff;
+            /* Simulation background */
+        }
+
+        /* Canvas Top Bar */
+        .canvas-top-bar {
+            display: none;
+            /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: #0f172a;
+            /* Slate 900 */
+            color: white;
+            z-index: 1001;
+            /* Topmost */
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-sizing: border-box;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.canvas-mode .canvas-top-bar {
+            display: flex;
+        }
+
+        .canvas-left,
+        .canvas-center,
+        .canvas-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .canvas-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 0.02em;
+        }
+
+        .canvas-step {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+
+        .canvas-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .canvas-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .canvas-btn.exit-btn {
+            color: #ef4444;
+            /* Red for exit */
+        }
+
+        .canvas-btn.exit-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* --- LAYOUT OPTIMIZATION (Hide Footer in Course View) --- */
+        body.is-course-view .footer {
+            display: none !important;
+        }
+
+        /* Remove Layout Padding to Expand Elevation */
+        body.is-course-view .course-container {
+            padding-bottom: 0 !important;
+            height: calc(100vh - 72px) !important;
+            /* Account for header height */
+            max-height: calc(100vh - 72px) !important;
+            overflow: hidden !important;
+            /* Prevent scrolling */
+            display: flex !important;
+            flex-direction: row !important;
+        }
+
+        body.is-course-view .viewer-screen {
+            margin-bottom: 0 !important;
+            height: 100%;
+            /* Take remaining space */
+        }
+
+        body.is-course-view .viewer-pane {
+            padding-bottom: 0 !important;
+        }
+
+        /* --- THEME PICKER STYLES --- */
+        .theme-picker-btn {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-md);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .theme-picker-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .theme-picker-popover {
+            position: absolute;
+            bottom: 60px;
+            left: 16px;
+            width: 280px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.95));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            padding: 16px;
+            z-index: 100;
+            display: none;
+        }
+
+        .theme-picker-popover.show {
+            display: block;
+            animation: popoverSlideUp 0.2s ease-out;
+        }
+
+        @keyframes popoverSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .theme-picker-header {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .theme-picker-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .theme-picker-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .theme-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            background: white;
+        }
+
+        .theme-option:hover {
+            background: var(--bg-hover);
+        }
+
+        .theme-option.selected {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+        }
+
+        .theme-swatch {
+            width: 48px;
+            height: 36px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .theme-swatch-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .theme-swatch-accent {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+        }
+
+        .theme-info {
+            flex: 1;
+        }
+
+        .theme-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .theme-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .theme-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .theme-option.selected .theme-check {
+            display: flex;
+        }
+
+        /* FORCE NAVY TEXT COLOR FIX - FINAL OVERRIDE */
+        html body[data-theme="navy"] .chapter-section-header,
+        html body[data-theme="navy"] .action-center {
+            color: #1e40af !important;
+            /* Dark Blue - Forcefully applied */
+        }
+
+        /* Canvas Mode Button - Theme Relevant Chip */
+        .canvas-mode-btn {
+            background-color: var(--accent-color) !important;
+            color: #ffffff !important;
+            border: none;
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .canvas-mode-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .canvas-mode-btn i {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* INSTAGRAM THEME - SIDEBAR & COURSE VIEW VISIBILITY CONTRACT */
+
+        /* 1. Force Gradient Background on Content Sidebar */
+        body[data-theme="instagram"] .chapter-sidebar {
+            background: var(--ig-gradient) !important;
+            /* Force gradient */
+            color: #ffffff !important;
+        }
+
+        /* 2. Fix Section Headers (Remove white bg, make text white) */
+        body[data-theme="instagram"] .chapter-section-header {
+            background: rgba(255, 255, 255, 0.2) !important;
+            /* Glass effect */
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 3. Fix Chapter Items (Transparent default, White text) */
+        body[data-theme="instagram"] .chapter-item {
+            background: transparent !important;
+            border: 1px solid transparent;
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+
+        /* 4. Fix Badges (Transparent/Glass bg, White text) */
+        body[data-theme="instagram"] .chapter-badge {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: #ffffff !important;
+        }
+
+        /* 5. Search Bar Visibility */
+        body[data-theme="instagram"] .chapter-search-icon {
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        /* INSTAGRAM THEME - SIDEBAR SELECTED STATE CONTRACT (User Requested Fix) */
+        body[data-theme="instagram"] .sidebar-item.active,
+        body[data-theme="instagram"] .sidebar-item.selected,
+        body[data-theme="instagram"] .chapter-item.selected {
+            color: #ffffff !important;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.18) !important;
+            border-radius: 10px;
+        }
+
+        body[data-theme="instagram"] .sidebar-item.active i,
+        body[data-theme="instagram"] .sidebar-item.active svg,
+        body[data-theme="instagram"] .sidebar-item.selected i,
+        body[data-theme="instagram"] .sidebar-item.selected svg,
+        body[data-theme="instagram"] .chapter-item.selected i,
+        body[data-theme="instagram"] .chapter-item.selected svg,
+        body[data-theme="instagram"] .chapter-item.selected .chapter-title,
+        body[data-theme="instagram"] .chapter-item.selected .chapter-badge {
+            color: #ffffff !important;
+            fill: currentcolor;
+            /* Prevent solid white blobs if fill not intended, unless user insisted. Using currentcolor matches text. */
+            stroke: #ffffff !important;
+            opacity: 1;
+        }
+
+        body[data-theme="instagram"] .chapter-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff !important;
+        }
+
+        body[data-theme="instagram"] .chapter-item.selected {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #ffffff !important;
+            border-left-color: #ffffff;
+        }
+
+        body[data-theme="instagram"] .chapter-search {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-color: rgba(255, 255, 255, 0.2) !important;
+        }
+
+        body[data-theme="instagram"] .chapter-search::placeholder {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+
+        /* === HARD KILL ALL LEFT BARS / BORDERS === */
+        .chapter-item,
+        .chapter-item.selected {
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .sidebar-item,
+        .sidebar-item.active {
+            border-left: none !important;
+        }
+
+        /* ============================================
+           WHITE SPACE FIX - FINAL SOLUTION
+           ============================================ */
+
+        /* Course container must fill viewport */
+        .course-container {
+            height: calc(100vh - 72px) !important;
+            min-height: calc(100vh - 72px) !important;
+        }
+
+        /* Chapter sidebar fixed width */
+        .chapter-sidebar {
+            width: 300px !important;
+            flex-shrink: 0 !important;
+            height: 100% !important;
+            max-height: 100% !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+        }
+
+        /* Ensure content doesn't cause horizontal scroll - content should not scroll, parent sidebar does */
+        .chapter-sidebar .chapter-content {
+            overflow-y: visible !important;
+            overflow-x: hidden !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+        }
+
+        /* Viewer pane fills remaining space */
+        .viewer-pane {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100% !important;
+            max-height: 100% !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+
+            /* ✅ This is what makes RIGHT PANE scroll (independent scroll owner) */
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+
+            /* Prevent browser scroll-anchoring jumps when content changes */
+            overflow-anchor: none;
+        }
+
+        /* Viewer screen: fixed "video" area at top (doesn't eat the whole height) */
+        .viewer-screen {
+            flex: 0 0 auto !important;
+            width: 100% !important;
+            aspect-ratio: 16 / 9 !important;
+            min-height: 280px !important;
+            position: relative !important;
+            background: #f3f4f6 !important;
+            margin-bottom: 0 !important;
+        }
+
+        .viewer-screen iframe {
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            display: block !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+        }
+
+        /* Details area below video (scrolls inside viewer-pane) */
+        .viewer-details {
+            padding: 18px 20px 24px 20px;
+            background: #ffffff;
+        }
+
+        .viewer-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+            /* Sticky at top - always visible when scrolling */
+            position: sticky;
+            top: 0;
+            background: #ffffff;
+            z-index: 100;
+            padding: 18px 20px;
+            margin: 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            flex-shrink: 0;
+        }
+
+        .viewer-title-section {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .viewer-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            color: #e67e22;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .viewer-submeta {
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .viewer-actions-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .like-dislike-group {
+            display: flex;
+            align-items: center;
+            background: #f3f4f6;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .like-dislike-group .action-btn {
+            border-radius: 0;
+            border: none;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .like-dislike-group .action-btn:first-child {
+            border-top-left-radius: 20px;
+            border-bottom-left-radius: 20px;
+        }
+
+        .like-dislike-group .action-btn:last-child {
+            border-top-right-radius: 20px;
+            border-bottom-right-radius: 20px;
+            border-right: none;
+        }
+
+        .action-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .action-btn i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .comments-header {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .comment-card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 12px;
+            background: #ffffff;
+        }
+
+        .comment-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .comment-text {
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--text-primary);
+        }
+
+        /* Hide old action bar - everything is now in viewer-details */
+        .viewer-action-bar {
+            display: none !important;
+        }
+
+
+        /* WHEN NO IFRAME: Hide viewer pane completely */
+        .viewer-pane:not(:has(iframe)) {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body data-theme="navy">
+
+    <div class="root-container">
+
+        <body>
+
+            <!-- CANVAS TOP BAR (Shared) -->
+            <div id="canvas-top-bar" class="canvas-top-bar">
+                <div class="canvas-left">
+                    <span id="canvas-title" class="canvas-title">Course Name</span>
+                </div>
+                <div class="canvas-center">
+                    <span id="canvas-step" class="canvas-step">Step 1 / 15</span>
+                </div>
+                <div class="canvas-right">
+                    <button class="canvas-btn" onclick="toggleFullscreen()"><i data-lucide="minimize"
+                            width="18"></i></button>
+                    <button class="canvas-btn exit-btn" onclick="exitCanvasMode()"><i data-lucide="x"
+                            width="20"></i></button>
+                </div>
+            </div>
+
+            <div class="root-container">
+                <!-- LEFT SIDEBAR -->
+                <aside class="sidebar" id="main-sidebar">
+                    <!-- Sidebar Resize Handle -->
+                    <div class="sidebar-resize-handle" id="sidebar-resize-handle"></div>
+
+                    <div class="sidebar-search-box search-container">
+                        <i data-lucide="search" width="16" height="16"></i>
+                        <input type="text" id="service-search" placeholder="Search Services">
+                        <div id="clear-service-search" class="clear-btn-wrapper">
+                            <i data-lucide="x" width="14" height="14"></i>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-scroll-content">
+                        <ul class="sidebar-menu">
+                            <li class="sidebar-item active" id="nav-home" onclick="switchProvider('home')">
+                                <i data-lucide="home"></i> <span>Console Home</span>
+                            </li>
+                        </ul>
+
+                        <!-- DYNAMIC SIDEBAR CONTENT -->
+                        <div id="dynamic-sidebar-content">
+                            <div style="padding: 12px; color: var(--text-muted); font-size: 12px;">
+                                <i data-lucide="loader" class="spinning"></i> Loading navigation...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Theme Picker Button -->
+                    <button class="theme-picker-btn" id="theme-picker-btn">
+                        <i data-lucide="palette" width="16" height="16"></i>
+                        <span>Choose Theme</span>
+                    </button>
+
+                    <!-- Theme Picker Popover -->
+                    <div class="theme-picker-popover" id="theme-picker-popover">
+                        <div class="theme-picker-header">
+                            <span>Choose Theme</span>
+                            <button class="theme-picker-close" id="theme-picker-close">
+                                <i data-lucide="x" width="16" height="16"></i>
+                            </button>
+                        </div>
+                        <div class="theme-options">
+                            <!-- Theme 1: Azure Light (Default) -->
+                            <div class="theme-option selected" data-theme="azure">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg"
+                                        style="background: linear-gradient(180deg, rgba(240, 244, 248, 0.98), rgba(230, 237, 243, 0.95));">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #0078d4;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Azure Light</div>
+                                    <div class="theme-desc">Default Blue-Gray</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 2: Classic Navy -->
+                            <div class="theme-option" data-theme="navy">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg"
+                                        style="background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(10, 20, 40, 0.92));">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #38bdf8;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Classic Navy</div>
+                                    <div class="theme-desc">High Contrast Dark</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 3: Facebook Blue -->
+                            <div class="theme-option" data-theme="facebook">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg" style="background: #1877F2;">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Facebook Blue</div>
+                                    <div class="theme-desc">Clean light theme</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 4: Cloudflare Dark -->
+                            <div class="theme-option" data-theme="cloudflare">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg"
+                                        style="background: linear-gradient(180deg, rgba(21, 30, 48, 0.95), rgba(15, 23, 42, 0.92));">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #f6821f;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">AWS Dark</div>
+                                    <div class="theme-desc">Orange accent</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 5: Airbnb Red -->
+                            <div class="theme-option" data-theme="airbnb">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg" style="background: #FF385C;">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #FFFFFF;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Airbnb Red</div>
+                                    <div class="theme-desc">Friendly light theme</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 6: NVIDIA Green -->
+                            <div class="theme-option" data-theme="nvidia">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg" style="background: #0F1311;">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #76B900;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">NVIDIA Green</div>
+                                    <div class="theme-desc">GPU console dark</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+                            <!-- Theme 7: Instagram Gradient -->
+                            <div class="theme-option" data-theme="instagram">
+                                <div class="theme-swatch">
+                                    <div class="theme-swatch-bg"
+                                        style="background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);">
+                                    </div>
+                                    <div class="theme-swatch-accent" style="background: #E1306C;"></div>
+                                </div>
+                                <div class="theme-info">
+                                    <div class="theme-name">Instagram</div>
+                                    <div class="theme-desc">Vibrant Gradient</div>
+                                </div>
+                                <div class="theme-check">
+                                    <i data-lucide="check" width="12" height="12"></i>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                </aside>
+
+                <!-- MAIN CONTENT -->
+                <main class="main-content">
+
+                    <!-- HOME VIEW -->
+                    <div id="view-home" class="view-section">
+                        <!-- HERO SECTION -->
+                        <div class="hero-section">
+                            <div class="hero-content">
+                                <span class="hero-kicker">Welcome 👋</span>
+                                <h1 class="hero-headline">
+                                    This is an interactive learning platform designed to make complex technical topics
+                                    easier to
+                                    understand. Master cloud computing, DevOps, databases, and more through hands-on
+                                    practice
+                                    and
+                                    step-by-step guidance.
+                                </h1>
+                            </div>
+                            <div class="hero-image-wrapper">
+                                <img src="https://raw.githubusercontent.com/sabs-27/images/main/screenshot_20260119_035916.jpg"
+                                    alt="Cloud Learning" class="hero-bg-img">
+                                <div class="hero-bottom-transition"></div>
+                            </div>
+                            <div class="carousel-wrapper">
+                                <div class="carousel-nav-btn nav-prev" onclick="scrollCarousel(-1)"><i
+                                        data-lucide="chevron-left" width="16"></i></div>
+                                <div class="carousel-container" id="subject-carousel">
+                                    <div class="subject-card card-aws" onclick="switchProvider('aws')">
+                                        <div>
+                                            <div class="subject-icon"><i class="fa-brands fa-aws"></i></div>
+                                            <div class="subject-title">AWS Cloud</div>
+                                            <div class="subject-desc">Master EC2, S3, IAM, and cloud fundamentals.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card card-gcp" onclick="switchProvider('gcp')">
+                                        <div>
+                                            <div class="subject-icon"><i class="fa-brands fa-google"></i></div>
+                                            <div class="subject-title">Google Cloud</div>
+                                            <div class="subject-desc">Learn Compute Engine, Cloud Storage, and IAM.
+                                            </div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card card-linux">
+                                        <div>
+                                            <div class="subject-icon"><i class="fa-brands fa-linux"></i></div>
+                                            <div class="subject-title">Linux Fundamentals</div>
+                                            <div class="subject-desc">Understand Linux commands, file systems, and
+                                                permissions.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card card-sql" onclick="switchProvider('sql')">
+                                        <div>
+                                            <div class="subject-icon"><i class="fa-solid fa-database"></i></div>
+                                            <div class="subject-title">SQL Mastery</div>
+                                            <div class="subject-desc">Learn databases, queries, and performance
+                                                optimization.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card card-docker">
+                                        <div>
+                                            <div class="subject-icon"><i class="fa-brands fa-docker"></i></div>
+                                            <div class="subject-title">Docker & Containers</div>
+                                            <div class="subject-desc">Build, run, and manage containers efficiently.
+                                            </div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card card-devops">
+                                        <div>
+                                            <div class="subject-icon"><i class="fa-solid fa-gears"></i></div>
+                                            <div class="subject-title">DevOps Essentials</div>
+                                            <div class="subject-desc">Learn CI/CD pipelines, automation, and best
+                                                practices.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
+                                        </div>
+                                    </div>
+                                    <div class="subject-card card-backend">
+                                        <div>
+                                            <div class="subject-icon"><i class="fa-solid fa-server"></i></div>
+                                            <div class="subject-title">Backend Systems</div>
+                                            <div class="subject-desc">Understand APIs, servers, and backend
+                                                architecture.</div>
+                                            <button class="subject-start-btn"><i data-lucide="play-circle"></i> Start
+                                                Learning</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="carousel-nav-btn nav-next" onclick="scrollCarousel(1)"><i
+                                        data-lucide="chevron-right" width="16"></i></div>
+                            </div>
+                        </div>
+
+                        <!-- LOWER SECTION -->
+                        <div class="home-lower-section">
+                            <!-- Sign Up Form - Above the grid -->
+                            <div class="signup-form-wrapper">
+                                <div class="signup-form-container">
+                                    <h2 class="signup-form-title">Sign Up Now</h2>
+                                    <form class="signup-form" onsubmit="handleSignUp(event)">
+                                        <input type="text" placeholder="Your name" required />
+                                        <input type="text" placeholder="User ID" required />
+                                        <input type="password" placeholder="Password" required />
+                                        <input type="password" placeholder="Confirm password" required />
+                                        <button type="submit" class="signup-form-button">Create Account</button>
+                                    </form>
+                                    <div class="signup-form-footer">
+                                        Already have an account? <a href="#" onclick="showSignIn(event)">Sign in</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="lower-content-grid">
+                                <div class="recent-topics-column">
+                                    <h3 class="section-heading"><i data-lucide="clock"></i> Recently Added Topics</h3>
+                                    <div class="recent-topics-list" id="recent-topics-container">
+                                        <!-- Placeholder items - will be dynamically replaced -->
+                                        <div class="recent-topic-card" onclick="switchProvider('aws')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.1</span>
+                                                <span class="recent-topic-title">EC2 Instances & Security Groups</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="aws"><i
+                                                    data-lucide="book-open"></i> AWS Cloud</span>
+                                        </div>
+                                        <div class="recent-topic-card" onclick="switchProvider('aws')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.2</span>
+                                                <span class="recent-topic-title">S3 Buckets, Policies, and Access
+                                                    Control</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="aws"><i
+                                                    data-lucide="book-open"></i> AWS Cloud</span>
+                                        </div>
+                                        <div class="recent-topic-card" onclick="switchProvider('linux')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.3</span>
+                                                <span class="recent-topic-title">Linux File Permissions (chmod,
+                                                    chown)</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="linux"><i
+                                                    data-lucide="book-open"></i> Linux</span>
+                                        </div>
+                                        <div class="recent-topic-card" onclick="switchProvider('sql')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.4</span>
+                                                <span class="recent-topic-title">SQL SELECT Queries and Filtering</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="sql"><i
+                                                    data-lucide="book-open"></i> SQL</span>
+                                        </div>
+                                        <div class="recent-topic-card" onclick="switchProvider('docker')">
+                                            <div class="recent-topic-left">
+                                                <span class="recent-topic-badge">1.5</span>
+                                                <span class="recent-topic-title">Docker Images and Containers
+                                                    Basics</span>
+                                            </div>
+                                            <span class="recent-topic-chip" data-subject="docker"><i
+                                                    data-lucide="book-open"></i> Docker</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="info-cards-column">
+                                    <div class="info-card">
+                                        Designed for learning, not as a substitute for textbooks or official
+                                        documentation.
+                                    </div>
+                                    <div class="info-card">
+                                        Explore freely, learn one concept at a time, and move at your own pace.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DYNAMIC COURSE VIEWS - Generated from API -->
+                    <div id="dynamic-course-views">
+                        <!-- Course view sections created dynamically -->
+                    </div>
+
+                    <!-- FOOTER -->
+                    <footer class="footer">
+                        <span>Course Contents: 0</span>
+                        <span>v3.1 Navy Course</span>
+                    </footer>
+
+                </main>
+            </div>
+
+            <script>
+                // ===== API CLIENT CONFIGURATION =====
+                const API_CONFIG = {
+                    baseUrl: 'https://learning-platform-api.sabareeshrao.workers.dev',
+                    timeout: 10000,
+                    retryAttempts: 2
+                };
+
+                // ===== API CLIENT CLASS =====
+                class LearningPlatformAPI {
+                    constructor(config) {
+                        this.baseUrl = config.baseUrl;
+                        this.timeout = config.timeout;
+                        this.retryAttempts = config.retryAttempts;
+                    }
+
+                    async request(endpoint, options = {}) {
+                        const url = `${this.baseUrl}${endpoint}`;
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
+
+                        const defaultOptions = {
+                            signal: controller.signal,
+                            headers: { 'Content-Type': 'application/json' },
+                            ...options
+                        };
+
+                        let lastError;
+                        for (let attempt = 0; attempt <= this.retryAttempts; attempt++) {
+                            try {
+                                const response = await fetch(url, defaultOptions);
+                                clearTimeout(timeoutId);
+                                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                                return await response.json();
+                            } catch (error) {
+                                lastError = error;
+                                if (attempt < this.retryAttempts) {
+                                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000));
+                                }
+                            }
+                        }
+                        throw lastError;
+                    }
+
+                    async getCourse(courseId) {
+                        return this.request(`/api/courses/${courseId}`);
+                    }
+
+                    async getSimulation(slug) {
+                        return this.request(`/api/simulations/${slug}`);
+                    }
+
+                    async incrementView(simId) {
+                        return this.request(`/api/views/${simId}`, { method: 'POST' });
+                    }
+
+                    async toggleLike(simId) {
+                        return this.request(`/api/likes/${simId}`, { method: 'POST' });
+                    }
+
+                    async toggleDislike(simId) {
+                        return this.request(`/api/dislikes/${simId}`, { method: 'POST' });
+                    }
+
+                    async getComments(simId) {
+                        return this.request(`/api/comments/${simId}`, { method: 'GET' });
+                    }
+
+                    async postComment(simId, comment) {
+                        return this.request(`/api/comments/${simId}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(comment)
+                        });
+                    }
+
+                    async upvoteComment(commentId) {
+                        return this.request(`/api/comments/${commentId}/upvote`, { method: 'POST' });
+                    }
+
+                    async search(query, courseId = '') {
+                        const params = new URLSearchParams({ q: query });
+                        if (courseId) params.append('course', courseId);
+                        return this.request(`/api/search?${params}`);
+                    }
+
+                    async getRecentSimulations(limit = 10) {
+                        return this.request(`/api/recent?limit=${limit}`);
+                    }
+
+                    getSimulationUrl(filePath) {
+                        return `${this.baseUrl}/${filePath}`;
+                    }
+                }
+
+                const api = new LearningPlatformAPI(API_CONFIG);
+
+                // ===== CACHED API WRAPPER =====
+                class APICache {
+                    constructor(ttl = 300000) {
+                        this.cache = new Map();
+                        this.ttl = ttl;
+                    }
+                    get(key) {
+                        const item = this.cache.get(key);
+                        if (!item || Date.now() > item.expiry) return null;
+                        return item.data;
+                    }
+                    set(key, data) {
+                        this.cache.set(key, { data, expiry: Date.now() + this.ttl });
+                    }
+                }
+
+                const apiCache = new APICache();
+                const cachedAPI = {
+                    async getCourse(courseId) {
+                        const cacheKey = `course:${courseId}`;
+                        let data = apiCache.get(cacheKey);
+                        if (!data) {
+                            data = await api.getCourse(courseId);
+                            apiCache.set(cacheKey, data);
+                        }
+                        return data;
+                    },
+                    async getRecentSimulations(limit = 10) {
+                        const cacheKey = `recent:${limit}`;
+                        let data = apiCache.get(cacheKey);
+                        if (!data) {
+                            data = await api.getRecentSimulations(limit);
+                            apiCache.set(cacheKey, data);
+                        }
+                        return data;
+                    }
+                };
+
+                window.LearningAPI = { api, cachedAPI };
+
+                // Initialize Icons
+                lucide.createIcons();
+
+                // ===== RESIZABLE SIDEBAR FUNCTIONS =====
+
+                // Initialize main sidebar resize
+                function initSidebarResize() {
+                    const sidebar = document.getElementById('main-sidebar');
+                    const handle = document.getElementById('sidebar-resize-handle');
+
+                    if (!sidebar || !handle) return;
+
+                    // Check if already initialized to prevent duplicate listeners
+                    if (handle.dataset.resizeInitialized === 'true') {
+                        return;
+                    }
+                    handle.dataset.resizeInitialized = 'true';
+
+                    // Use a unique identifier for this resize session
+                    const resizeId = 'main-sidebar-resize';
+                    let isResizing = false;
+                    let startX, startWidth;
+
+                    // Use default width (230px) - don't restore from localStorage
+
+                    const handleMouseDown = (e) => {
+                        // Only allow one resize operation at a time globally
+                        if (window._globalResizing) return;
+                        window._globalResizing = resizeId;
+
+                        isResizing = true;
+                        startX = e.clientX;
+                        startWidth = sidebar.offsetWidth;
+                        document.body.classList.add('resizing');
+                        handle.classList.add('dragging');
+                        e.preventDefault();
+                        e.stopPropagation();
+                    };
+
+                    const handleMouseMove = (e) => {
+                        // Only process if this is the active resize session
+                        if (!isResizing || window._globalResizing !== resizeId) {
+                            if (isResizing && window._globalResizing !== resizeId) {
+                                // Another resize started, stop this one
+                                isResizing = false;
+                                document.body.classList.remove('resizing');
+                                handle.classList.remove('dragging');
+                            }
+                            return;
+                        }
+
+                        const diff = e.clientX - startX;
+                        const newWidth = Math.max(60, Math.min(400, startWidth + diff));
+                        sidebar.style.width = newWidth + 'px';
+
+                        // Auto-collapse if very small
+                        if (newWidth <= 80) {
+                            sidebar.classList.add('collapsed');
+                        } else {
+                            sidebar.classList.remove('collapsed');
+                        }
+                    };
+
+                    const handleMouseUp = () => {
+                        // Only process if this is the active resize session
+                        if (isResizing && window._globalResizing === resizeId) {
+                            isResizing = false;
+                            window._globalResizing = null;
+                            document.body.classList.remove('resizing');
+                            handle.classList.remove('dragging');
+                        }
+                    };
+
+                    // Store handlers on the handle element
+                    handle._resizeHandlers = {
+                        mousedown: handleMouseDown,
+                        mousemove: handleMouseMove,
+                        mouseup: handleMouseUp
+                    };
+
+                    handle.addEventListener('mousedown', handleMouseDown);
+                    document.addEventListener('mousemove', handleMouseMove);
+                    document.addEventListener('mouseup', handleMouseUp);
+
+                    // Also handle mouseleave and blur to ensure we stop resizing
+                    document.addEventListener('mouseleave', handleMouseUp);
+                    window.addEventListener('blur', handleMouseUp);
+                }
+                window.initSidebarResize = initSidebarResize;
+
+
+                // Expand chapter sidebar (called from expand handle)
+                function expandChapterSidebar(courseId) {
+                    const sidebar = document.getElementById(`chapter-sidebar-${courseId}`);
+                    const courseContainer = sidebar?.closest('.course-container');
+                    if (sidebar && courseContainer) {
+                        sidebar.classList.remove('collapsed');
+                        courseContainer.classList.remove('sidebar-collapsed');
+                        sidebar.style.width = '300px'; // Default width
+                        if (window.lucide) lucide.createIcons();
+                    }
+                }
+                window.expandChapterSidebar = expandChapterSidebar;
+
+                // Toggle sidebar category (course groups)
+                function toggleSidebarCategory(categoryId) {
+                    const header = document.getElementById(`sidebar-header-${categoryId}`);
+                    const menu = document.getElementById(`menu-${categoryId}`);
+
+                    if (header && menu) {
+                        header.classList.toggle('collapsed');
+                        menu.classList.toggle('collapsed');
+
+                        // Save collapsed state
+                        const collapsedCategories = JSON.parse(localStorage.getItem('collapsedCategories') || '{}');
+                        collapsedCategories[categoryId] = header.classList.contains('collapsed');
+                        localStorage.setItem('collapsedCategories', JSON.stringify(collapsedCategories));
+                    }
+                }
+                window.toggleSidebarCategory = toggleSidebarCategory;
+
+                // Toggle course section (within course content)
+                function toggleCourseSection(sectionId) {
+                    const header = document.getElementById(`header-${sectionId}`);
+                    const items = document.getElementById(`items-${sectionId}`);
+
+                    if (header && items) {
+                        header.classList.toggle('collapsed');
+                        items.classList.toggle('collapsed');
+
+                        // Save collapsed state
+                        const collapsedSections = JSON.parse(localStorage.getItem('collapsedSections') || '{}');
+                        collapsedSections[sectionId] = header.classList.contains('collapsed');
+                        localStorage.setItem('collapsedSections', JSON.stringify(collapsedSections));
+                    }
+                }
+                window.toggleCourseSection = toggleCourseSection;
+
+                // Restore collapsed states on page load
+                function restoreCollapsedStates() {
+                    // Restore category collapsed states
+                    const collapsedCategories = JSON.parse(localStorage.getItem('collapsedCategories') || '{}');
+                    Object.keys(collapsedCategories).forEach(catId => {
+                        if (collapsedCategories[catId]) {
+                            const header = document.getElementById(`sidebar-header-${catId}`);
+                            const menu = document.getElementById(`menu-${catId}`);
+                            if (header) header.classList.add('collapsed');
+                            if (menu) menu.classList.add('collapsed');
+                        }
+                    });
+
+                    // Restore section collapsed states
+                    const collapsedSections = JSON.parse(localStorage.getItem('collapsedSections') || '{}');
+                    Object.keys(collapsedSections).forEach(sectionId => {
+                        if (collapsedSections[sectionId]) {
+                            const header = document.getElementById(`header-${sectionId}`);
+                            const items = document.getElementById(`items-${sectionId}`);
+                            if (header) header.classList.add('collapsed');
+                            if (items) items.classList.add('collapsed');
+                        }
+                    });
+                }
+                window.restoreCollapsedStates = restoreCollapsedStates;
+
+                // --- DATA STRUCTURES (DEPRECATED - WILL BE REMOVED) ---
+                // Hardcoded data removed - now loaded from API
+
+                // --- DYNAMIC COURSE LOADER ---
+                async function loadAndRenderCourse(courseId, containerId, title, iconClass) {
+                    const container = document.getElementById(containerId);
+                    if (!container) return;
+
+                    // Show loading state
+                    container.innerHTML = `
+                <div class="course-header">
+                    <div class="course-logo"><i class="${iconClass}"></i></div>
+                    <div class="course-title">${title}</div>
+                </div>
+                <div style="padding: 40px; text-align: center; color: #666;">
+                    <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #4f46e5; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    <p style="margin-top: 16px;">Loading course content...</p>
+                </div>
+            `;
+
+                    try {
+                        const courseData = await window.LearningAPI.cachedAPI.getCourse(courseId);
+                        renderCourseView(courseData, containerId, title, iconClass, courseId);
+                        return courseData.totalItems || 0;
+                    } catch (error) {
+                        console.error(`Failed to load ${courseId}:`, error);
+                        container.innerHTML = `
+                    <div class="course-header">
+                        <div class="course-logo"><i class="${iconClass}"></i></div>
+                        <div class="course-title">${title}</div>
+                    </div>
+                    <div style="padding: 40px; text-align: center; color: #c33;">
+                        <p>Failed to load course content.</p>
+                        <button onclick="loadAndRenderCourse('${courseId}', '${containerId}', '${title}', '${iconClass}')" style="margin-top: 16px; padding: 8px 16px; border: 1px solid #ccc; border-radius: 6px; cursor: pointer;">Retry</button>
+                    </div>
+                `;
+                        return 0;
+                    }
+                }
+
+                function renderCourseView(courseData, containerId, title, iconClass, courseId) {
+                    console.log('renderCourseView called for:', containerId, 'with data:', courseData);  // DEBUG
+                    const container = document.getElementById(containerId);
+                    console.log('Container element:', container);  // DEBUG
+                    if (!container) return;
+
+                    const viewerId = `viewer-screen-${courseId}`; // Unique ID
+
+                    // Handle empty courses (no sections)
+                    if (!courseData.sections || courseData.sections.length === 0) {
+                        container.innerHTML = `
+                            <div class="course-header">
+                                <div class="course-logo"><i class="${iconClass}"></i></div>
+                                <div class="course-title">${title}</div>
+                            </div>
+                            <div style="padding: 60px 40px; text-align: center; color: #666;">
+                                <i data-lucide="folder-open" style="width: 48px; height: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                                <h3 style="margin-bottom: 8px; color: #333;">No Content Yet</h3>
+                                <p style="margin-bottom: 20px;">This course doesn't have any sections yet.</p>
+                                <a href="/admin-edit.html" style="display: inline-block; padding: 10px 20px; background: #4f46e5; color: white; border-radius: 8px; text-decoration: none;">Add Content in Admin</a>
+                            </div>
+                        `;
+                        if (window.lucide) lucide.createIcons();
+                        return;
+                    }
+
+                    // Get latest upload date from all simulations
+                    let latestUploadDate = null;
+                    courseData.sections.forEach(section => {
+                        if (section.simulations) {
+                            section.simulations.forEach(sim => {
+                                if (sim.upload_date) {
+                                    const uploadDate = new Date(sim.upload_date);
+                                    if (!latestUploadDate || uploadDate > latestUploadDate) {
+                                        latestUploadDate = uploadDate;
+                                    }
+                                }
+                            });
+                        }
+                    });
+
+                    // Format date for display (e.g., "DEC 2025" or "JAN 2026")
+                    const formatUploadDate = (date) => {
+                        if (!date) return 'DEC 2025'; // Default
+                        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                        const month = months[date.getMonth()];
+                        const year = date.getFullYear();
+                        return `${month} ${year}`;
+                    };
+                    const displayDate = formatUploadDate(latestUploadDate);
+
+                    let chapterHtml = '';
+                    courseData.sections.forEach((section, sIdx) => {
+                        const sectionNumber = sIdx + 1;
+                        const sectionTitle = `Section ${sectionNumber}: ${section.title}`;
+                        const sectionId = `section-${courseId}-${sIdx}`;
+
+                        // Section header with collapse toggle
+                        chapterHtml += `
+                            <div class="chapter-section-header" id="header-${sectionId}" onclick="toggleCourseSection('${sectionId}')">
+                                <span class="chapter-section-header-text">${sectionTitle}</span>
+                                <i data-lucide="chevron-down" class="chapter-section-chevron"></i>
+                            </div>
+                            <div class="chapter-section-items" id="items-${sectionId}">
+                        `;
+
+                        section.items.forEach((item, iIdx) => {
+                            const itemNumber = iIdx + 1;
+                            const indexStr = `${sectionNumber}.${itemNumber}`;
+                            console.log(`Item ${indexStr}:`, item.name, 'link:', item.link);  // DEBUG
+                            chapterHtml += `
+                        <div class="chapter-item" onclick="selectChapter(this)" 
+                             data-sim-id="${item.id}"
+                             data-slug="${item.slug}"
+                             data-link="${item.link || ''}"
+                             data-search="${(item.name || '').toLowerCase()}"
+                             data-viewer-id="${viewerId}">
+                            <div class="chapter-badge">${indexStr}</div>
+                            <div class="chapter-info">
+                                <div class="chapter-title">${item.name}</div>
+                            </div>
+                        </div>
+                    `;
+                        });
+
+                        chapterHtml += `</div>`; // Close chapter-section-items
+                    });
+
+                    const fullHtml = `
+                <div class="course-header">
+                    <div class="course-logo"><i class="${iconClass}"></i></div>
+                    <div class="course-title">${title}</div>
+                </div>
+                <div class="course-container">
+                    <div class="chapter-sidebar" id="chapter-sidebar-${courseId}">
+                        <div class="chapter-search-wrapper">
+                            <i data-lucide="search" class="chapter-search-icon"></i>
+                            <input type="text" class="chapter-search" placeholder="Search course contents..." 
+                                   id="${containerId}-search" 
+                                   onkeyup="filterChapters(this, '${containerId}')" 
+                                   oninput="filterChapters(this, '${containerId}')">
+                        </div>
+                        <div class="chapter-content">${chapterHtml}</div>
+                    </div>
+                    <div class="viewer-pane">
+                        <!-- Expand handle shown when sidebar is collapsed -->
+                        <div class="chapter-expand-handle" onclick="expandChapterSidebar('${courseId}')" title="Expand sidebar">
+                            <i data-lucide="chevron-right"></i>
+                        </div>
+                        <div class="viewer-screen" id="${viewerId}"></div>
+                        <!-- Sticky Title Row - Always visible at top -->
+                        <div class="viewer-title-row">
+                            <div class="viewer-title-section">
+                                <div class="viewer-title" id="viewer-title-${courseId}">Select a topic</div>
+                                <div class="viewer-submeta">
+                                    <span id="view-counter-${courseId}">VIEWS: -</span>
+                                    <span>•</span>
+                                    <span id="upload-date-${courseId}">${displayDate}</span>
+                                </div>
+                            </div>
+                            <div class="viewer-actions-row">
+                                <div class="like-dislike-group">
+                                    <button class="action-btn like-btn" id="like-button-${courseId}" onclick="handleLikeClick('${courseId}')">
+                                        <i data-lucide="thumbs-up" width="16"></i>
+                                        <span id="like-count-${courseId}">0</span>
+                                    </button>
+                                    <button class="action-btn dislike-btn" id="dislike-button-${courseId}" onclick="handleDislikeClick('${courseId}')">
+                                        <i data-lucide="thumbs-down" width="16"></i>
+                                    </button>
+                                </div>
+                                <button class="action-btn share-btn">
+                                    <i data-lucide="share-2" width="16"></i>
+                                    <span>Share</span>
+                                </button>
+                                <button class="action-btn canvas-btn" onclick="toggleFullscreen('${viewerId}')">
+                                    <i data-lucide="maximize" width="14"></i>
+                                    <span>Canvas Mode</span>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Scrollable content below -->
+                        <div class="viewer-details">
+                            <div class="comments-header">Comments</div>
+                            <div class="comments-list" id="comments-list-${courseId}">
+                                <div class="comment-card">
+                                    <div class="comment-meta">
+                                        <span>System</span>
+                                        <span>Waiting for a simulation…</span>
+                                    </div>
+                                    <div class="comment-text">
+                                        Click a topic on the left. Once a simulation opens, comments will load here.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+                    container.innerHTML = fullHtml;
+
+                    // FIX: Reset scroll position for the new viewer pane
+                    const viewerPane = container.querySelector('.viewer-pane');
+                    if (viewerPane) viewerPane.scrollTop = 0;
+
+                    console.log('HTML inserted into container:', containerId, 'viewer-screen exists:', !!document.getElementById(viewerId));  // DEBUG
+                    lucide.createIcons();
+                }
+
+                // --- CHAPTER INTERACTION ---
+                window.selectChapter = function (el) {
+                    console.log('selectChapter called, element:', el);  // DEBUG
+                    console.log('data-link:', el.dataset.link);  // DEBUG
+                    console.log('data-sim-id:', el.dataset.simId);  // DEBUG
+
+                    const sidebar = el.closest('.chapter-sidebar');
+                    sidebar.querySelectorAll('.chapter-item').forEach(i => i.classList.remove('selected'));
+                    el.classList.add('selected');
+
+                    const courseContainer = el.closest('.course-container');
+                    const actionCenter = courseContainer.querySelector('.action-center');
+                    if (actionCenter) {
+                        let topicTitle = el.querySelector('.chapter-title')?.textContent || 'Unknown Topic';
+                        topicTitle = topicTitle.replace(/\s*\(Simulation\)\s*/gi, '').trim();
+                        const hasSimulation = el.dataset.link ? ' (Simulation)' : '';
+                        actionCenter.textContent = topicTitle + hasSimulation;
+                    }
+
+                    // Update right-pane title + comments panel
+                    const _topicTitleRaw = el.querySelector('.chapter-title')?.textContent || 'Unknown Topic';
+                    const _topicTitle = _topicTitleRaw.replace(/\s*\(Simulation\)\s*/gi, '').trim();
+                    const _viewerIdTmp = el.dataset.viewerId || '';
+                    const _courseIdTmp = _viewerIdTmp.replace('viewer-screen-', '');
+                    const titleEl = document.getElementById(`viewer-title-${_courseIdTmp}`);
+                    if (titleEl) titleEl.textContent = _topicTitle;
+
+                    // Load comments for currently opened simulation (if any)
+                    if (window.loadCommentsOnView && _courseIdTmp) {
+                        window.loadCommentsOnView(_courseIdTmp);
+                    }
+
+                    const viewerId = el.dataset.viewerId; // Get unique viewer ID
+                    if (el.dataset.link) {
+                        console.log('Calling openSimulation with:', el.dataset.link);  // DEBUG
+                        const simId = el.dataset.simId || null;
+                        openSimulation(el.dataset.link, simId, viewerId);
+                    } else {
+                        console.log('No data-link found, calling closeSimulation');  // DEBUG
+                        closeSimulation(viewerId);
+                    }
+                };
+
+                // --- CHAPTER SEARCH FUNCTIONALITY ---
+                window.filterChapters = function (searchInput, containerId) {
+                    if (!searchInput) return;
+
+                    const searchTerm = searchInput.value.toLowerCase().trim();
+                    const sidebar = searchInput.closest('.chapter-sidebar');
+                    if (!sidebar) return;
+
+                    const chapterContent = sidebar.querySelector('.chapter-content');
+                    if (!chapterContent) return;
+
+                    const allItems = chapterContent.querySelectorAll('.chapter-item');
+                    const allHeaders = chapterContent.querySelectorAll('.chapter-section-header');
+
+                    if (!searchTerm) {
+                        // Show all items and headers
+                        allItems.forEach(item => {
+                            item.style.display = '';
+                        });
+                        allHeaders.forEach(header => {
+                            header.style.display = '';
+                        });
+                        return;
+                    }
+
+                    // Filter items
+                    allItems.forEach(item => {
+                        const title = item.querySelector('.chapter-title')?.textContent.toLowerCase() || '';
+                        const badge = item.querySelector('.chapter-badge')?.textContent || '';
+
+                        if (title.includes(searchTerm) || badge.includes(searchTerm)) {
+                            item.style.display = '';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+
+                    // Show/hide headers based on whether their section has visible items
+                    allHeaders.forEach(header => {
+                        let hasVisibleItems = false;
+                        let next = header.nextElementSibling;
+
+                        while (next && !next.classList.contains('chapter-section-header')) {
+                            if (next.classList.contains('chapter-item') && next.style.display !== 'none') {
+                                hasVisibleItems = true;
+                                break;
+                            }
+                            next = next.nextElementSibling;
+                        }
+
+                        header.style.display = hasVisibleItems ? '' : 'none';
+                    });
+                };
+
+                // --- SIMULATION LOGIC WITH VIEW TRACKING ---
+                let currentSimulation = null;
+                window.currentSimulation = null;
+
+                window.openSimulation = async function (filePath, simId, viewerId) {
+                    console.log('openSimulation called with:', filePath, simId, viewerId);  // DEBUG
+
+                    // Use the specific viewer ID if provided, otherwise find active
+                    let screen;
+                    if (viewerId) {
+                        screen = document.getElementById(viewerId);
+                    } else {
+                        // Fallback for any legacy calls (though we updated callers)
+                        const activeView = document.querySelector('.view-section:not(.hidden)');
+                        screen = activeView ? activeView.querySelector('.viewer-screen') : null;
+                    }
+
+                    if (!screen) {
+                        console.error('No viewer screen found!');
+                        return;
+                    }
+
+                    // FIX: Reset scroll position of the parent pane
+                    const viewerPane = screen.closest('.viewer-pane');
+                    if (viewerPane) viewerPane.scrollTop = 0;
+
+                    // Clear previous
+                    screen.innerHTML = '';
+
+                    // Create iframe
+                    const iframe = document.createElement('iframe');
+                    iframe.src = window.LearningAPI.api.getSimulationUrl(filePath);
+                    iframe.title = "Simulation Viewer";
+                    iframe.allowFullscreen = true; // Allow fullscreen from within the iframe
+                    iframe.style = "width:100%; height:100%; border:none; display:block; position:absolute; top:0; left:0;";
+
+                    // Wait for load to ensure cleaner transition
+                    iframe.onload = () => {
+                        console.log('Iframe loaded:', filePath);
+                    };
+
+                    screen.appendChild(iframe);
+                    currentSimulation = { simId }; window.currentSimulation = currentSimulation;
+
+                    // Increment view count if simId exists
+                    if (simId) {
+                        try {
+                            const result = await window.LearningAPI.cachedAPI.incrementView(simId);
+                            // Update view counter for current course
+                            const activeView = document.querySelector('.view-section:not(.hidden)');
+                            if (activeView) {
+                                const courseId = activeView.id.replace('view-', '');
+                                const countEl = document.getElementById(`view-counter-${courseId}`);
+                                if (countEl) countEl.textContent = `VIEWS: ${result.views}`;
+
+                                // Load comments for this simulation
+                                if (window.loadCommentsOnView) {
+                                    window.loadCommentsOnView(courseId);
+                                }
+                            }
+                        } catch (err) {
+                            console.error('Failed to increment view:', err);
+                        }
+                    }
+                };
+
+                window.handleLikeClick = async function (courseId) {
+                    const activeView = document.querySelector('.view-section:not(.hidden)');
+                    if (!activeView) return;
+
+                    const simId = window.currentSimulation?.simId;
+                    if (!simId) return;
+
+                    const likeButton = document.getElementById(`like-button-${courseId}`);
+                    const likeCountEl = document.getElementById(`like-count-${courseId}`);
+                    if (!likeButton) return;
+
+                    likeButton.disabled = true;
+                    try {
+                        const result = await window.LearningAPI.api.toggleLike(simId);
+                        if (result.liked) {
+                            likeButton.style.color = '#4f46e5';
+                            likeButton.style.background = '#e0e7ff';
+                        } else {
+                            likeButton.style.color = '';
+                            likeButton.style.background = '';
+                        }
+                        // Update like count if available
+                        if (likeCountEl && result.likes !== undefined) {
+                            const count = result.likes || 0;
+                            likeCountEl.textContent = count > 1000 ? `${(count / 1000).toFixed(1)}K` : count.toString();
+                        }
+                    } catch (error) {
+                        console.error('Like failed:', error);
+                    } finally {
+                        likeButton.disabled = false;
+                    }
+                };
+
+                window.handleDislikeClick = async function (courseId) {
+                    const activeView = document.querySelector('.view-section:not(.hidden)');
+                    if (!activeView) return;
+
+                    const simId = window.currentSimulation?.simId;
+                    if (!simId) return;
+
+                    const dislikeButton = document.getElementById(`dislike-button-${courseId}`);
+                    if (!dislikeButton) return;
+
+                    dislikeButton.disabled = true;
+                    try {
+                        // Toggle dislike (you may need to add this API endpoint)
+                        const result = await window.LearningAPI.api.toggleDislike(simId);
+                        if (result.disliked) {
+                            dislikeButton.style.color = '#ef4444';
+                            dislikeButton.style.background = '#fee2e2';
+                        } else {
+                            dislikeButton.style.color = '';
+                            dislikeButton.style.background = '';
+                        }
+                    } catch (error) {
+                        console.error('Dislike failed:', error);
+                    } finally {
+                        dislikeButton.disabled = false;
+                    }
+                };
+
+                // Load comments when viewer loads
+                window.loadCommentsOnView = function (courseId) {
+                    // Small delay to ensure DOM is ready
+                    setTimeout(() => {
+                        loadComments(courseId);
+                    }, 100);
+                };
+
+                // Load comments from API
+                async function loadComments(courseId) {
+                    const activeView = document.querySelector('.view-section:not(.hidden)');
+                    if (!activeView) return;
+
+                    const simId = window.currentSimulation?.simId;
+                    if (!simId) return;
+
+                    const commentsList = document.getElementById(`comments-list-${courseId}`);
+                    if (!commentsList) return;
+
+                    try {
+                        const response = await window.LearningAPI.api.getComments(simId);
+                        const comments = response.comments || [];
+                        commentsList.innerHTML = '';
+
+                        // Update comment count
+                        const countEl = document.getElementById(`comment-count-${courseId}`);
+                        if (countEl) {
+                            countEl.textContent = `${comments.length} Comment${comments.length !== 1 ? 's' : ''}`;
+                        }
+
+                        if (comments.length === 0) {
+                            commentsList.innerHTML = `
+                                <div class="comment-empty-state">
+                                    <i data-lucide="message-circle" class="comment-empty-state-icon"></i>
+                                    <p>No comments yet. Be the first to comment!</p>
+                                </div>
+                            `;
+                            if (window.lucide) lucide.createIcons();
+                            return;
+                        }
+
+                        comments.forEach(comment => {
+                            const commentDiv = document.createElement('div');
+                            commentDiv.className = 'comment-item';
+                            commentDiv.innerHTML = `
+                                <div class="comment-avatar"></div>
+                                <div class="comment-content">
+                                    <div class="comment-author">${escapeHtml(comment.author_name || 'Anonymous')}</div>
+                                    <div class="comment-text">${escapeHtml(comment.text)}</div>
+                                    <div class="comment-meta">
+                                        <span>${formatDate(comment.created_at)}</span>
+                                        <button class="comment-upvote" onclick="upvoteComment(${comment.id}, '${courseId}')">
+                                            <i data-lucide="thumbs-up" width="12"></i> ${comment.upvotes || 0}
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                            commentsList.appendChild(commentDiv);
+                        });
+
+                        // Re-initialize Lucide icons
+                        if (window.lucide) lucide.createIcons();
+                    } catch (error) {
+                        console.error('Failed to load comments:', error);
+                        commentsList.innerHTML = `
+                            <div class="comment-empty-state">
+                                <p style="color: #ef4444;">Failed to load comments. Please try again.</p>
+                            </div>
+                        `;
+                    }
+                }
+
+                // Submit comment
+                window.submitComment = async function (courseId) {
+                    const activeView = document.querySelector('.view-section:not(.hidden)');
+                    if (!activeView) return;
+
+                    const simId = window.currentSimulation?.simId;
+                    if (!simId) {
+                        alert('Please select a simulation first');
+                        return;
+                    }
+
+                    const textInput = document.getElementById(`comment-text-${courseId}`);
+                    const submitBtn = textInput?.nextElementSibling;
+
+                    if (!textInput || !textInput.value.trim()) {
+                        alert('Please enter a comment');
+                        return;
+                    }
+
+                    // Disable button
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Posting...';
+                    }
+
+                    try {
+                        const response = await window.LearningAPI.api.postComment(simId, {
+                            author_name: 'Anonymous',
+                            text: textInput.value.trim()
+                        });
+
+                        // Clear input
+                        if (textInput) textInput.value = '';
+
+                        // Reload comments
+                        await loadComments(courseId);
+                    } catch (error) {
+                        console.error('Failed to post comment:', error);
+                        alert('Failed to post comment. Please try again.');
+                    } finally {
+                        // Re-enable button
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Comment';
+                        }
+                    }
+                };
+
+                // Upvote comment
+                window.upvoteComment = async function (commentId, courseId) {
+                    try {
+                        await window.LearningAPI.api.upvoteComment(commentId);
+                        loadComments(courseId);
+                    } catch (error) {
+                        console.error('Failed to upvote comment:', error);
+                    }
+                };
+
+                // Helper functions
+                function escapeHtml(text) {
+                    const div = document.createElement('div');
+                    div.textContent = text;
+                    return div.innerHTML;
+                }
+
+                function formatDate(dateString) {
+                    if (!dateString) return '';
+                    const date = new Date(dateString);
+                    const now = new Date();
+                    const diffMs = now - date;
+                    const diffMins = Math.floor(diffMs / 60000);
+                    const diffHours = Math.floor(diffMs / 3600000);
+                    const diffDays = Math.floor(diffMs / 86400000);
+
+                    if (diffMins < 1) return 'just now';
+                    if (diffMins < 60) return `${diffMins}m ago`;
+                    if (diffHours < 24) return `${diffHours}h ago`;
+                    if (diffDays < 7) return `${diffDays}d ago`;
+
+                    return date.toLocaleDateString();
+                }
+
+                window.closeSimulation = function (viewerId) {
+                    let screen;
+                    if (viewerId) {
+                        screen = document.getElementById(viewerId);
+                    } else {
+                        const activeView = document.querySelector('.view-section:not(.hidden)');
+                        screen = activeView ? activeView.querySelector('.viewer-screen') : null;
+                    }
+
+                    if (screen) {
+                        screen.innerHTML = '';
+                    }
+                    currentSimulation = null;
+                    window.currentSimulation = null;
+                };
+
+                // --- SIGN UP FORM HANDLERS ---
+                window.handleSignUp = function (event) {
+                    event.preventDefault();
+                    const form = event.target;
+                    const name = form.querySelector('input[type="text"]:nth-of-type(1)').value;
+                    const userId = form.querySelector('input[type="text"]:nth-of-type(2)').value;
+                    const password = form.querySelector('input[type="password"]:nth-of-type(1)').value;
+                    const confirmPassword = form.querySelector('input[type="password"]:nth-of-type(2)').value;
+
+                    if (password !== confirmPassword) {
+                        alert('Passwords do not match!');
+                        return;
+                    }
+
+                    // Here you would typically send to your backend
+                    console.log('Sign up:', { name, userId, password });
+                    alert('Account created successfully!');
+                    form.reset();
+                };
+
+                window.showSignIn = function (event) {
+                    event.preventDefault();
+                    alert('Sign in functionality coming soon!');
+                };
+
+                // --- FULLSCREEN & CANVAS MODE LOGIC ---
+
+                window.toggleFullscreen = function (elementId) {
+                    // If exiting, we use the standard exit function
+                    if (document.body.classList.contains('canvas-mode')) {
+                        exitCanvasMode();
+                        return;
+                    }
+
+                    // ENTER CANVAS MODE
+                    document.body.classList.add('canvas-mode');
+
+                    // Try Browser Fullscreen for immersion
+                    const docEl = document.documentElement;
+                    if (docEl.requestFullscreen) docEl.requestFullscreen().catch(err => console.log(err));
+                    else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+
+                    // Update Canvas Bar Info
+                    updateCanvasBarInfo(elementId);
+                };
+
+                window.exitCanvasMode = function () {
+                    document.body.classList.remove('canvas-mode');
+
+                    // Exit Browser Fullscreen
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(err => console.log(err));
+                    }
+                };
+
+                function updateCanvasBarInfo(viewerId) {
+                    // Find active course info
+                    const activeView = document.querySelector('.view-section:not(.hidden)');
+                    if (!activeView) return;
+
+                    // Get title from course header (active view)
+                    // Note: In strict Canvas Mode, these are hidden, but DOM is still there
+                    // We need to capture state BEFORE hiding or from data attributes
+
+                    // Hacky but works: find the course title in the hidden header
+                    // A better way would be passing title to toggleFullscreen, but let's infer
+
+                    // Default text
+                    let title = "Simulation Lab";
+                    let step = "Interactive Mode";
+
+                    // Try to find the title from the visible container's header (before it was hidden)
+                    // or from the global state we might have set
+                    if (activeView) {
+                        // We generated the view, so we know structure
+                        const courseTitleEl = activeView.querySelector('.course-header .course-title');
+                        if (courseTitleEl) title = courseTitleEl.textContent;
+                    }
+
+                    // Update Top Bar
+                    document.getElementById('canvas-title').textContent = title;
+                    document.getElementById('canvas-step').textContent = step;
+                }
+
+                // Listen for Browser Fullscreen Exit (ESC key) to sync state
+                document.addEventListener('fullscreenchange', () => {
+                    if (!document.fullscreenElement && document.body.classList.contains('canvas-mode')) {
+                        // User pressed ESC
+                        exitCanvasMode();
+                    }
+                });
+
+                // --- NAVIGATION LOGIC ---
+                function switchProvider(provider) {
+                    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+                    const navId = `nav-${provider}`;
+                    const navEl = document.getElementById(navId);
+                    if (navEl) navEl.classList.add('active');
+
+                    document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+                    const viewId = `view-${provider}`;
+                    const viewEl = document.getElementById(viewId);
+                    if (viewEl) viewEl.classList.remove('hidden');
+
+                    // Toggle Course View Class (Hides Footer & Expands Layout)
+                    if (provider !== 'home') {
+                        document.body.classList.add('is-course-view');
+                    } else {
+                        document.body.classList.remove('is-course-view');
+                    }
+
+                    // Update Footer with dynamic count
+                    const footerSpan = document.querySelector('.footer span:first-child');
+                    if (provider === 'home') {
+                        footerSpan.textContent = 'Welcome Home';
+                    } else {
+                        const count = window.courseItemCounts?.[provider] || 0;
+                        footerSpan.textContent = `Course Contents: ${count}`;
+                    }
+                }
+
+
+                // --- CAROUSEL SCROLL LOGIC ---
+                window.scrollCarousel = function (direction) {
+                    const container = document.getElementById('subject-carousel');
+                    if (container) {
+                        const scrollAmount = 220;
+                        container.scrollBy({ left: scrollAmount * direction, behavior: 'smooth' });
+                    }
+                };
+
+                // --- SEARCH LOGIC ---
+                const setupSearch = (inputId, clearId) => {
+                    const input = document.getElementById(inputId);
+                    const clearBtn = document.getElementById(clearId);
+                    if (!input) return;
+
+                    const handleInput = () => {
+                        const val = input.value.toLowerCase();
+                        if (val.length > 0) clearBtn.classList.add('show');
+                        else clearBtn.classList.remove('show');
+
+                        document.querySelectorAll('.sidebar-item').forEach(item => {
+                            if (item.closest('.search-container')) return;
+                            item.style.display = item.textContent.toLowerCase().includes(val) ? 'flex' : 'none';
+                        });
+
+                        document.querySelectorAll('.sidebar-header').forEach(header => {
+                            const nextMenu = header.nextElementSibling;
+                            const hasVisible = Array.from(nextMenu.children).some(child => child.style.display !== 'none');
+                            header.style.display = hasVisible ? 'block' : 'none';
+                        });
+                    };
+
+                    input.addEventListener('input', handleInput);
+                    if (clearBtn) {
+                        clearBtn.addEventListener('click', () => {
+                            input.value = '';
+                            handleInput();
+                        });
+                    }
+                };
+
+                // --- THEME PICKER LOGIC ---
+                const initThemePicker = () => {
+                    const themePickerBtn = document.getElementById('theme-picker-btn');
+                    const themePickerPopover = document.getElementById('theme-picker-popover');
+                    const themePickerClose = document.getElementById('theme-picker-close');
+                    const themeOptions = document.querySelectorAll('.theme-option');
+
+                    // Load saved theme from localStorage
+                    const savedTheme = localStorage.getItem('selectedTheme') || 'navy';
+                    applyTheme(savedTheme);
+
+                    // Toggle popover
+                    themePickerBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        themePickerPopover.classList.toggle('show');
+                    });
+
+                    // Close popover
+                    themePickerClose.addEventListener('click', () => {
+                        themePickerPopover.classList.remove('show');
+                    });
+
+                    // Close popover when clicking outside
+                    document.addEventListener('click', (e) => {
+                        if (!themePickerPopover.contains(e.target) && !themePickerBtn.contains(e.target)) {
+                            themePickerPopover.classList.remove('show');
+                        }
+                    });
+
+                    // Handle theme selection
+                    themeOptions.forEach(option => {
+                        option.addEventListener('click', () => {
+                            const theme = option.getAttribute('data-theme');
+                            applyTheme(theme);
+                            localStorage.setItem('selectedTheme', theme);
+
+                            // Update selected state
+                            themeOptions.forEach(opt => opt.classList.remove('selected'));
+                            option.classList.add('selected');
+
+                            // Close popover after selection
+                            setTimeout(() => {
+                                themePickerPopover.classList.remove('show');
+                            }, 200);
+                        });
+                    });
+
+                    function applyTheme(theme) {
+                        // Always apply the theme attribute explicitly
+                        document.body.setAttribute('data-theme', theme);
+
+                        // Update selected state in UI
+                        themeOptions.forEach(opt => {
+                            if (opt.getAttribute('data-theme') === theme) {
+                                opt.classList.add('selected');
+                            } else {
+                                opt.classList.remove('selected');
+                            }
+                        });
+                    }
+                };
+
+
+                // --- INITIALIZATION ---
+                // Store item counts for each course
+                window.courseItemCounts = {};
+
+                document.addEventListener('DOMContentLoaded', async () => {
+                    console.log('Learning Platform initializing...');
+
+                    setupSearch('service-search', 'clear-service-search');
+                    initThemePicker();
+
+                    try {
+                        // 1. Fetch courses AND categories
+                        const API_BASE = 'https://learning-platform-api.sabareeshrao.workers.dev';
+                        const [coursesRes, catsRes] = await Promise.all([
+                            fetch(`${API_BASE}/api/courses`),
+                            fetch(`${API_BASE}/api/categories`)
+                        ]);
+
+                        const coursesData = await coursesRes.json();
+                        const courses = coursesData.courses || [];
+
+                        const catsData = await catsRes.json();
+                        let categories = catsData.categories || [];
+
+                        // Helper function to create course sidebar item
+                        function createCourseItem(course) {
+                            const li = document.createElement('li');
+                            li.className = 'sidebar-item';
+                            li.id = `nav-${course.id}`;
+                            li.onclick = () => switchProvider(course.id);
+                            li.innerHTML = `<i class="${course.icon_class}"></i> <span>${course.title}</span>`;
+                            return li;
+                        }
+
+                        // Render Sidebar
+                        const sidebarContainer = document.getElementById('dynamic-sidebar-content');
+                        sidebarContainer.innerHTML = '';
+
+                        // If no categories, maybe fallback or show empty
+                        if (categories.length === 0 && courses.length > 0) {
+                            // Only happens if DB empty or fetch failed.
+                            // We can synthesize 'Skill Based' if absolutely needed, but let's trust API.
+                        }
+
+                        categories.forEach((cat, catIndex) => {
+                            // Filter courses for this category
+                            const catCourses = courses.filter(c => (c.category || 'skill') === cat.id);
+
+                            // Only show category if it has courses? Or show empty? 
+                            // User said: "Category must appear in Website sidebar (empty state allowed)"?
+                            // "Category must appear in Website sidebar (empty state allowed)" -> Yes.
+
+                            const header = document.createElement('div');
+                            header.className = 'sidebar-header';
+                            header.id = `sidebar-header-${cat.id}`;
+                            header.innerHTML = `
+                                <span class="sidebar-header-text">${cat.name}</span>
+                                <i data-lucide="chevron-down" class="sidebar-header-chevron"></i>
+                            `;
+                            header.onclick = () => toggleSidebarCategory(cat.id);
+                            sidebarContainer.appendChild(header);
+
+                            const ul = document.createElement('ul');
+                            ul.className = 'sidebar-menu';
+                            ul.id = `menu-${cat.id}`;
+
+                            if (catCourses.length === 0) {
+                                ul.innerHTML = '<li class="sidebar-item" style="color:var(--text-muted);font-size:12px;cursor:default;">No courses</li>';
+                            } else {
+                                catCourses.forEach(c => ul.appendChild(createCourseItem(c)));
+                            }
+                            sidebarContainer.appendChild(ul);
+                        });
+
+                        // Re-initialize Lucide icons for new elements
+                        if (window.lucide) lucide.createIcons();
+
+                        // Restore collapsed states from localStorage
+                        restoreCollapsedStates();
+
+                        // Initialize main sidebar resize
+                        initSidebarResize();
+
+                        // 3. Create view sections dynamically
+                        const viewsContainer = document.getElementById('dynamic-course-views');
+                        viewsContainer.innerHTML = '';
+
+                        courses.forEach(course => {
+                            const viewDiv = document.createElement('div');
+                            viewDiv.id = `view-${course.id}`;
+                            viewDiv.className = 'view-section hidden';
+                            viewsContainer.appendChild(viewDiv);
+                        });
+
+                        // 4. Load course content for each course
+                        for (const course of courses) {
+                            const itemCount = await loadAndRenderCourse(
+                                course.id,
+                                `view-${course.id}`,
+                                course.title,
+                                course.icon_class
+                            );
+                            window.courseItemCounts[course.id] = itemCount;
+                        }
+
+                        // 5. Load recent simulations
+                        const recentData = await window.LearningAPI.cachedAPI.getRecentSimulations(5);
+                        const recentContainer = document.getElementById('recent-topics-container');
+                        if (recentContainer && recentData) {
+                            recentContainer.innerHTML = '';
+                            recentData.forEach((sim, index) => {
+                                const card = document.createElement('div');
+                                card.className = 'recent-topic-card';
+                                // Add click handler to navigate to course
+                                card.onclick = () => switchProvider(sim.course_id.toLowerCase());
+                                // Format badge number (e.g., 1.1, 1.2, etc.)
+                                const badgeNum = `1.${index + 1}`;
+                                // Get course display name
+                                const courseNames = {
+                                    'aws': 'AWS Cloud',
+                                    'gcp': 'Google Cloud',
+                                    'azure': 'Azure',
+                                    'linux': 'Linux',
+                                    'sql': 'SQL',
+                                    'docker': 'Docker',
+                                    'devops': 'DevOps',
+                                    'mito': 'Mito'
+                                };
+                                const courseName = courseNames[sim.course_id.toLowerCase()] || sim.course_id;
+                                card.innerHTML = `
+                                    <div class="recent-topic-left">
+                                        <span class="recent-topic-badge">${badgeNum}</span>
+                                        <span class="recent-topic-title">${sim.title}</span>
+                                    </div>
+                                    <span class="recent-topic-chip" data-subject="${sim.course_id.toLowerCase()}"><i data-lucide="book-open"></i> ${courseName}</span>
+                                `;
+                                recentContainer.appendChild(card);
+                            });
+                            // Re-initialize Lucide icons for the new elements
+                            if (window.lucide) lucide.createIcons();
+                        }
+
+                        console.log('Learning Platform ready!');
+                    } catch (error) {
+                        console.error('Failed to initialize:', error);
+                        // Show error in sidebar
+                        const sidebarMenu = document.getElementById('dynamic-courses-menu');
+                        if (sidebarMenu) {
+                            sidebarMenu.innerHTML = `
+                                <li class="sidebar-item" style="color: #ef4444; font-size: 12px;">
+                                    <i data-lucide="alert-circle"></i> Failed to load courses
+                                </li>
+                            `;
+                        }
+                    }
+
+                    document.querySelector('.footer span:first-child').textContent = 'Welcome Home';
+                });
+
+            </script>
+        </body>
+
+</html>
