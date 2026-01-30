@@ -26,14 +26,14 @@ export default {
       // 0. List ALL courses (for dynamic sidebar)
       // GET /api/courses
       if (path === '/api/courses' && request.method === 'GET') {
-        return await handleGetAllCourses(env, corsHeaders);
+        return await handleGetAllCourses(request, env, corsHeaders);
       }
 
       // 1. Get course structure (sections + simulations)
       // GET /api/courses/:courseId
       if (path.match(/^\/api\/courses\/[a-zA-Z0-9-]+$/)) {
         const courseId = path.split('/').pop();
-        return await handleGetCourse(courseId, env, corsHeaders);
+        return await handleGetCourse(courseId, request, env, corsHeaders);
       }
 
       // 2. Get single simulation details
@@ -62,14 +62,14 @@ export default {
       if (path === '/api/search') {
         const query = url.searchParams.get('q') || '';
         const courseId = url.searchParams.get('course') || '';
-        return await handleSearch(query, courseId, env, corsHeaders);
+        return await handleSearch(query, courseId, request, env, corsHeaders);
       }
 
       // 6. Get recent simulations
       // GET /api/recent?limit=10
       if (path === '/api/recent') {
         const limit = parseInt(url.searchParams.get('limit') || '10');
-        return await handleGetRecent(limit, env, corsHeaders);
+        return await handleGetRecent(limit, request, env, corsHeaders);
       }
 
       // 7. Get ALL categories
@@ -509,20 +509,37 @@ export default {
   }
 };
 
+const CACHE_BUST_PARAMS = ['t'];
+
+function buildCacheKey(request) {
+  const url = new URL(request.url);
+  CACHE_BUST_PARAMS.forEach(param => url.searchParams.delete(param));
+  return new Request(url.toString(), request);
+}
+
+async function getCachedResponse(request) {
+  if (request.method !== 'GET') return null;
+  const cacheKey = buildCacheKey(request);
+  return caches.default.match(cacheKey);
+}
+
+async function putCachedResponse(request, response, ttlSeconds) {
+  if (request.method !== 'GET') return;
+  const cacheKey = buildCacheKey(request);
+  const cached = response.clone();
+  cached.headers.set('Cache-Control', `public, max-age=${ttlSeconds}`);
+  await caches.default.put(cacheKey, cached);
+}
+
 // ===== HANDLER FUNCTIONS =====
 
 /**
  * GET /api/courses
  * Returns list of all active courses (for dynamic sidebar)
  */
-async function handleGetAllCourses(env, corsHeaders) {
-  const cacheKey = 'courses:all';
-
-  // Try KV cache first (5 minute TTL)
-  const cached = await env.KV.get(cacheKey, { type: 'json' });
-  if (cached) {
-    return jsonResponse(cached, 200, corsHeaders);
-  }
+async function handleGetAllCourses(request, env, corsHeaders) {
+  const cached = await getCachedResponse(request);
+  if (cached) return cached;
 
   // Query D1 database for all active courses with counts
   const { results } = await env.DB.prepare(`
@@ -558,24 +575,18 @@ async function handleGetAllCourses(env, corsHeaders) {
     total: results.length
   };
 
-  // Cache for 5 minutes
-  await env.KV.put(cacheKey, JSON.stringify(response), { expirationTtl: 300 });
-
-  return jsonResponse(response, 200, corsHeaders);
+  const resp = jsonResponse(response, 200, corsHeaders);
+  await putCachedResponse(request, resp, 300);
+  return resp;
 }
 
 /**
  * GET /api/courses/:courseId
  * Returns complete course structure with sections and simulations
  */
-async function handleGetCourse(courseId, env, corsHeaders) {
-  const cacheKey = `metadata:${courseId}`;
-
-  // Try KV cache first
-  const cached = await env.KV.get(cacheKey, { type: 'json' });
-  if (cached) {
-    return jsonResponse(cached, 200, corsHeaders);
-  }
+async function handleGetCourse(courseId, request, env, corsHeaders) {
+  const cached = await getCachedResponse(request);
+  if (cached) return cached;
 
   // Query D1 database
   const { results } = await env.DB.prepare(`
@@ -625,7 +636,9 @@ async function handleGetCourse(courseId, env, corsHeaders) {
         sections: [],
         totalItems: 0
       };
-      return jsonResponse(emptyResponse, 200, corsHeaders);
+      const resp = jsonResponse(emptyResponse, 200, corsHeaders);
+      await putCachedResponse(request, resp, 300);
+      return resp;
     }
     return jsonResponse({ error: 'Course not found' }, 404, corsHeaders);
   }
@@ -684,10 +697,9 @@ async function handleGetCourse(courseId, env, corsHeaders) {
 
   courseData.sections = Array.from(sectionsMap.values());
 
-  // Cache for 5 minutes
-  await env.KV.put(cacheKey, JSON.stringify(courseData), { expirationTtl: 300 });
-
-  return jsonResponse(courseData, 200, corsHeaders);
+  const resp = jsonResponse(courseData, 200, corsHeaders);
+  await putCachedResponse(request, resp, 300);
+  return resp;
 }
 
 /**
@@ -781,7 +793,11 @@ async function handleIncrementView(simId, request, env, corsHeaders) {
   `).bind(simId, simId, simId).all();
 
   const views = results?.[0]?.views ?? 0;
-  await env.KV.put(dedupe.key, '1', { expirationTtl: dedupe.ttl });
+  try {
+    await env.KV.put(dedupe.key, '1', { expirationTtl: dedupe.ttl });
+  } catch (err) {
+    console.warn('KV put failed for view dedupe:', err);
+  }
 
   return jsonResponse({
     simId,
@@ -883,19 +899,13 @@ async function handleToggleLike(simId, request, env, corsHeaders) {
  * GET /api/search?q=ec2&course=aws
  * Full-text search across simulations
  */
-async function handleSearch(query, courseId, env, corsHeaders) {
+async function handleSearch(query, courseId, request, env, corsHeaders) {
   if (!query || query.length < 2) {
     return jsonResponse({ error: 'Query too short' }, 400, corsHeaders);
   }
 
-  const queryHash = await hashString(`${courseId}:${query}`);
-  const cacheKey = `search:${queryHash}`;
-
-  // Try cache first
-  const cached = await env.KV.get(cacheKey, { type: 'json' });
-  if (cached) {
-    return jsonResponse(cached, 200, corsHeaders);
-  }
+  const cached = await getCachedResponse(request);
+  if (cached) return cached;
 
   // FTS search
   let sql = `
@@ -926,24 +936,18 @@ async function handleSearch(query, courseId, env, corsHeaders) {
     }))
   };
 
-  // Cache for 10 minutes
-  await env.KV.put(cacheKey, JSON.stringify(response), { expirationTtl: 600 });
-
-  return jsonResponse(response, 200, corsHeaders);
+  const resp = jsonResponse(response, 200, corsHeaders);
+  await putCachedResponse(request, resp, 600);
+  return resp;
 }
 
 /**
  * GET /api/recent?limit=10
  * Returns recently added simulations
  */
-async function handleGetRecent(limit, env, corsHeaders) {
-  const cacheKey = 'recent:all';
-
-  // Try cache
-  const cached = await env.KV.get(cacheKey, { type: 'json' });
-  if (cached) {
-    return jsonResponse(cached.slice(0, limit), 200, corsHeaders);
-  }
+async function handleGetRecent(limit, request, env, corsHeaders) {
+  const cached = await getCachedResponse(request);
+  if (cached) return cached;
 
   // Query D1
   const { results } = await env.DB.prepare(`
@@ -961,10 +965,9 @@ async function handleGetRecent(limit, env, corsHeaders) {
     LIMIT ?
   `).bind(limit).all();
 
-  // Cache for 1 hour
-  await env.KV.put(cacheKey, JSON.stringify(results), { expirationTtl: 3600 });
-
-  return jsonResponse(results, 200, corsHeaders);
+  const resp = jsonResponse(results, 200, corsHeaders);
+  await putCachedResponse(request, resp, 3600);
+  return resp;
 }
 
 /**
@@ -2410,7 +2413,7 @@ async function handleAuthMe(request, env, corsHeaders) {
   const token = getBearerToken(request);
   if (!token) return jsonResponse({ error: 'Unauthorized' }, 401, corsHeaders);
 
-  const session = await env.KV.get(`session:${token}`, { type: 'json' });
+  const session = await getSession(env, token);
   if (!session) return jsonResponse({ error: 'Unauthorized' }, 401, corsHeaders);
 
   return jsonResponse({
@@ -2422,7 +2425,12 @@ async function handleAuthMe(request, env, corsHeaders) {
 async function handleAuthLogout(request, env, corsHeaders) {
   const token = getBearerToken(request);
   if (token) {
-    await env.KV.delete(`session:${token}`);
+    try {
+      await env.KV.delete(`session:${token}`);
+    } catch (err) {
+      console.warn('KV delete failed for session:', err);
+    }
+    await env.DB.prepare('DELETE FROM sessions WHERE token = ?').bind(token).run();
   }
   return jsonResponse({ success: true }, 200, corsHeaders);
 }
@@ -2486,7 +2494,7 @@ async function handleGoogleAuthCallback(request, env, corsHeaders) {
 async function resolveUserIdentity(request, env) {
   const token = getBearerToken(request);
   if (token) {
-    const session = await env.KV.get(`session:${token}`, { type: 'json' });
+    const session = await getSession(env, token);
     if (session?.userId) {
       return { userId: session.userId, email: session.email || '', isAnon: false };
     }
@@ -2502,7 +2510,7 @@ async function requireAuthUser(request, env, corsHeaders) {
   if (!token) {
     return { error: jsonResponse({ error: 'Unauthorized' }, 401, corsHeaders) };
   }
-  const session = await env.KV.get(`session:${token}`, { type: 'json' });
+  const session = await getSession(env, token);
   if (!session?.userId) {
     return { error: jsonResponse({ error: 'Unauthorized' }, 401, corsHeaders) };
   }
@@ -2512,7 +2520,7 @@ async function requireAuthUser(request, env, corsHeaders) {
 async function resolveViewDedupe(request, env, simId) {
   const token = getBearerToken(request);
   if (token) {
-    const session = await env.KV.get(`session:${token}`, { type: 'json' });
+    const session = await getSession(env, token);
     if (session?.userId) {
       return {
         key: `viewdedupe:session:${simId}:${token}`,
@@ -2532,8 +2540,34 @@ async function resolveViewDedupe(request, env, simId) {
 async function createSession(env, { userId, email, displayName }) {
   const token = generateToken();
   const payload = { userId, email, displayName };
-  await env.KV.put(`session:${token}`, JSON.stringify(payload), { expirationTtl: 60 * 60 * 24 * 7 });
+  try {
+    await env.KV.put(`session:${token}`, JSON.stringify(payload), { expirationTtl: 60 * 60 * 24 * 7 });
+  } catch (err) {
+    console.warn('KV put failed for session:', err);
+    await env.DB.prepare(
+      `INSERT INTO sessions (token, user_id, email, display_name, expires_at)
+       VALUES (?, ?, ?, ?, datetime('now', '+7 days'))`
+    ).bind(token, userId, email, displayName).run();
+  }
   return { token, payload };
+}
+
+async function getSession(env, token) {
+  let session = null;
+  try {
+    session = await env.KV.get(`session:${token}`, { type: 'json' });
+  } catch (err) {
+    console.warn('KV get failed for session:', err);
+  }
+  if (session) return session;
+
+  const dbSession = await env.DB.prepare(
+    `SELECT user_id as userId, email, display_name as displayName
+     FROM sessions
+     WHERE token = ? AND (expires_at IS NULL OR expires_at > datetime('now'))`
+  ).bind(token).first();
+
+  return dbSession || null;
 }
 
 function getBearerToken(request) {

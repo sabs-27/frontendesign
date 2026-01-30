@@ -21,7 +21,7 @@ bucket_name = "learning-simulations"
 
 [vars]
 ENVIRONMENT = "production"
-MAX_CACHE_TTL = "300"
+MAX_CACHE_TTL = "900"
 
 # Scheduled job for syncing KV to D1
 #[[triggers.crons]]
