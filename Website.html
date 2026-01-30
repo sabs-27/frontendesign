@@ -1290,12 +1290,19 @@
         .chapter-lock {
             display: inline-flex;
             align-items: center;
-            color: #fbbf24;
+            color: currentColor;
         }
 
         .chapter-lock i {
-            width: 14px;
-            height: 14px;
+            width: 10px;
+            height: 10px;
+            font-size: 10px;
+        }
+
+        .chapter-lock svg {
+            width: 10px;
+            height: 10px;
+            stroke: currentColor;
         }
 
         .chapter-section-header.collapsed .chapter-section-chevron {
@@ -1337,6 +1344,10 @@
             overflow-x: hidden;
             width: 100%;
             height: 100%;
+        }
+
+        #view-home {
+            position: relative;
         }
 
         /* --- HERO SECTION (Single Page Flow) --- */
@@ -1516,10 +1527,10 @@
 
         /* --- VIBRANT SUBJECT CARDS --- */
         .subject-card {
-            flex: 0 0 240px;
+            flex: 0 0 260px;
             /* Increased from 200px */
-            height: 200px;
-            /* Increased from 180px to accommodate button */
+            height: 220px;
+            /* Increased to fit full description */
             border-radius: var(--radius-md);
             padding: 20px;
             /* Increased padding */
@@ -1570,7 +1581,7 @@
             font-size: 11px;
             line-height: 1.4;
             display: -webkit-box;
-            -webkit-line-clamp: 2;
+            -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
             opacity: 0.9;
@@ -1814,7 +1825,7 @@
 
         /* === AUTH BUTTON + MODAL === */
         .auth-button-wrap {
-            position: fixed;
+            position: absolute;
             top: 18px;
             right: 24px;
             z-index: 200;
@@ -1851,6 +1862,10 @@
         .auth-btn.secondary {
             background: linear-gradient(135deg, #f59e0b, #f97316);
             box-shadow: 0 6px 14px rgba(249, 115, 22, 0.22);
+        }
+
+        body.is-course-view .auth-button-wrap {
+            position: fixed;
         }
 
         .auth-modal-overlay {
@@ -2347,16 +2362,16 @@
             background: var(--header-bg);
             /* Use theme variable */
             /* Removed glass-white vars to ensure contrast */
-            position: sticky;
-            top: 0;
-            /* Stick to top */
-            z-index: 20;
-            /* Stay above other content */
-            top: 0;
-            z-index: 50;
+            position: static;
             flex-shrink: 0;
             color: #ffffff;
             /* Default text color */
+        }
+
+        body.is-course-view .course-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
         }
 
         .course-logo {
@@ -2385,12 +2400,19 @@
         .course-lock {
             display: inline-flex;
             align-items: center;
-            color: #fbbf24;
+            color: currentColor;
         }
 
         .course-lock i {
-            width: 16px;
-            height: 16px;
+            width: 11px;
+            height: 11px;
+            font-size: 11px;
+        }
+
+        .course-lock svg {
+            width: 11px;
+            height: 11px;
+            stroke: currentColor;
         }
 
         body.is-logged-in .course-lock,
@@ -2402,14 +2424,21 @@
         .sidebar-lock {
             display: inline-flex;
             align-items: center;
-            color: #fbbf24;
+            color: currentColor;
             margin-left: 6px;
             margin-left: auto;
         }
 
         .sidebar-lock i {
-            width: 14px;
-            height: 14px;
+            width: 10px;
+            height: 10px;
+            font-size: 10px;
+        }
+
+        .sidebar-lock svg {
+            width: 10px;
+            height: 10px;
+            stroke: currentColor;
         }
 
         .sidebar-item-label {
@@ -4092,6 +4121,10 @@
             gap: 14px;
         }
 
+        #view-home .auth-button-wrap {
+            position: absolute;
+        }
+
         .auth-greeting {
             font-size: 18px;
             font-weight: 700;
@@ -4769,8 +4802,8 @@
                                     <div class="subject-card card-aws" onclick="switchProvider('aws')">
                                         <div>
                                             <div class="subject-icon"><i class="fa-brands fa-aws"></i></div>
-                                            <div class="subject-title">AWS Cloud</div>
-                                            <div class="subject-desc">Master EC2, S3, IAM, and cloud fundamentals.</div>
+                                            <div class="subject-title">AWS</div>
+                                            <div class="subject-desc">Learn core cloud concepts including compute, storage, identity, and networking</div>
                                             <button class="subject-start-btn" onclick="switchProvider('aws')">
                                                 <i class="fa-regular fa-circle-play"></i> Start Learning
                                             </button>
@@ -4780,8 +4813,8 @@
                                     <div class="subject-card card-gcp" onclick="switchProvider('gcp')">
                                         <div>
                                             <div class="subject-icon"><i class="fa-brands fa-google"></i></div>
-                                            <div class="subject-title">Google Cloud</div>
-                                            <div class="subject-desc">Learn Compute Engine, Cloud Storage, and IAM.</div>
+                                            <div class="subject-title">Python</div>
+                                            <div class="subject-desc">Understand Python syntax, data types, control flow, and programming logic</div>
                                             <button class="subject-start-btn" onclick="switchProvider('gcp')">
                                                 <i class="fa-regular fa-circle-play"></i> Start Learning
                                             </button>
@@ -4791,8 +4824,8 @@
                                     <div class="subject-card card-linux" onclick="switchProvider('linux')">
                                         <div>
                                             <div class="subject-icon"><i class="fa-brands fa-linux"></i></div>
-                                            <div class="subject-title">Linux Fundamentals</div>
-                                            <div class="subject-desc">Understand Linux commands, file systems, and permissions.</div>
+                                            <div class="subject-title">Linux</div>
+                                            <div class="subject-desc">Explore Linux commands, file systems, processes, and permission models</div>
                                             <button class="subject-start-btn" onclick="switchProvider('linux')">
                                                 <i class="fa-regular fa-circle-play"></i> Start Learning
                                             </button>
@@ -4803,7 +4836,7 @@
                                         <div>
                                             <div class="subject-icon"><i class="fa-solid fa-database"></i></div>
                                             <div class="subject-title">SQL</div>
-                                            <div class="subject-desc">Learn databases, queries, and performance optimization.</div>
+                                            <div class="subject-desc">Grasp relational database concepts, queries, schemas, and data relationships</div>
                                             <button class="subject-start-btn" onclick="switchProvider('sql')">
                                                 <i class="fa-regular fa-circle-play"></i> Start Learning
                                             </button>
@@ -4813,8 +4846,8 @@
                                     <div class="subject-card card-docker" onclick="switchProvider('docker')">
                                         <div>
                                             <div class="subject-icon"><i class="fa-brands fa-docker"></i></div>
-                                            <div class="subject-title">Docker</div>
-                                            <div class="subject-desc">Build, run, and manage containers efficiently.</div>
+                                            <div class="subject-title">Machine Learning</div>
+                                            <div class="subject-desc">Study machine learning fundamentals, model types, and learning paradigms</div>
                                             <button class="subject-start-btn" onclick="switchProvider('docker')">
                                                 <i class="fa-regular fa-circle-play"></i> Start Learning
                                             </button>
@@ -4824,8 +4857,8 @@
                                     <div class="subject-card card-devops" onclick="switchProvider('devops')">
                                         <div>
                                             <div class="subject-icon"><i class="fa-solid fa-gears"></i></div>
-                                            <div class="subject-title">DevOps Essentials</div>
-                                            <div class="subject-desc">Learn CI/CD pipelines, automation, and best practices.</div>
+                                            <div class="subject-title">AI</div>
+                                            <div class="subject-desc">Gain insight into artificial intelligence concepts, terminology, and applications</div>
                                             <button class="subject-start-btn" onclick="switchProvider('devops')">
                                                 <i class="fa-regular fa-circle-play"></i> Start Learning
                                             </button>
@@ -4835,8 +4868,8 @@
                                     <div class="subject-card card-backend" onclick="switchProvider('backend')">
                                         <div>
                                             <div class="subject-icon"><i class="fa-solid fa-server"></i></div>
-                                            <div class="subject-title">Backend Systems</div>
-                                            <div class="subject-desc">Understand APIs, servers, and backend architecture.</div>
+                                            <div class="subject-title">Backend</div>
+                                            <div class="subject-desc">Comprehend how backend systems function, including APIs, servers, and data flow</div>
                                             <button class="subject-start-btn" onclick="switchProvider('backend')">
                                                 <i class="fa-regular fa-circle-play"></i> Start Learning
                                             </button>
@@ -5116,10 +5149,25 @@
                         button.textContent = 'Login';
                         button.classList.remove('secondary');
                         button.onclick = () => openAuthModal('login');
-                        if (greeting) greeting.style.display = 'none';
+                        if (greeting) {
+                            greeting.textContent = 'Hi, Guest';
+                            greeting.style.display = 'inline-flex';
+                        }
                     }
                     const activeview = document.querySelector('.view-section:not(.hidden)');
                     const activeid = activeview?.id?.replace('view-', '') || 'home';
+                    const authWrap = document.getElementById('auth-button-wrap');
+                    const homeView = document.getElementById('view-home');
+                    const mainContent = document.querySelector('.main-content');
+                    if (activeid === 'home') {
+                        if (authWrap && homeView && authWrap.parentElement !== homeView) {
+                            homeView.insertBefore(authWrap, homeView.firstChild);
+                        }
+                    } else {
+                        if (authWrap && mainContent && authWrap.parentElement !== mainContent) {
+                            mainContent.insertBefore(authWrap, mainContent.firstChild);
+                        }
+                    }
                     updateAuthControls(activeid);
                 }
                 window.accessState = AccessState;
@@ -5702,9 +5750,7 @@
                         const sectiontitle = `section ${sectionnumber}: ${section.title}`;
                         const sectionid = `section-${courseid}-${sidx}`;
                         const sectionlocked = !isunlocked && (iscourselocked || Boolean(section.is_locked));
-                        const sectionlockicon = sectionlocked
-                            ? '<span class="chapter-lock" title="locked"><i data-lucide="lock"></i></span>'
-                            : '';
+                        const sectionlockicon = '';
 
                         // section header with collapse toggle
                         chapterhtml += `
@@ -6912,6 +6958,19 @@
 
                     if (provider === 'my-learnings') {
                         renderMyLearningsView();
+                    }
+
+                    const authWrap = document.getElementById('auth-button-wrap');
+                    const homeView = document.getElementById('view-home');
+                    const mainContent = document.querySelector('.main-content');
+                    if (provider === 'home') {
+                        if (authWrap && homeView && authWrap.parentElement !== homeView) {
+                            homeView.insertBefore(authWrap, homeView.firstChild);
+                        }
+                    } else {
+                        if (authWrap && mainContent && authWrap.parentElement !== mainContent) {
+                            mainContent.insertBefore(authWrap, mainContent.firstChild);
+                        }
                     }
 
                     // update footer with dynamic count
