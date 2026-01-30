@@ -3920,15 +3920,17 @@
         }
 
         .report-btn {
-            background: #fee2e2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
+            background: #ffffff;
+            color: #374151;
+            border: 1px solid #cbd5e1;
             font-size: 12px;
             padding: 6px 12px;
         }
 
         .report-btn:hover {
-            background: #fecaca;
+            background: #f3f4f6;
+            color: var(--text-primary);
+            border-color: #9ca3af;
         }
 
         .report-btn.reported {
@@ -4569,7 +4571,7 @@
                                 <i data-lucide="home"></i> <span>Console Home</span>
                             </li>
                             <li class="sidebar-item" id="nav-my-learnings" onclick="switchProvider('my-learnings')">
-                                <i data-lucide="bookmark"></i> <span>My Learnings</span>
+                                <i data-lucide="bookmark"></i> <span>My Bookmarks</span>
                             </li>
                         </ul>
 
@@ -6241,7 +6243,7 @@
                 async function togglebookmark(event, courseid) {
                     if (event) event.stopPropagation();
                     if (!(AccessState.isLoggedIn || AccessState.authToken)) {
-                        showBookmarkToast(courseid, 'Please log in to bookmark content.');
+                        showBookmarkToast(courseid, 'Please log in to save bookmarks.');
                         return;
                     }
 
@@ -6258,7 +6260,7 @@
                         }
                         updateBookmarkButtons();
                         if (result.bookmarked) {
-                            showBookmarkToast(courseid, 'Added to My Learnings');
+                            showBookmarkToast(courseid, 'Added to My Bookmarks');
                         }
                         await refreshBookmarks();
                     } catch (error) {
@@ -6296,10 +6298,10 @@
                         container.innerHTML = `
                             <div class="course-header">
                                 <div class="course-logo"><i data-lucide="bookmark"></i></div>
-                                <div class="course-title">My Learnings</div>
+                                <div class="course-title">My Bookmarks</div>
                             </div>
                             <div style="padding: 40px; text-align: center; color: #666;">
-                                <p>please login to view your bookmarks.</p>
+                                <p>Please log in to view your bookmarks.</p>
                             </div>
                         `;
                         if (window.lucide) lucide.createIcons();
@@ -6313,10 +6315,10 @@
                         container.innerHTML = `
                             <div class="course-header">
                                 <div class="course-logo"><i data-lucide="bookmark"></i></div>
-                                <div class="course-title">My Learnings</div>
+                                <div class="course-title">My Bookmarks</div>
                             </div>
                             <div style="padding: 40px; text-align: center; color: #666;">
-                                <p>No bookmarks yet. Tap the bookmark icon to save a simulation.</p>
+                                <p>No bookmarks yet. Tap Bookmark to save a simulation.</p>
                             </div>
                         `;
                         if (window.lucide) lucide.createIcons();
@@ -6381,7 +6383,7 @@
                     container.innerHTML = `
                         <div class="course-header">
                             <div class="course-logo"><i data-lucide="bookmark"></i></div>
-                            <div class="course-title">My Learnings</div>
+                            <div class="course-title">My Bookmarks</div>
                         </div>
                         <div class="course-container">
                             <div class="chapter-sidebar" id="chapter-sidebar-my-learnings">
@@ -6425,7 +6427,7 @@
                                                 <i data-lucide="bookmark" width="14"></i>
                                                 <span>Bookmark</span>
                                             </button>
-                                            <span class="bookmark-toast" id="bookmark-toast-my-learnings">Added to My Learnings</span>
+                                            <span class="bookmark-toast" id="bookmark-toast-my-learnings">Added to My Bookmarks</span>
                                         </div>
                                         <button class="action-btn report-btn" id="report-button-my-learnings" onclick="handlereportclick('my-learnings')" ${(AccessState.isLoggedIn || AccessState.authToken) ? '' : 'style="display:none;"'}>
                                             <i data-lucide="flag" width="14"></i>
