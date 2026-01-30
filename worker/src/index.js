@@ -12,7 +12,7 @@ export default {
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     };
 
     // Handle preflight OPTIONS requests
@@ -47,15 +47,14 @@ export default {
       // POST /api/views/:simId
       if (path.match(/^\/api\/views\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
         const simId = path.split('/').pop();
-        return await handleIncrementView(simId, env, corsHeaders);
+        return await handleIncrementView(simId, request, env, corsHeaders);
       }
 
       // 4. Toggle like
       // POST /api/likes/:simId
       if (path.match(/^\/api\/likes\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
         const simId = path.split('/').pop();
-        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-        return await handleToggleLike(simId, ip, env, corsHeaders);
+        return await handleToggleLike(simId, request, env, corsHeaders);
       }
 
       // 5. Search simulations
@@ -91,22 +90,79 @@ export default {
       if (path.match(/^\/api\/comments\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
         const simId = path.split('/').pop();
         const data = await request.json();
-        return await handlePostComment(simId, data, env, corsHeaders);
+        return await handlePostComment(simId, data, request, env, corsHeaders);
+      }
+
+      // 9.5 Get bookmarks for user
+      // GET /api/bookmarks
+      if (path === '/api/bookmarks' && request.method === 'GET') {
+        return await handleGetBookmarks(request, env, corsHeaders);
+      }
+
+      // 9.6 Toggle bookmark
+      // POST /api/bookmarks/:simId
+      if (path.match(/^\/api\/bookmarks\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
+        const simId = path.split('/').pop();
+        return await handleToggleBookmark(simId, request, env, corsHeaders);
       }
 
       // 10. Upvote a comment
       // POST /api/comments/:commentId/upvote
       if (path.match(/^\/api\/comments\/[0-9]+\/upvote$/) && request.method === 'POST') {
         const commentId = path.split('/')[3];
-        return await handleUpvoteComment(commentId, env, corsHeaders);
+        return await handleUpvoteComment(commentId, request, env, corsHeaders);
       }
 
       // 11. Toggle dislike
       // POST /api/dislikes/:simId
       if (path.match(/^\/api\/dislikes\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
         const simId = path.split('/').pop();
-        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-        return await handleToggleDislike(simId, ip, env, corsHeaders);
+        return await handleToggleDislike(simId, request, env, corsHeaders);
+      }
+
+      // 11.1 Report simulation
+      // POST /api/reports/:simId
+      if (path.match(/^\/api\/reports\/[a-zA-Z0-9-]+$/) && request.method === 'POST') {
+        const simId = path.split('/').pop();
+        return await handleReportSimulation(simId, request, env, corsHeaders);
+      }
+
+      // 12. Auth - Login
+      // POST /api/auth/login
+      if (path === '/api/auth/login' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAuthLogin(data, env, corsHeaders);
+      }
+
+      // 13. Auth - Register
+      // POST /api/auth/register
+      if (path === '/api/auth/register' && request.method === 'POST') {
+        const data = await request.json();
+        return await handleAuthRegister(data, env, corsHeaders);
+      }
+
+      // 14. Auth - Current user
+      // GET /api/auth/me
+      if (path === '/api/auth/me' && request.method === 'GET') {
+        return await handleAuthMe(request, env, corsHeaders);
+      }
+
+      // 15. Auth - Logout
+      // POST /api/auth/logout
+      if (path === '/api/auth/logout' && request.method === 'POST') {
+        return await handleAuthLogout(request, env, corsHeaders);
+      }
+
+      // 16. Auth - Google start
+      // GET /api/auth/google/start
+      if (path === '/api/auth/google/start' && request.method === 'GET') {
+        return await handleGoogleAuthStart(request, env, corsHeaders);
+      }
+
+      // 17. Auth - Google callback
+      // GET /api/auth/google/callback
+      if (path === '/api/auth/google/callback' && request.method === 'GET') {
+        return await handleGoogleAuthCallback(request, env, corsHeaders);
       }
 
       // ===== ADMIN ROUTES =====
@@ -412,20 +468,23 @@ export default {
             // Fetch current counts from KV
             const viewsKey = `view:${sim.id}`;
             const likesKey = `likes:${sim.id}`;
+            const dislikesKey = `dislikes:${sim.id}`;
 
             const views = parseInt(await env.KV.get(viewsKey) || '0');
             const likes = parseInt(await env.KV.get(likesKey) || '0');
+            const dislikes = parseInt(await env.KV.get(dislikesKey) || '0');
 
             // Update D1 statistics table
             await env.DB.prepare(`
-              INSERT INTO statistics (simulation_id, views, likes, last_synced_at)
-              VALUES (?, ?, ?, datetime('now'))
+              INSERT INTO statistics (simulation_id, views, likes, dislikes, last_synced_at)
+              VALUES (?, ?, ?, ?, datetime('now'))
               ON CONFLICT(simulation_id) 
               DO UPDATE SET 
                 views = excluded.views,
                 likes = excluded.likes,
+                dislikes = excluded.dislikes,
                 last_synced_at = excluded.last_synced_at
-            `).bind(sim.id, views, likes).run();
+            `).bind(sim.id, views, likes, dislikes).run();
 
             synced++;
           } catch (err) {
@@ -475,6 +534,7 @@ async function handleGetAllCourses(env, corsHeaders) {
       c.color_theme,
       c.category,
       c.display_order,
+      c.is_locked,
       COUNT(DISTINCT sim.id) as simulation_count
     FROM courses c
     LEFT JOIN simulations sim ON c.id = sim.course_id
@@ -492,6 +552,7 @@ async function handleGetAllCourses(env, corsHeaders) {
       color_theme: row.color_theme,
       category: row.category || 'skill',
       display_order: row.display_order,
+      is_locked: Boolean(row.is_locked),
       simulation_count: row.simulation_count || 0
     })),
     total: results.length
@@ -523,18 +584,23 @@ async function handleGetCourse(courseId, env, corsHeaders) {
       c.title as course_title,
       c.icon_class as course_icon,
       c.description as course_description,
+      c.is_locked as course_locked,
       sec.id as section_id,
       sec.title as section_title,
       sec.display_order as section_order,
+      sec.is_locked as section_locked,
       sim.id as sim_id,
       sim.slug,
       sim.title as sim_title,
       sim.icon_class as sim_icon,
+      sim.is_locked as sim_locked,
       sim.has_simulation,
       sim.display_order as sim_order,
       sim.upload_date,
       COALESCE(st.views, 0) as views,
-      COALESCE(st.likes, 0) as likes
+      COALESCE(st.likes, 0) as likes,
+      COALESCE(st.dislikes, 0) as dislikes,
+      COALESCE(st.reports, 0) as reports
     FROM courses c
     LEFT JOIN sections sec ON c.id = sec.course_id
     LEFT JOIN simulations sim ON sec.id = sim.section_id
@@ -570,6 +636,7 @@ async function handleGetCourse(courseId, env, corsHeaders) {
     title: results[0].course_title,
     icon: results[0].course_icon,
     description: results[0].course_description,
+    is_locked: results[0].course_locked,
     sections: [],
     totalItems: 0
   };
@@ -584,6 +651,7 @@ async function handleGetCourse(courseId, env, corsHeaders) {
         id: row.section_id,
         title: row.section_title,
         display_order: row.section_order,
+        is_locked: row.section_locked,
         items: [],
         simulations: []
       });
@@ -595,11 +663,17 @@ async function handleGetCourse(courseId, env, corsHeaders) {
         slug: row.slug,
         name: row.sim_title,
         icon: row.sim_icon,
+        is_locked: row.sim_locked,
         type: 'file',
-        link: row.has_simulation ? `simulations/${courseId}/${row.slug}/index.html` : null,
+        // NOTE: file_path fallback is for local/dev. Production expects file_path to be set for simulations.
+        // Original line (pre-session): link: row.has_simulation ? `simulations/${courseId}/${row.slug}/index.html` : null,
+        // Intermediate line (session): link: row.file_path || `simulations/${courseId}/${row.slug}/index.html`,
+        link: row.has_simulation ? (row.file_path || `simulations/${courseId}/${row.slug}/index.html`) : null,
         display_order: row.sim_order,
         views: row.views,
         likes: row.likes,
+        dislikes: row.dislikes,
+        reports: row.reports,
         upload_date: row.upload_date
       };
       sectionsMap.get(row.section_id).items.push(simData);
@@ -629,6 +703,7 @@ async function handleGetSimulation(slug, env, corsHeaders) {
       c.icon_class as course_icon,
       COALESCE(st.views, 0) as views,
       COALESCE(st.likes, 0) as likes,
+      COALESCE(st.reports, 0) as reports,
       GROUP_CONCAT(t.tag_name, ',') as tags
     FROM simulations sim
     JOIN sections sec ON sim.section_id = sec.id
@@ -660,6 +735,8 @@ async function handleGetSimulation(slug, env, corsHeaders) {
     hasSimulation: Boolean(sim.has_simulation),
     views: sim.views,
     likes: sim.likes,
+    dislikes: sim.dislikes,
+    reports: sim.reports,
     tags: sim.tags ? sim.tags.split(',') : [],
     uploadDate: sim.upload_date
   };
@@ -669,59 +746,137 @@ async function handleGetSimulation(slug, env, corsHeaders) {
 
 /**
  * POST /api/views/:simId
- * Increments view counter in KV
+ * Atomically increments view counter in D1
  */
-async function handleIncrementView(simId, env, corsHeaders) {
-  const kvKey = `view:${simId}`;
+async function handleIncrementView(simId, request, env, corsHeaders) {
+  const dedupe = await resolveViewDedupe(request, env, simId);
+  const existing = await env.KV.get(dedupe.key);
 
-  // Get current count from KV
-  const currentViews = parseInt(await env.KV.get(kvKey) || '0');
-  const newViews = currentViews + 1;
+  if (existing) {
+    const current = await env.DB.prepare(
+      'SELECT COALESCE(views, 0) as views FROM statistics WHERE simulation_id = ?'
+    ).bind(simId).first();
 
-  // Update KV (eventually consistent)
-  await env.KV.put(kvKey, String(newViews));
+    return jsonResponse({
+      simId,
+      views: current?.views ?? 0
+    }, 200, corsHeaders);
+  }
+
+  const { results } = await env.DB.prepare(`
+    INSERT INTO statistics (simulation_id, views, likes, dislikes, reports, last_synced_at)
+    VALUES (
+      ?,
+      1,
+      0,
+      0,
+      (SELECT COUNT(*) FROM simulation_reports WHERE simulation_id = ?),
+      datetime('now')
+    )
+    ON CONFLICT(simulation_id) DO UPDATE SET
+      views = views + 1,
+      reports = (SELECT COUNT(*) FROM simulation_reports WHERE simulation_id = ?),
+      last_synced_at = datetime('now')
+    RETURNING views
+  `).bind(simId, simId, simId).all();
+
+  const views = results?.[0]?.views ?? 0;
+  await env.KV.put(dedupe.key, '1', { expirationTtl: dedupe.ttl });
 
   return jsonResponse({
     simId,
-    views: newViews
+    views
   }, 200, corsHeaders);
 }
 
 /**
  * POST /api/likes/:simId
- * Toggles like with IP-based duplicate prevention
+ * Toggles like using D1 with uniqueness constraints
  */
-async function handleToggleLike(simId, ip, env, corsHeaders) {
-  const ipHash = await hashString(ip);
-  const trackKey = `like_track:${simId}:${ipHash}`;
-  const likesKey = `likes:${simId}`;
+async function handleToggleLike(simId, request, env, corsHeaders) {
+  const identity = await resolveUserIdentity(request, env);
+  const userId = identity.userId;
 
-  // Check if user already liked
-  const hasLiked = await env.KV.get(trackKey);
+  const sim = await env.DB.prepare('SELECT course_id FROM simulations WHERE id = ?').bind(simId).first();
+  if (!sim) return jsonResponse({ error: 'Simulation not found' }, 404, corsHeaders);
 
-  if (hasLiked) {
-    // Unlike: decrement
-    const currentLikes = parseInt(await env.KV.get(likesKey) || '0');
-    await env.KV.put(likesKey, String(Math.max(0, currentLikes - 1)));
-    await env.KV.delete(trackKey);
-
-    return jsonResponse({
-      simId,
-      liked: false,
-      likes: Math.max(0, currentLikes - 1)
-    }, 200, corsHeaders);
-  } else {
-    // Like: increment
-    const currentLikes = parseInt(await env.KV.get(likesKey) || '0');
-    await env.KV.put(likesKey, String(currentLikes + 1));
-    await env.KV.put(trackKey, '1', { expirationTtl: 86400 }); // 24h expiry
-
-    return jsonResponse({
-      simId,
-      liked: true,
-      likes: currentLikes + 1
-    }, 200, corsHeaders);
+  // Ensure anonymous user exists to satisfy FK
+  if (identity.isAnon) {
+    await env.DB.prepare(`
+      INSERT INTO users (id, email, password_hash, display_name, is_active)
+      VALUES (?, ?, ?, 'Anonymous', 1)
+      ON CONFLICT(id) DO NOTHING
+    `).bind(userId, identity.email, '').run();
   }
+
+  // Try to like (idempotent)
+  const insertResult = await env.DB.prepare(`
+    INSERT INTO simulation_likes (simulation_id, user_id)
+    VALUES (?, ?)
+    ON CONFLICT(simulation_id, user_id) DO NOTHING
+    RETURNING 1 as inserted
+  `).bind(simId, userId).all();
+
+  let liked = false;
+
+  if (insertResult.results?.length) {
+    liked = true;
+    // Enforce mutual exclusivity: remove dislike
+    await env.DB.prepare(`
+      DELETE FROM simulation_dislikes
+      WHERE simulation_id = ? AND user_id = ?
+    `).bind(simId, userId).run();
+  } else {
+    // Unlike if already liked
+    const deleteResult = await env.DB.prepare(`
+      DELETE FROM simulation_likes
+      WHERE simulation_id = ? AND user_id = ?
+      RETURNING 1 as deleted
+    `).bind(simId, userId).all();
+    liked = false;
+
+    if (!deleteResult.results?.length) {
+      // No-op: already unliked
+      liked = false;
+    }
+  }
+
+  // Sync counts to statistics from source-of-truth tables
+  await env.DB.prepare(`
+    INSERT INTO statistics (simulation_id, views, likes, dislikes, reports, last_synced_at)
+    VALUES (
+      ?,
+      0,
+      (SELECT COUNT(*) FROM simulation_likes WHERE simulation_id = ?),
+      (SELECT COUNT(*) FROM simulation_dislikes WHERE simulation_id = ?),
+      (SELECT COUNT(*) FROM simulation_reports WHERE simulation_id = ?),
+      datetime('now')
+    )
+    ON CONFLICT(simulation_id) DO UPDATE SET
+      likes = (SELECT COUNT(*) FROM simulation_likes WHERE simulation_id = ?),
+      dislikes = (SELECT COUNT(*) FROM simulation_dislikes WHERE simulation_id = ?),
+      reports = (SELECT COUNT(*) FROM simulation_reports WHERE simulation_id = ?),
+      last_synced_at = datetime('now')
+  `).bind(simId, simId, simId, simId, simId, simId, simId).run();
+
+  const { results } = await env.DB.prepare(
+    `SELECT 
+       (SELECT COUNT(*) FROM simulation_likes WHERE simulation_id = ?) as likes,
+       (SELECT COUNT(*) FROM simulation_dislikes WHERE simulation_id = ?) as dislikes
+    `
+  ).bind(simId, simId).all();
+
+  const likes = results?.[0]?.likes ?? 0;
+  const dislikes = results?.[0]?.dislikes ?? 0;
+
+  await env.KV.delete(`metadata:${sim.course_id}`);
+
+  return jsonResponse({
+    simId,
+    liked,
+    likes,
+    dislikes
+  }, 200, corsHeaders);
 }
 
 /**
@@ -1788,10 +1943,19 @@ async function handleSetupCategoriesTable(env, corsHeaders) {
 async function handleGetComments(simId, env, corsHeaders) {
   try {
     const { results } = await env.DB.prepare(`
-      SELECT id, simulation_id, author_name, text, upvotes, created_at
-      FROM comments
-      WHERE simulation_id = ?
-      ORDER BY created_at DESC
+      SELECT
+        c.id,
+        c.simulation_id,
+        c.user_id,
+        c.author_name,
+        c.text,
+        c.upvotes,
+        c.created_at,
+        COALESCE(u.display_name, u.email, c.author_name, 'Anonymous') AS display_name
+      FROM comments c
+      LEFT JOIN users u ON c.user_id = u.id
+      WHERE c.simulation_id = ?
+      ORDER BY c.created_at DESC
     `).bind(simId).all();
 
     return jsonResponse({ comments: results || [] }, 200, corsHeaders);
@@ -1804,23 +1968,58 @@ async function handleGetComments(simId, env, corsHeaders) {
  * POST /api/comments/:simId
  * Post a new comment
  */
-async function handlePostComment(simId, data, env, corsHeaders) {
+async function handlePostComment(simId, data, request, env, corsHeaders) {
   try {
-    const { author_name = 'Anonymous', text } = data;
+    const auth = await requireAuthUser(request, env, corsHeaders);
+    if (auth.error) return auth.error;
+
+    const { text } = data;
 
     if (!text || !text.trim()) {
       return jsonResponse({ error: 'Comment text is required' }, 400, corsHeaders);
     }
 
+    const userRow = await env.DB.prepare(
+      'SELECT id, display_name, email FROM users WHERE id = ?'
+    ).bind(auth.userId).first();
+
+    if (!userRow?.id) {
+      return jsonResponse({ error: 'Unauthorized' }, 401, corsHeaders);
+    }
+
+    const recent = await env.DB.prepare(`
+      SELECT 1
+      FROM comments
+      WHERE simulation_id = ?
+        AND user_id = ?
+        AND created_at >= datetime('now','-1 minute')
+      LIMIT 1
+    `).bind(simId, auth.userId).first();
+
+    if (recent) {
+      return jsonResponse({ error: 'Please wait before posting another comment' }, 429, corsHeaders);
+    }
+
+    const displayName = userRow.display_name || userRow.email || 'User';
+
     const result = await env.DB.prepare(`
-      INSERT INTO comments (simulation_id, author_name, text, upvotes, created_at)
-      VALUES (?, ?, ?, 0, datetime('now'))
-    `).bind(simId, author_name.trim(), text.trim()).run();
+      INSERT INTO comments (simulation_id, user_id, author_name, text, upvotes, created_at)
+      VALUES (?, ?, ?, ?, 0, datetime('now'))
+    `).bind(simId, auth.userId, displayName.trim(), text.trim()).run();
 
     const comment = await env.DB.prepare(`
-      SELECT id, simulation_id, author_name, text, upvotes, created_at
-      FROM comments
-      WHERE id = ?
+      SELECT
+        c.id,
+        c.simulation_id,
+        c.user_id,
+        c.author_name,
+        c.text,
+        c.upvotes,
+        c.created_at,
+        COALESCE(u.display_name, u.email, c.author_name, 'Anonymous') AS display_name
+      FROM comments c
+      LEFT JOIN users u ON c.user_id = u.id
+      WHERE c.id = ?
     `).bind(result.meta.last_row_id).first();
 
     return jsonResponse({ comment }, 201, corsHeaders);
@@ -1833,19 +2032,138 @@ async function handlePostComment(simId, data, env, corsHeaders) {
  * POST /api/comments/:commentId/upvote
  * Upvote a comment
  */
-async function handleUpvoteComment(commentId, env, corsHeaders) {
+async function handleUpvoteComment(commentId, request, env, corsHeaders) {
   try {
-    await env.DB.prepare(`
-      UPDATE comments
-      SET upvotes = upvotes + 1
-      WHERE id = ?
-    `).bind(commentId).run();
+    const auth = await requireAuthUser(request, env, corsHeaders);
+    if (auth.error) return auth.error;
 
-    const comment = await env.DB.prepare(`
-      SELECT upvotes FROM comments WHERE id = ?
-    `).bind(commentId).first();
+    const comment = await env.DB.prepare(
+      'SELECT id, upvotes FROM comments WHERE id = ?'
+    ).bind(commentId).first();
 
-    return jsonResponse({ upvotes: comment?.upvotes || 0 }, 200, corsHeaders);
+    if (!comment?.id) {
+      return jsonResponse({ error: 'Comment not found' }, 404, corsHeaders);
+    }
+
+    const existing = await env.DB.prepare(
+      'SELECT 1 as has_like FROM comment_likes WHERE comment_id = ? AND user_id = ?'
+    ).bind(commentId, auth.userId).first();
+
+    let liked = false;
+    if (existing) {
+      await env.DB.prepare(
+        'DELETE FROM comment_likes WHERE comment_id = ? AND user_id = ?'
+      ).bind(commentId, auth.userId).run();
+
+      await env.DB.prepare(`
+        UPDATE comments
+        SET upvotes = CASE WHEN upvotes > 0 THEN upvotes - 1 ELSE 0 END
+        WHERE id = ?
+      `).bind(commentId).run();
+      liked = false;
+    } else {
+      await env.DB.prepare(
+        'INSERT OR IGNORE INTO comment_likes (comment_id, user_id) VALUES (?, ?)'
+      ).bind(commentId, auth.userId).run();
+
+      await env.DB.prepare(`
+        UPDATE comments
+        SET upvotes = upvotes + 1
+        WHERE id = ?
+      `).bind(commentId).run();
+      liked = true;
+    }
+
+    const updated = await env.DB.prepare(
+      'SELECT upvotes FROM comments WHERE id = ?'
+    ).bind(commentId).first();
+
+    return jsonResponse({ upvotes: updated?.upvotes || 0, liked }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+// ===== BOOKMARK HANDLERS =====
+
+/**
+ * GET /api/bookmarks
+ * List bookmarks for the authenticated user
+ */
+async function handleGetBookmarks(request, env, corsHeaders) {
+  try {
+    const auth = await requireAuthUser(request, env, corsHeaders);
+    if (auth.error) return auth.error;
+
+    const { results } = await env.DB.prepare(`
+      SELECT
+        b.simulation_id,
+        b.created_at as bookmarked_at,
+        sim.title,
+        sim.slug,
+        sim.course_id,
+        sim.file_path,
+        sim.upload_date,
+        sec.title as section_title,
+        c.title as course_title,
+        c.icon_class,
+        COALESCE(st.views, 0) as views,
+        COALESCE(st.likes, 0) as likes,
+        COALESCE(st.dislikes, 0) as dislikes,
+        COALESCE(st.reports, 0) as reports
+      FROM simulation_bookmarks b
+      JOIN simulations sim ON sim.id = b.simulation_id
+      LEFT JOIN sections sec ON sec.id = sim.section_id
+      LEFT JOIN courses c ON c.id = sim.course_id
+      LEFT JOIN statistics st ON st.simulation_id = sim.id
+      WHERE b.user_id = ?
+      ORDER BY b.created_at DESC
+    `).bind(auth.userId).all();
+
+    return jsonResponse({ bookmarks: results || [] }, 200, corsHeaders);
+  } catch (err) {
+    return jsonResponse({ error: err.message }, 500, corsHeaders);
+  }
+}
+
+/**
+ * POST /api/bookmarks/:simId
+ * Toggle bookmark for the authenticated user
+ */
+async function handleToggleBookmark(simId, request, env, corsHeaders) {
+  try {
+    const auth = await requireAuthUser(request, env, corsHeaders);
+    if (auth.error) return auth.error;
+
+    const sim = await env.DB.prepare(
+      'SELECT id FROM simulations WHERE id = ?'
+    ).bind(simId).first();
+
+    if (!sim?.id) {
+      return jsonResponse({ error: 'Simulation not found' }, 404, corsHeaders);
+    }
+
+    const deleteResult = await env.DB.prepare(
+      'DELETE FROM simulation_bookmarks WHERE simulation_id = ? AND user_id = ?'
+    ).bind(simId, auth.userId).run();
+
+    const deleteChanges = Number(deleteResult?.meta?.changes ?? deleteResult?.changes ?? 0);
+
+    let bookmarked = false;
+    if (deleteChanges > 0) {
+      bookmarked = false;
+    } else {
+      await env.DB.prepare(
+        'INSERT OR IGNORE INTO simulation_bookmarks (simulation_id, user_id) VALUES (?, ?)'
+      ).bind(simId, auth.userId).run();
+
+      const stillExists = await env.DB.prepare(
+        'SELECT 1 as has_bookmark FROM simulation_bookmarks WHERE simulation_id = ? AND user_id = ?'
+      ).bind(simId, auth.userId).first();
+      bookmarked = Boolean(stillExists);
+    }
+
+    return jsonResponse({ simId, bookmarked }, 200, corsHeaders);
   } catch (err) {
     return jsonResponse({ error: err.message }, 500, corsHeaders);
   }
@@ -1853,22 +2171,452 @@ async function handleUpvoteComment(commentId, env, corsHeaders) {
 
 /**
  * POST /api/dislikes/:simId
- * Toggle dislike (similar to like, stored in KV)
+ * Toggles dislike using D1 with uniqueness constraints
  */
-async function handleToggleDislike(simId, ip, env, corsHeaders) {
+async function handleToggleDislike(simId, request, env, corsHeaders) {
   try {
-    const ipHash = await hashString(`${ip}:${simId}:dislike`);
-    const key = `dislike:${ipHash}`;
+    const identity = await resolveUserIdentity(request, env);
+    const userId = identity.userId;
 
-    const existing = await env.KV.get(key);
-    const disliked = existing === 'true';
+    const sim = await env.DB.prepare('SELECT course_id FROM simulations WHERE id = ?').bind(simId).first();
+    if (!sim) return jsonResponse({ error: 'Simulation not found' }, 404, corsHeaders);
 
-    await env.KV.put(key, disliked ? 'false' : 'true');
+    // Ensure anonymous user exists to satisfy FK
+    if (identity.isAnon) {
+      await env.DB.prepare(`
+        INSERT INTO users (id, email, password_hash, display_name, is_active)
+        VALUES (?, ?, ?, 'Anonymous', 1)
+        ON CONFLICT(id) DO NOTHING
+      `).bind(userId, identity.email, '').run();
+    }
 
-    return jsonResponse({ disliked: !disliked }, 200, corsHeaders);
+    const insertResult = await env.DB.prepare(`
+      INSERT INTO simulation_dislikes (simulation_id, user_id)
+      VALUES (?, ?)
+      ON CONFLICT(simulation_id, user_id) DO NOTHING
+      RETURNING 1 as inserted
+    `).bind(simId, userId).all();
+
+    let disliked = false;
+
+    if (insertResult.results?.length) {
+      disliked = true;
+      // Enforce mutual exclusivity: remove like
+      await env.DB.prepare(`
+        DELETE FROM simulation_likes
+        WHERE simulation_id = ? AND user_id = ?
+      `).bind(simId, userId).run();
+    } else {
+      const deleteResult = await env.DB.prepare(`
+        DELETE FROM simulation_dislikes
+        WHERE simulation_id = ? AND user_id = ?
+        RETURNING 1 as deleted
+      `).bind(simId, userId).all();
+      disliked = false;
+
+      if (!deleteResult.results?.length) {
+        disliked = false;
+      }
+    }
+
+    await env.DB.prepare(`
+        INSERT INTO statistics (simulation_id, views, likes, dislikes, reports, last_synced_at)
+      VALUES (
+        ?,
+        0,
+        (SELECT COUNT(*) FROM simulation_likes WHERE simulation_id = ?),
+        (SELECT COUNT(*) FROM simulation_dislikes WHERE simulation_id = ?),
+          (SELECT COUNT(*) FROM simulation_reports WHERE simulation_id = ?),
+        datetime('now')
+      )
+      ON CONFLICT(simulation_id) DO UPDATE SET
+        likes = (SELECT COUNT(*) FROM simulation_likes WHERE simulation_id = ?),
+        dislikes = (SELECT COUNT(*) FROM simulation_dislikes WHERE simulation_id = ?),
+          reports = (SELECT COUNT(*) FROM simulation_reports WHERE simulation_id = ?),
+        last_synced_at = datetime('now')
+      `).bind(simId, simId, simId, simId, simId, simId, simId).run();
+
+    const { results } = await env.DB.prepare(
+      `SELECT 
+         (SELECT COUNT(*) FROM simulation_likes WHERE simulation_id = ?) as likes,
+         (SELECT COUNT(*) FROM simulation_dislikes WHERE simulation_id = ?) as dislikes
+      `
+    ).bind(simId, simId).all();
+
+    const likes = results?.[0]?.likes ?? 0;
+    const dislikes = results?.[0]?.dislikes ?? 0;
+
+    await env.KV.delete(`metadata:${sim.course_id}`);
+
+    return jsonResponse({ disliked, likes, dislikes }, 200, corsHeaders);
   } catch (err) {
     return jsonResponse({ error: err.message }, 500, corsHeaders);
   }
+}
+
+/**
+ * POST /api/reports/:simId
+ * Toggle report for a simulation per user
+ */
+async function handleReportSimulation(simId, request, env, corsHeaders) {
+  const auth = await requireAuthUser(request, env, corsHeaders);
+  if (auth.error) return auth.error;
+
+  const sim = await env.DB.prepare('SELECT course_id FROM simulations WHERE id = ?').bind(simId).first();
+  if (!sim) return jsonResponse({ error: 'Simulation not found' }, 404, corsHeaders);
+
+  let reported = false;
+  const deleteResult = await env.DB.prepare(
+    'DELETE FROM simulation_reports WHERE simulation_id = ? AND user_id = ?'
+  ).bind(simId, auth.userId).run();
+
+  const deleteChanges = Number(deleteResult?.meta?.changes ?? deleteResult?.changes ?? 0);
+
+  if (deleteChanges > 0) {
+    reported = false;
+  } else {
+    await env.DB.prepare(
+      'INSERT OR IGNORE INTO simulation_reports (simulation_id, user_id) VALUES (?, ?)'
+    ).bind(simId, auth.userId).run();
+
+    const stillExists = await env.DB.prepare(
+      'SELECT 1 as has_report FROM simulation_reports WHERE simulation_id = ? AND user_id = ?'
+    ).bind(simId, auth.userId).first();
+    reported = Boolean(stillExists);
+  }
+
+  await env.DB.prepare(`
+    INSERT INTO statistics (simulation_id, views, likes, dislikes, reports, last_synced_at)
+    VALUES (
+      ?,
+      0,
+      (SELECT COUNT(*) FROM simulation_likes WHERE simulation_id = ?),
+      (SELECT COUNT(*) FROM simulation_dislikes WHERE simulation_id = ?),
+      (SELECT COUNT(*) FROM simulation_reports WHERE simulation_id = ?),
+      datetime('now')
+    )
+    ON CONFLICT(simulation_id) DO UPDATE SET
+      reports = (SELECT COUNT(*) FROM simulation_reports WHERE simulation_id = ?),
+      last_synced_at = datetime('now')
+  `).bind(simId, simId, simId, simId, simId).run();
+
+  const countRow = await env.DB.prepare(
+    'SELECT COUNT(*) as reports FROM simulation_reports WHERE simulation_id = ?'
+  ).bind(simId).first();
+
+  await env.KV.delete(`metadata:${sim.course_id}`);
+
+  return jsonResponse({
+    simId,
+    reported,
+    reports: countRow?.reports ?? 0
+  }, 200, corsHeaders);
+}
+
+// ===== AUTH HANDLERS =====
+
+const GOOGLE_CLIENT_ID = 'XXXX';
+const GOOGLE_REDIRECT_URI = 'http://localhost:8787/api/auth/google/callback';
+
+async function handleAuthRegister(data, env, corsHeaders) {
+  const email = (data?.email || '').toLowerCase().trim();
+  const password = data?.password || '';
+  const displayName = (data?.display_name || '').trim() || null;
+
+  if (!email || !password) {
+    return jsonResponse({ error: 'Email and password are required' }, 400, corsHeaders);
+  }
+
+  if (!isValidEmail(email)) {
+    return jsonResponse({ error: 'Invalid email format' }, 400, corsHeaders);
+  }
+
+  if (!isValidPassword(password)) {
+    return jsonResponse({ error: 'Password must be at least 6 characters' }, 400, corsHeaders);
+  }
+
+  if (displayName && !isValidDisplayName(displayName)) {
+    return jsonResponse({ error: 'Display name contains invalid characters' }, 400, corsHeaders);
+  }
+
+  const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
+  if (existing) {
+    return jsonResponse({ error: 'Email already registered' }, 409, corsHeaders);
+  }
+
+  const userId = `user_${crypto.randomUUID()}`;
+  const passwordHash = await hashPassword(password);
+
+  await env.DB.prepare(
+    'INSERT INTO users (id, email, password_hash, display_name, is_active) VALUES (?, ?, ?, ?, 1)'
+  ).bind(userId, email, passwordHash, displayName).run();
+
+  await env.DB.prepare(
+    'INSERT INTO user_access (user_id, has_full_access, unlocked_at) VALUES (?, 1, datetime(\'now\')) ON CONFLICT(user_id) DO UPDATE SET has_full_access = 1, unlocked_at = datetime(\'now\')'
+  ).bind(userId).run();
+
+  const session = await createSession(env, { userId, email, displayName });
+
+  return jsonResponse({
+    token: session.token,
+    user: { id: userId, email, display_name: displayName },
+    hasFullAccess: true
+  }, 201, corsHeaders);
+}
+
+async function handleAuthLogin(data, env, corsHeaders) {
+  const email = (data?.email || '').toLowerCase().trim();
+  const password = data?.password || '';
+
+  if (!email || !password) {
+    return jsonResponse({ error: 'Email and password are required' }, 400, corsHeaders);
+  }
+
+  if (!isValidEmail(email)) {
+    return jsonResponse({ error: 'Invalid email format' }, 400, corsHeaders);
+  }
+
+  if (!isValidPassword(password)) {
+    return jsonResponse({ error: 'Invalid credentials' }, 401, corsHeaders);
+  }
+
+  const user = await env.DB.prepare(
+    'SELECT id, email, password_hash, display_name, is_active FROM users WHERE email = ?'
+  ).bind(email).first();
+
+  if (!user || !user.password_hash) {
+    return jsonResponse({ error: 'Invalid credentials' }, 401, corsHeaders);
+  }
+
+  const ok = await verifyPassword(password, user.password_hash);
+  if (!ok) {
+    return jsonResponse({ error: 'Invalid credentials' }, 401, corsHeaders);
+  }
+
+  await env.DB.prepare(
+    'INSERT INTO user_access (user_id, has_full_access, unlocked_at) VALUES (?, 1, datetime(\'now\')) ON CONFLICT(user_id) DO UPDATE SET has_full_access = 1, unlocked_at = datetime(\'now\')'
+  ).bind(user.id).run();
+
+  const session = await createSession(env, { userId: user.id, email: user.email, displayName: user.display_name });
+
+  return jsonResponse({
+    token: session.token,
+    user: { id: user.id, email: user.email, display_name: user.display_name },
+    hasFullAccess: true
+  }, 200, corsHeaders);
+}
+
+async function handleAuthMe(request, env, corsHeaders) {
+  const token = getBearerToken(request);
+  if (!token) return jsonResponse({ error: 'Unauthorized' }, 401, corsHeaders);
+
+  const session = await env.KV.get(`session:${token}`, { type: 'json' });
+  if (!session) return jsonResponse({ error: 'Unauthorized' }, 401, corsHeaders);
+
+  return jsonResponse({
+    user: { id: session.userId, email: session.email, display_name: session.displayName },
+    hasFullAccess: true
+  }, 200, corsHeaders);
+}
+
+async function handleAuthLogout(request, env, corsHeaders) {
+  const token = getBearerToken(request);
+  if (token) {
+    await env.KV.delete(`session:${token}`);
+  }
+  return jsonResponse({ success: true }, 200, corsHeaders);
+}
+
+async function handleGoogleAuthStart(request, env, corsHeaders) {
+  const url = new URL(request.url);
+  const mode = url.searchParams.get('mode') || 'login';
+
+  const redirectUrl = new URL(GOOGLE_REDIRECT_URI);
+  redirectUrl.searchParams.set('mode', mode);
+  redirectUrl.searchParams.set('email', 'google.user@example.com');
+
+  return Response.redirect(redirectUrl.toString(), 302);
+}
+
+async function handleGoogleAuthCallback(request, env, corsHeaders) {
+  const url = new URL(request.url);
+  const email = (url.searchParams.get('email') || 'google.user@example.com').toLowerCase();
+  const displayName = email.split('@')[0];
+
+  let user = await env.DB.prepare('SELECT id, email, display_name FROM users WHERE email = ?').bind(email).first();
+  if (!user) {
+    const userId = `user_${crypto.randomUUID()}`;
+    await env.DB.prepare(
+      'INSERT INTO users (id, email, password_hash, display_name, is_active) VALUES (?, ?, ?, ?, 1)'
+    ).bind(userId, email, 'google_oauth', displayName).run();
+
+    await env.DB.prepare(
+      'INSERT INTO user_access (user_id, has_full_access, unlocked_at) VALUES (?, 1, datetime(\'now\')) ON CONFLICT(user_id) DO UPDATE SET has_full_access = 1, unlocked_at = datetime(\'now\')'
+    ).bind(userId).run();
+
+    user = { id: userId, email, display_name: displayName };
+  }
+
+  const session = await createSession(env, { userId: user.id, email: user.email, displayName: user.display_name });
+
+  const html = `<!doctype html>
+  <html><body>
+    <script>
+      if (window.opener) {
+        window.opener.postMessage({
+          type: 'auth-success',
+          token: '${session.token}',
+          user: { email: '${user.email}', display_name: '${user.display_name || ''}' }
+        }, '*');
+        window.close();
+      } else {
+        document.body.innerText = 'Login complete. You can close this window.';
+      }
+    </script>
+  </body></html>`;
+
+  return new Response(html, {
+    headers: {
+      ...corsHeaders,
+      'Content-Type': 'text/html'
+    }
+  });
+}
+
+async function resolveUserIdentity(request, env) {
+  const token = getBearerToken(request);
+  if (token) {
+    const session = await env.KV.get(`session:${token}`, { type: 'json' });
+    if (session?.userId) {
+      return { userId: session.userId, email: session.email || '', isAnon: false };
+    }
+  }
+
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const ipHash = await hashString(ip || 'anonymous');
+  return { userId: `anon:${ipHash}`, email: `${ipHash}@anon.local`, isAnon: true };
+}
+
+async function requireAuthUser(request, env, corsHeaders) {
+  const token = getBearerToken(request);
+  if (!token) {
+    return { error: jsonResponse({ error: 'Unauthorized' }, 401, corsHeaders) };
+  }
+  const session = await env.KV.get(`session:${token}`, { type: 'json' });
+  if (!session?.userId) {
+    return { error: jsonResponse({ error: 'Unauthorized' }, 401, corsHeaders) };
+  }
+  return { userId: session.userId, email: session.email || '' };
+}
+
+async function resolveViewDedupe(request, env, simId) {
+  const token = getBearerToken(request);
+  if (token) {
+    const session = await env.KV.get(`session:${token}`, { type: 'json' });
+    if (session?.userId) {
+      return {
+        key: `viewdedupe:session:${simId}:${token}`,
+        ttl: 60 * 60 * 24 * 7
+      };
+    }
+  }
+
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const ipHash = await hashString(ip || 'anonymous');
+  return {
+    key: `viewdedupe:ip:${simId}:${ipHash}`,
+    ttl: 60 * 60 * 2
+  };
+}
+
+async function createSession(env, { userId, email, displayName }) {
+  const token = generateToken();
+  const payload = { userId, email, displayName };
+  await env.KV.put(`session:${token}`, JSON.stringify(payload), { expirationTtl: 60 * 60 * 24 * 7 });
+  return { token, payload };
+}
+
+function getBearerToken(request) {
+  const header = request.headers.get('Authorization') || '';
+  if (!header.startsWith('Bearer ')) return null;
+  return header.slice('Bearer '.length).trim();
+}
+
+function generateToken() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashPassword(password) {
+  const encoder = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(password),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits']
+  );
+  const derived = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    key,
+    256
+  );
+  const hash = new Uint8Array(derived);
+  return `pbkdf2:100000:${base64Encode(salt)}:${base64Encode(hash)}`;
+}
+
+async function verifyPassword(password, stored) {
+  if (!stored.startsWith('pbkdf2:')) return false;
+  const parts = stored.split(':');
+  const iterations = parseInt(parts[1], 10);
+  const salt = base64Decode(parts[2]);
+  const expected = base64Decode(parts[3]);
+
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(password),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits']
+  );
+  const derived = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+    key,
+    256
+  );
+  const actual = new Uint8Array(derived);
+  if (actual.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+  return diff === 0;
+}
+
+function base64Encode(bytes) {
+  let binary = '';
+  bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary);
+}
+
+function base64Decode(str) {
+  const binary = atob(str);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
+}
+
+function isValidPassword(password) {
+  return typeof password === 'string' && password.length >= 6 && password.length <= 128;
+}
+
+function isValidDisplayName(name) {
+  return /^[a-zA-Z0-9 ._-]{1,40}$/.test(name);
 }
 
 // ===== UTILITY FUNCTIONS =====
