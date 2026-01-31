@@ -400,7 +400,7 @@ export default {
       }
 
       // Serve admin-edit.html from R2
-      if (path === '/admin-edit.html') {
+      if (path === '/admin-edit' || path === '/admin-edit.html') {
         const object = await env.R2.get('admin-edit.html');
         if (object) {
           return new Response(object.body, {
@@ -511,6 +511,11 @@ export default {
 
 const CACHE_BUST_PARAMS = ['t'];
 
+function hasCacheBustParam(request) {
+  const url = new URL(request.url);
+  return CACHE_BUST_PARAMS.some(param => url.searchParams.has(param));
+}
+
 function buildCacheKey(request) {
   const url = new URL(request.url);
   CACHE_BUST_PARAMS.forEach(param => url.searchParams.delete(param));
@@ -519,12 +524,14 @@ function buildCacheKey(request) {
 
 async function getCachedResponse(request) {
   if (request.method !== 'GET') return null;
+  if (hasCacheBustParam(request)) return null;
   const cacheKey = buildCacheKey(request);
   return caches.default.match(cacheKey);
 }
 
 async function putCachedResponse(request, response, ttlSeconds) {
   if (request.method !== 'GET') return;
+  if (hasCacheBustParam(request)) return;
   const cacheKey = buildCacheKey(request);
   const cached = response.clone();
   cached.headers.set('Cache-Control', `public, max-age=${ttlSeconds}`);
@@ -542,23 +549,45 @@ async function handleGetAllCourses(request, env, corsHeaders) {
   if (cached) return cached;
 
   // Query D1 database for all active courses with counts
-  const { results } = await env.DB.prepare(`
-    SELECT 
-      c.id,
-      c.title,
-      c.icon_class,
-      c.description,
-      c.color_theme,
-      c.category,
-      c.display_order,
-      c.is_locked,
-      COUNT(DISTINCT sim.id) as simulation_count
-    FROM courses c
-    LEFT JOIN simulations sim ON c.id = sim.course_id
-    WHERE c.is_active = 1 AND c.is_deleted = 0
-    GROUP BY c.id
-    ORDER BY c.display_order ASC
-  `).all();
+  let results;
+  try {
+    ({ results } = await env.DB.prepare(`
+      SELECT 
+        c.id,
+        c.title,
+        c.icon_class,
+        c.description,
+        c.color_theme,
+        c.category,
+        c.display_order,
+        c.is_locked,
+        COUNT(DISTINCT sim.id) as simulation_count
+      FROM courses c
+      LEFT JOIN simulations sim ON c.id = sim.course_id AND sim.is_deleted = 0
+      WHERE c.is_active = 1 AND c.is_deleted = 0
+      GROUP BY c.id
+      ORDER BY c.display_order ASC
+    `).all());
+  } catch (err) {
+    if (!err.message.includes('no such column')) throw err;
+    ({ results } = await env.DB.prepare(`
+      SELECT 
+        c.id,
+        c.title,
+        c.icon_class,
+        c.description,
+        c.color_theme,
+        c.category,
+        c.display_order,
+        c.is_locked,
+        COUNT(DISTINCT sim.id) as simulation_count
+      FROM courses c
+      LEFT JOIN simulations sim ON c.id = sim.course_id
+      WHERE c.is_active = 1 AND c.is_deleted = 0
+      GROUP BY c.id
+      ORDER BY c.display_order ASC
+    `).all());
+  }
 
   const response = {
     courses: results.map(row => ({
@@ -589,36 +618,71 @@ async function handleGetCourse(courseId, request, env, corsHeaders) {
   if (cached) return cached;
 
   // Query D1 database
-  const { results } = await env.DB.prepare(`
-    SELECT 
-      c.id as course_id,
-      c.title as course_title,
-      c.icon_class as course_icon,
-      c.description as course_description,
-      c.is_locked as course_locked,
-      sec.id as section_id,
-      sec.title as section_title,
-      sec.display_order as section_order,
-      sec.is_locked as section_locked,
-      sim.id as sim_id,
-      sim.slug,
-      sim.title as sim_title,
-      sim.icon_class as sim_icon,
-      sim.is_locked as sim_locked,
-      sim.has_simulation,
-      sim.display_order as sim_order,
-      sim.upload_date,
-      COALESCE(st.views, 0) as views,
-      COALESCE(st.likes, 0) as likes,
-      COALESCE(st.dislikes, 0) as dislikes,
-      COALESCE(st.reports, 0) as reports
-    FROM courses c
-    LEFT JOIN sections sec ON c.id = sec.course_id
-    LEFT JOIN simulations sim ON sec.id = sim.section_id
-    LEFT JOIN statistics st ON sim.id = st.simulation_id
-    WHERE c.id = ? AND c.is_active = 1 AND c.is_deleted = 0
-    ORDER BY sec.display_order, sim.display_order
-  `).bind(courseId).all();
+  let results;
+  try {
+    ({ results } = await env.DB.prepare(`
+      SELECT 
+        c.id as course_id,
+        c.title as course_title,
+        c.icon_class as course_icon,
+        c.description as course_description,
+        c.is_locked as course_locked,
+        sec.id as section_id,
+        sec.title as section_title,
+        sec.display_order as section_order,
+        sec.is_locked as section_locked,
+        sim.id as sim_id,
+        sim.slug,
+        sim.title as sim_title,
+        sim.icon_class as sim_icon,
+        sim.is_locked as sim_locked,
+        sim.has_simulation,
+        sim.display_order as sim_order,
+        sim.upload_date,
+        COALESCE(st.views, 0) as views,
+        COALESCE(st.likes, 0) as likes,
+        COALESCE(st.dislikes, 0) as dislikes,
+        COALESCE(st.reports, 0) as reports
+      FROM courses c
+      LEFT JOIN sections sec ON c.id = sec.course_id AND sec.is_deleted = 0
+      LEFT JOIN simulations sim ON sec.id = sim.section_id AND sim.is_deleted = 0
+      LEFT JOIN statistics st ON sim.id = st.simulation_id
+      WHERE c.id = ? AND c.is_active = 1 AND c.is_deleted = 0
+      ORDER BY sec.display_order, sim.display_order
+    `).bind(courseId).all());
+  } catch (err) {
+    if (!err.message.includes('no such column')) throw err;
+    ({ results } = await env.DB.prepare(`
+      SELECT 
+        c.id as course_id,
+        c.title as course_title,
+        c.icon_class as course_icon,
+        c.description as course_description,
+        c.is_locked as course_locked,
+        sec.id as section_id,
+        sec.title as section_title,
+        sec.display_order as section_order,
+        sec.is_locked as section_locked,
+        sim.id as sim_id,
+        sim.slug,
+        sim.title as sim_title,
+        sim.icon_class as sim_icon,
+        sim.is_locked as sim_locked,
+        sim.has_simulation,
+        sim.display_order as sim_order,
+        sim.upload_date,
+        COALESCE(st.views, 0) as views,
+        COALESCE(st.likes, 0) as likes,
+        COALESCE(st.dislikes, 0) as dislikes,
+        COALESCE(st.reports, 0) as reports
+      FROM courses c
+      LEFT JOIN sections sec ON c.id = sec.course_id
+      LEFT JOIN simulations sim ON sec.id = sim.section_id
+      LEFT JOIN statistics st ON sim.id = st.simulation_id
+      WHERE c.id = ? AND c.is_active = 1 AND c.is_deleted = 0
+      ORDER BY sec.display_order, sim.display_order
+    `).bind(courseId).all());
+  }
 
   if (results.length === 0) {
     // Check if course exists but has no data
@@ -761,6 +825,12 @@ async function handleGetSimulation(slug, env, corsHeaders) {
  * Atomically increments view counter in D1
  */
 async function handleIncrementView(simId, request, env, corsHeaders) {
+  // Course-level views use virtual ids like "course-<id>" which aren't in simulations.
+  // Skip D1 stats to avoid FK errors.
+  if (simId.startsWith('course-')) {
+    return jsonResponse({ simId, views: 0 }, 200, corsHeaders);
+  }
+
   const dedupe = await resolveViewDedupe(request, env, simId);
   const existing = await env.KV.get(dedupe.key);
 
@@ -1257,7 +1327,21 @@ async function resequenceGroup(env, table, groupCol, groupVal) {
   }
   query += ` ORDER BY display_order ASC, created_at ASC`;
 
-  const { results } = await env.DB.prepare(query).bind(...params).all();
+  let results;
+  try {
+    ({ results } = await env.DB.prepare(query).bind(...params).all());
+  } catch (err) {
+    if (!err.message.includes('no such column')) throw err;
+    // Fallback for tables without is_deleted
+    let fallbackQuery = `SELECT id, display_order FROM ${table}`;
+    let fallbackParams = [];
+    if (groupCol) {
+      fallbackQuery += ` WHERE ${groupCol} = ?`;
+      fallbackParams.push(groupVal);
+    }
+    fallbackQuery += ` ORDER BY display_order ASC, created_at ASC`;
+    ({ results } = await env.DB.prepare(fallbackQuery).bind(...fallbackParams).all());
+  }
 
   // Batch updates for incorrect orders
   const updates = [];
@@ -1283,9 +1367,14 @@ async function handleAdminDeleteCourse(id, env, corsHeaders) {
     const course = await env.DB.prepare('SELECT display_order, category FROM courses WHERE id = ?').bind(id).first();
     if (!course) return jsonResponse({ error: 'Course not found' }, 404, corsHeaders);
 
-    await env.DB.prepare(
-      'UPDATE courses SET is_deleted = 1, deleted_at = datetime(\'now\') WHERE id = ?'
-    ).bind(id).run();
+    try {
+      await env.DB.prepare(
+        'UPDATE courses SET is_deleted = 1, deleted_at = datetime(\'now\') WHERE id = ?'
+      ).bind(id).run();
+    } catch (err) {
+      if (!err.message.includes('no such column')) throw err;
+      await env.DB.prepare('DELETE FROM courses WHERE id = ?').bind(id).run();
+    }
 
     // Resequence group
     if (course.category) {
@@ -1384,7 +1473,12 @@ async function handleAdminDeleteSection(id, env, corsHeaders) {
     const section = await env.DB.prepare('SELECT course_id, display_order FROM sections WHERE id = ?').bind(id).first();
     if (!section) return jsonResponse({ error: 'Section not found' }, 404, corsHeaders);
 
-    await env.DB.prepare('UPDATE sections SET is_deleted = 1, deleted_at = (unixepoch()) WHERE id = ?').bind(id).run();
+    try {
+      await env.DB.prepare('UPDATE sections SET is_deleted = 1, deleted_at = (unixepoch()) WHERE id = ?').bind(id).run();
+    } catch (err) {
+      if (!err.message.includes('no such column')) throw err;
+      await env.DB.prepare('DELETE FROM sections WHERE id = ?').bind(id).run();
+    }
 
     await resequenceGroup(env, 'sections', 'course_id', section.course_id);
 
@@ -1529,31 +1623,12 @@ async function handleAdminDeleteSimulation(id, env, corsHeaders) {
     const sim = await env.DB.prepare('SELECT course_id, section_id, display_order FROM simulations WHERE id = ?').bind(id).first();
     if (!sim) return jsonResponse({ error: 'Simulation not found' }, 404, corsHeaders);
 
-    await env.DB.prepare('DELETE FROM simulations WHERE id = ?').bind(id).run();
-
-    // Resequence for hard delete (Simulations don't have soft delete apparently? Wait, we added it. Let's check handleMigrateSimulations)
-    // Actually handleAdminDeleteSimulation does DELETE from simulations, wait.
-    // The instructions said "Soft-Delete Awareness". The current code does HARD DELETE in handleAdminDeleteSimulation. 
-    // And handleGetDeletedSimulations looks at what? handleGetDeletedSimulations looks at is_deleted=1.
-    // So handleAdminDeleteSimulation calls `DELETE FROM`. But `handleGetDeletedSimulations` exists.
-    // Ah, I missed updating `handleAdminDeleteSimulation` to SOFT delete in previous tasks?
-    // Let's stick to modifying what's there. The current code *deletes* row.
-    // If I change it to Soft Delete, that's a scope change.
-    // Wait, `handleMigrateSimulationsTable` added `is_deleted`. But `handleAdminDeleteSimulation` does `DELETE FROM`.
-    // I should fix this to be SOFT DELETE if `is_deleted` column exists.
-    // But for now, let's just implement resequencing. If it's a hard delete, resequencing logic is the same essentially (for siblings).
-    // EXCEPT: if hard delete, the row is gone. So I resequence siblings.
-    // If soft delete, row stays.
-    // The previous code block shows `await env.DB.prepare('DELETE FROM simulations WHERE id = ?')`.
-    // This is inconsistent with "Recycle Bin" existing for simulations.
-    // I will CHANGE it to soft delete to support recycle bin fully, and also resequence.
-
-    // UPDATE: Wait, `handleAdminDeleteSimulation` in my previous `view_file` (Step 1598) indeed showed DELETE FROM.
-    // But `handleGetDeletedSimulations` queries `WHERE is_deleted = 1`.
-    // This implies `handleAdminDeleteSimulation` IS BUGGY currently (deletes permanently instead of soft).
-    // I will fix it to SOFT DELETE + Resequence.
-
-    await env.DB.prepare('UPDATE simulations SET is_deleted = 1, deleted_at = (unixepoch()) WHERE id = ?').bind(id).run();
+    try {
+      await env.DB.prepare('UPDATE simulations SET is_deleted = 1, deleted_at = (unixepoch()) WHERE id = ?').bind(id).run();
+    } catch (err) {
+      if (!err.message.includes('no such column')) throw err;
+      await env.DB.prepare('DELETE FROM simulations WHERE id = ?').bind(id).run();
+    }
 
     await resequenceGroup(env, 'simulations', 'section_id', sim.section_id);
 
@@ -1739,7 +1814,12 @@ async function handleAdminDeleteCategory(id, env, corsHeaders) {
     const cat = await env.DB.prepare('SELECT display_order FROM categories WHERE id = ?').bind(id).first();
     if (!cat) return jsonResponse({ error: 'Category not found' }, 404, corsHeaders);
 
-    await env.DB.prepare('UPDATE categories SET is_deleted = 1, deleted_at = (unixepoch()) WHERE id = ?').bind(id).run();
+    try {
+      await env.DB.prepare('UPDATE categories SET is_deleted = 1, deleted_at = (unixepoch()) WHERE id = ?').bind(id).run();
+    } catch (err) {
+      if (!err.message.includes('no such column')) throw err;
+      await env.DB.prepare('DELETE FROM categories WHERE id = ?').bind(id).run();
+    }
 
     await resequenceGroup(env, 'categories', null, null);
 

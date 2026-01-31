@@ -403,6 +403,12 @@
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
             background: #eef2ff
         }
+
+        .section-card.focused {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+            background: #eef2ff
+        }
             inset: 0;
             background: rgba(0, 0, 0, 0.5);
             display: flex;
@@ -651,11 +657,13 @@
         const API_BASE = 'https://learning-platform-api.sabareeshrao.workers.dev';
         let allCourses = [], allCategories = [], currentCourse = null, currentCourseData = null;
         let pendingFocusSimId = null;
+        let pendingFocusSectionId = null;
 
         function showToast(m, t = 'success') { const toast = document.getElementById('toast'); toast.className = 'toast ' + t + ' show'; toast.innerHTML = '<i class="fas fa-' + (t === 'success' ? 'check' : 'exclamation') + '-circle"></i> ' + m; setTimeout(() => toast.classList.remove('show'), 3000) }
         function showModal(h) { document.getElementById('modal-content').innerHTML = h; document.getElementById('modal-overlay').classList.add('active') }
         function closeModal() { document.getElementById('modal-overlay').classList.remove('active') }
         function esc(s) { return s ? String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '' }
+        function broadcastAdminUpdate() { try { localStorage.setItem('lp_admin_refresh', String(Date.now())); } catch (e) { /* ignore */ } }
 
         async function loadData() {
             try {
@@ -723,7 +731,7 @@
             const data = { id, name: f.name.value, display_order: parseInt(f.display_order.value) || 0 };
             try {
                 const res = await fetch(API_BASE + '/api/admin/categories', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                if (res.ok) { showToast('Category updated'); closeModal(); loadData(); }
+                if (res.ok) { showToast('Category updated'); closeModal(); loadData(); broadcastAdminUpdate(); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -768,10 +776,11 @@
         async function handleAddCategory(e) {
             e.preventDefault();
             const f = e.target;
-            const data = { id: f.id.value, name: f.name.value, display_order: parseInt(f.display_order.value) || 0 };
+            const idValue = f.elements['id'] ? f.elements['id'].value : '';
+            const data = { id: idValue, name: f.name.value, display_order: parseInt(f.display_order.value) || 0 };
             try {
                 const res = await fetch(API_BASE + '/api/admin/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                if (res.ok) { showToast('Category created'); closeModal(); loadData(); }
+                if (res.ok) { showToast('Category created'); closeModal(); loadData(); broadcastAdminUpdate(); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -780,7 +789,7 @@
             if (!confirm('Delete this category?')) return;
             try {
                 const res = await fetch(API_BASE + '/api/admin/categories/' + id, { method: 'DELETE' });
-                if (res.ok) { showToast('Deleted'); loadData(); }
+                if (res.ok) { showToast('Deleted'); loadData(); broadcastAdminUpdate(); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -810,10 +819,11 @@
         async function handleAddCourse(e) {
             e.preventDefault();
             const f = e.target;
-            const data = { id: f.id.value, title: f.title.value, category: f.category.value, icon_class: f.icon_class.value, display_order: parseInt(f.display_order.value) || 0 };
+            const idValue = f.elements['id'] ? f.elements['id'].value : '';
+            const data = { id: idValue, title: f.title.value, category: f.category.value, icon_class: f.icon_class.value, display_order: parseInt(f.display_order.value) || 0 };
             try {
                 const res = await fetch(API_BASE + '/api/admin/courses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                if (res.ok) { showToast('Course created'); closeModal(); loadData(); }
+                if (res.ok) { showToast('Course created'); closeModal(); loadData(); broadcastAdminUpdate(); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -862,8 +872,16 @@
             const data = { course_id: courseId, title: f.title.value, display_order: parseInt(f.display_order.value) || 0 };
             try {
                 const res = await fetch(API_BASE + '/api/admin/sections', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                if (res.ok) { showToast('Section created'); closeModal(); selectCourse(courseId, true); } // Reload content
-                else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
+                const d = await res.json().catch(() => null);
+                if (res.ok) {
+                    pendingFocusSectionId = d?.id || null;
+                    showToast('Section created');
+                    closeModal();
+                    selectCourse(courseId, true);
+                    broadcastAdminUpdate();
+                } else {
+                    showToast(d?.error || 'Failed', 'error');
+                }
             } catch (e) { showToast('Error', 'error') }
         }
 
@@ -887,7 +905,7 @@
             const data = { id, title: f.title.value, display_order: parseInt(f.display_order.value) || 0 };
             try {
                 const res = await fetch(API_BASE + '/api/admin/sections', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                if (res.ok) { showToast('Section updated'); closeModal(); if (currentCourse) selectCourse(currentCourse, true); }
+                if (res.ok) { showToast('Section updated'); closeModal(); if (currentCourse) selectCourse(currentCourse, true); broadcastAdminUpdate(); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -896,7 +914,7 @@
             if (!confirm('Delete this section?')) return;
             try {
                 const res = await fetch(API_BASE + '/api/admin/sections/' + id, { method: 'DELETE' });
-                if (res.ok) { showToast('Deleted'); if (currentCourse) selectCourse(currentCourse, true); }
+                if (res.ok) { showToast('Deleted'); if (currentCourse) selectCourse(currentCourse, true); broadcastAdminUpdate(); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -964,6 +982,7 @@
                     pendingFocusSimId = d?.id || null;
                     closeModal();
                     selectCourse(currentCourse, true);
+                    broadcastAdminUpdate();
                 } else {
                     const msg = d?.error || text || `Upload failed (${res.status})`;
                     showToast(msg, 'error');
@@ -1015,7 +1034,7 @@
 
             try {
                 const res = await fetch(API_BASE + '/api/admin/simulations', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                if (res.ok) { showToast('Updated'); closeModal(); selectCourse(currentCourse, true); }
+                if (res.ok) { showToast('Updated'); closeModal(); selectCourse(currentCourse, true); broadcastAdminUpdate(); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -1024,7 +1043,7 @@
             if (!confirm('Delete this topic?')) return;
             try {
                 const res = await fetch(API_BASE + '/api/admin/simulations/' + id, { method: 'DELETE' });
-                if (res.ok) { showToast('Deleted'); selectCourse(currentCourse, true); }
+                if (res.ok) { showToast('Deleted'); selectCourse(currentCourse, true); broadcastAdminUpdate(); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error') }
         }
@@ -1144,6 +1163,7 @@
                 showToast(`Successfully imported ${files.length} topics!`, 'success');
                 closeModal();
                 selectCourse(currentCourse, true);
+                broadcastAdminUpdate();
             } catch (err) {
                 showToast('Error: ' + err.message, 'error');
             }
@@ -1169,6 +1189,7 @@
                         const activeItem = document.querySelector('.course-item[data-id="' + id + '"]');
                         if (activeItem) activeItem.classList.add('active');
                     }
+                    broadcastAdminUpdate();
                 }
                 else showToast('Failed', 'error')
             } catch (e) { showToast('Error', 'error') }
@@ -1178,7 +1199,7 @@
             if (!confirm('Delete this course? All sections and topics will be deleted.')) return;
             try {
                 const res = await fetch(API_BASE + '/api/admin/courses/' + id, { method: 'DELETE' });
-                if (res.ok) { showToast('Course deleted'); currentCourse = null; loadData(); }
+                if (res.ok) { showToast('Course deleted'); currentCourse = null; loadData(); broadcastAdminUpdate(); }
                 else { const d = await res.json(); showToast(d.error || 'Failed', 'error'); }
             } catch (e) { showToast('Error', 'error'); }
         }
@@ -1249,6 +1270,17 @@
                     setTimeout(() => target.classList.remove('focused'), 2000);
                 }
                 pendingFocusSimId = null;
+            }
+
+            if (pendingFocusSectionId) {
+                const sectionTarget = document.querySelector('.section-card[data-id="' + pendingFocusSectionId + '"]');
+                if (sectionTarget) {
+                    document.querySelectorAll('.section-card.focused').forEach(el => el.classList.remove('focused'));
+                    sectionTarget.classList.add('focused');
+                    sectionTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => sectionTarget.classList.remove('focused'), 2000);
+                }
+                pendingFocusSectionId = null;
             }
         }
 

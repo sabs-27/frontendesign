@@ -5248,7 +5248,7 @@
                     }
 
                     async getcourse(courseid) {
-                        return this.request(`/api/courses/${courseid}`);
+                        return this.request(`/api/courses/${courseid}?t=${Date.now()}`);
                     }
 
                     async getsimulation(slug) {
@@ -5747,7 +5747,6 @@
                                 <i data-lucide="folder-open" style="width: 48px; height: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
                                 <h3 style="margin-bottom: 8px; color: #333;">No content yet</h3>
                                 <p style="margin-bottom: 20px;">This course doesn't have any sections yet.</p>
-                                <a href="/admin-edit.html" style="display: inline-block; padding: 10px 20px; background: #4f46e5; color: white; border-radius: 8px; text-decoration: none;">Add content in admin</a>
                             </div>
                         `;
                         if (window.lucide) lucide.createIcons();
@@ -7272,6 +7271,16 @@
                 // store item counts for each course
                 window.courseitemcounts = {};
 
+                function handleAdminRefresh() {
+                    window.location.reload();
+                }
+
+                window.addEventListener('storage', (event) => {
+                    if (event.key === 'lp_admin_refresh') {
+                        handleAdminRefresh();
+                    }
+                });
+
                 document.addEventListener('DOMContentLoaded', async () => {
                     console.log('learning platform initializing...');
 
@@ -7307,9 +7316,10 @@
                     try {
                         // 1. fetch courses and categories
                         const api_base = API_CONFIG.baseUrl;
+                        const cacheBust = Date.now();
                         const [coursesres, catsres] = await Promise.all([
-                            fetch(`${api_base}/api/courses`),
-                            fetch(`${api_base}/api/categories`)
+                            fetch(`${api_base}/api/courses?t=${cacheBust}`),
+                            fetch(`${api_base}/api/categories?t=${cacheBust}`)
                         ]);
 
                         const coursesdata = await coursesres.json();
