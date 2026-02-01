@@ -994,7 +994,7 @@
 
         /* Sidebar Headers */
         .sidebar-header {
-            font-size: 13px;
+            font-size: 14px;
             /* Increased from 11px */
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -1014,6 +1014,7 @@
             border-radius: var(--radius-sm);
             transition: background-color 0.15s;
         }
+
 
         .sidebar-header:hover {
             background-color: rgba(255, 255, 255, 0.05);
@@ -1036,6 +1037,40 @@
 
         .sidebar-menu.collapsed {
             display: none;
+        }
+
+        .sidebar-category-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            padding: 10px 8px 8px;
+            margin: 12px 0;
+        }
+
+        .sidebar-menu .sidebar-item-hidden {
+            display: none;
+        }
+
+        .sidebar-menu.expanded .sidebar-item-hidden {
+            display: flex;
+        }
+
+        .sidebar-expand-btn {
+            width: 100%;
+            margin-top: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 12px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .sidebar-expand-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
         }
 
         /* Sidebar Toggle Button */
@@ -1835,10 +1870,13 @@
         }
 
         .auth-greeting {
-            font-weight: 700;
+            font-weight: 600;
             font-size: 13px;
             color: #f97316;
             white-space: nowrap;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            letter-spacing: 0.2px;
+            line-height: 1;
         }
 
         .auth-btn {
@@ -1849,6 +1887,7 @@
             border-radius: 999px;
             font-weight: 700;
             font-size: 13px;
+            line-height: 1;
             cursor: pointer;
             box-shadow: 0 6px 14px rgba(249, 115, 22, 0.25);
             transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
@@ -1866,6 +1905,8 @@
 
         body.is-course-view .auth-button-wrap {
             position: fixed;
+            top: 18px;
+            transform: none;
         }
 
         .auth-modal-overlay {
@@ -2395,6 +2436,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            line-height: 1.1;
         }
 
         .course-lock {
@@ -5168,13 +5210,22 @@
                     if (isLoggedIn && !AccessState.isLoggedIn) {
                         localStorage.setItem('lp_is_logged_in', 'true');
                     }
+                    const formatName = (value) => {
+                        if (!value) return '';
+                        return value
+                            .split(' ')
+                            .filter(Boolean)
+                            .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+                            .join(' ');
+                    };
+
                     if (isLoggedIn) {
                         document.body.classList.add('is-logged-in');
                         button.textContent = 'Logout';
                         button.classList.add('secondary');
                         button.onclick = handleLogout;
                         if (greeting) {
-                            const name = AccessState.displayName || 'Guest';
+                            const name = formatName(AccessState.displayName) || 'Guest';
                             greeting.textContent = `Hi, ${name}`;
                             greeting.style.display = 'inline-flex';
                         }
@@ -5628,6 +5679,16 @@
                     }
                 }
                 window.togglesidebarcategory = togglesidebarcategory;
+
+                function toggleexpandcourses(categoryid) {
+                    const menu = document.getElementById(`menu-${categoryid}`);
+                    const button = document.getElementById(`expand-${categoryid}`);
+                    if (!menu || !button) return;
+
+                    const expanded = menu.classList.toggle('expanded');
+                    button.textContent = expanded ? 'Show less' : button.getAttribute('data-expand-label');
+                }
+                window.toggleexpandcourses = toggleexpandcourses;
 
                 // toggle course section (within course content)
                 function togglecoursesection(sectionid) {
@@ -7215,9 +7276,11 @@
                     const savedtheme = localStorage.getItem('selectedtheme') || 'navy';
                     applyTheme(savedtheme);
 
+                    if (!themepickerbtn || !themepickerpopover || !themepickerclose) return;
+
                     // toggle popover
                     themepickerbtn.addEventListener('click', (e) => {
-                        e.stoppropagation();
+                        e.stopPropagation();
                         themepickerpopover.classList.toggle('show');
                     });
 
@@ -7360,6 +7423,9 @@
                             // user said: "category must appear in website sidebar (empty state allowed)"?
                             // "category must appear in website sidebar (empty state allowed)" -> yes.
 
+                            const box = document.createElement('div');
+                            box.className = 'sidebar-category-box';
+
                             const header = document.createElement('div');
                             header.className = 'sidebar-header';
                             header.id = `sidebar-header-${cat.id}`;
@@ -7368,7 +7434,7 @@
                                 <i data-lucide="chevron-down" class="sidebar-header-chevron"></i>
                             `;
                             header.onclick = () => togglesidebarcategory(cat.id);
-                            sidebarcontainer.appendChild(header);
+                            box.appendChild(header);
 
                             const ul = document.createElement('ul');
                             ul.className = 'sidebar-menu';
@@ -7377,9 +7443,35 @@
                             if (catcourses.length === 0) {
                                 ul.innerHTML = '<li class="sidebar-item" style="color:var(--text-muted);font-size:12px;cursor:default;">No courses</li>';
                             } else {
-                                catcourses.forEach(c => ul.appendChild(createcourseitem(c)));
+                                const visibleCourses = catcourses.slice(0, 4);
+                                const hiddenCourses = catcourses.slice(4);
+
+                                visibleCourses.forEach(c => ul.appendChild(createcourseitem(c)));
+                                hiddenCourses.forEach(c => {
+                                    const item = createcourseitem(c);
+                                    item.classList.add('sidebar-item-hidden');
+                                    ul.appendChild(item);
+                                });
+
+                                if (hiddenCourses.length > 0) {
+                                    const expandBtn = document.createElement('button');
+                                    expandBtn.className = 'sidebar-expand-btn';
+                                    expandBtn.id = `expand-${cat.id}`;
+                                    expandBtn.setAttribute('data-expand-label', `Expand all (${hiddenCourses.length} more)`);
+                                    expandBtn.textContent = `Expand all (${hiddenCourses.length} more)`;
+                                    expandBtn.onclick = (e) => {
+                                        e.stopPropagation();
+                                        toggleexpandcourses(cat.id);
+                                    };
+                                    box.appendChild(ul);
+                                    box.appendChild(expandBtn);
+                                    sidebarcontainer.appendChild(box);
+                                    return;
+                                }
                             }
-                            sidebarcontainer.appendChild(ul);
+
+                            box.appendChild(ul);
+                            sidebarcontainer.appendChild(box);
                         });
 
                         // re-initialize lucide icons for new elements
