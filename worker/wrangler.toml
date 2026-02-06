@@ -2,6 +2,7 @@ name = "learning-platform-api"
 main = "src/index.js"
 compatibility_date = "2024-01-20"
 workers_dev = true
+compatibility_flags = [ "nodejs_compat" ]
 
 # D1 Database binding
 [[d1_databases]]
@@ -14,6 +15,14 @@ database_id = "b1f24bfd-4ca5-4c2b-94af-8037cd68422f"
 binding = "KV"
 id = "e5dc25fdeb9d42eb8947287323cf7027"
 
+[[kv_namespaces]]
+binding = "REFRESH_TOKENS"
+id = "92489a91aab6495ab072d7e2715eb8e0"
+
+[[kv_namespaces]]
+binding = "RATE_LIMITS"
+id = "dd4395372be745e5b7d5f63acddb002a"
+
 # R2 Bucket binding
 [[r2_buckets]]
 binding = "R2_NEW"
@@ -21,6 +30,7 @@ bucket_name = "learning-simulations"
 
 [vars]
 ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "https://learning-platform-api.sabareeshrao.workers.dev,http://localhost:3000,http://localhost:5173"
 MAX_CACHE_TTL = "900"
 
 # Scheduled job for syncing KV to D1
