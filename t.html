@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Course Player</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* --- RESET & VARIABLES --- */
+        :root {
+            --bg-body: #0f172a;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #38bdf8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --bg-gradient: radial-gradient(circle at 20% 20%, rgba(125, 211, 252, 0.15), transparent 45%),
+                           radial-gradient(circle at 80% 70%, rgba(196, 181, 253, 0.18), transparent 50%),
+                           linear-gradient(180deg, #0f172a 0%, #020617 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- PLAYER SECTION (Sticky Top) --- */
+        .player-container {
+            width: 100%;
+            /* 16:9 Aspect Ratio */
+            aspect-ratio: 16 / 9;
+            background: #000;
+            position: relative;
+            flex-shrink: 0;
+            z-index: 50;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .player-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: white; /* Ensure iframe has white bg for content */
+        }
+
+        /* Overlay Controls */
+        .player-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+        }
+
+        .player-controls-top {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .control-btn {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(4px);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        /* --- SCROLLABLE CONTENT AREA --- */
+        .content-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .video-info-card {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.3);
+        }
+
+        .video-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .video-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        /* Action Buttons */
+        .actions-row {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none; /* Hide scrollbar for cleaner look */
+        }
+        .actions-row::-webkit-scrollbar { display: none; }
+
+        .action-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #e2e8f0;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0; /* Prevent buttons from shrinking */
+        }
+        .action-pill:active { background: rgba(255, 255, 255, 0.2); }
+
+        /* Playlist */
+        .playlist-section { padding: 16px; }
+        .section-header {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .playlist-item.active {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .item-thumbnail {
+            width: 100px; height: 56px;
+            border-radius: 8px;
+            background: #1e293b;
+            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .item-thumbnail i { color: rgba(255,255,255,0.5); font-size: 20px; }
+        .item-details { flex: 1; min-width: 0; }
+        .item-title { font-size: 13px; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-meta { font-size: 11px; color: var(--text-secondary); }
+
+        /* Bottom Nav */
+        .mobile-bottom-nav {
+            position: fixed; left: 50%; bottom: 20px;
+            transform: translateX(-50%);
+            width: min(90%, 380px);
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 6px; padding: 10px 12px;
+            border-radius: 24px;
+            background: rgba(15, 23, 42, 0.85);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            color: #94a3b8; font-size: 10px; font-weight: 600;
+            background: none; border: none;
+        }
+        .nav-item.active { color: #38bdf8; }
+
+        /* Fullscreen */
+        body.fullscreen-mode .player-container {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            height: 100vh; z-index: 9999;
+        }
+        body.fullscreen-mode .content-scroll-area, 
+        body.fullscreen-mode .mobile-bottom-nav { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- VIDEO PLAYER -->
+    <div id="player-container" class="player-container">
+        <iframe id="main-iframe" class="player-frame" allowfullscreen></iframe>
+        <div class="player-overlay">
+            <div class="player-controls-top">
+                <button class="control-btn" onclick="toggleFullscreen()">
+                    <i data-lucide="maximize" width="16"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-scroll-area">
+        <div class="video-info-card">
+            <h1 class="video-title" id="video-title">Loading...</h1>
+            <div class="video-meta">
+                <span>12K views</span> • <span>2 hours ago</span>
+            </div>
+            
+            <!-- ACTIONS ROW (Updated with Comments & Report) -->
+            <div class="actions-row">
+                <button class="action-pill"><i class="fa-regular fa-thumbs-up"></i> 2.4K</button>
+                <button class="action-pill"><i class="fa-solid fa-share"></i> Share</button>
+                <button class="action-pill"><i class="fa-regular fa-bookmark"></i> Save</button>
+                <button class="action-pill"><i class="fa-regular fa-comment-dots"></i> Comments</button>
+                <button class="action-pill"><i class="fa-regular fa-flag"></i> Report</button>
+            </div>
+        </div>
+
+        <div class="playlist-section">
+            <div class="section-header">Up Next</div>
+            <div id="playlist-container"></div>
+        </div>
+    </div>
+
+    <!-- NAV -->
+    <nav class="mobile-bottom-nav">
+        <button class="nav-item"><i data-lucide="home" width="20"></i><span>Home</span></button>
+        <button class="nav-item active"><i data-lucide="play-circle" width="20"></i><span>Player</span></button>
+        <button class="nav-item"><i data-lucide="bookmark" width="20"></i><span>Saved</span></button>
+        <button class="nav-item"><i data-lucide="user" width="20"></i><span>Profile</span></button>
+    </nav>
+
+    <script>
+        lucide.createIcons();
+
+        // --- EMBEDDED SIMULATION CONTENT (From your 18.1.html) ---
+        const interactiveSimHTML = `
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+                body { font-family: -apple-system, sans-serif; padding: 20px; color: #111827; }
+                h2 { font-size: 1.2rem; margin-bottom: 1rem; color: #3776AB; }
+                .simulation-box { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+                .btn-primary { background: #3776AB; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+                .btn-secondary { background: white; border: 1px solid #3776AB; color: #3776AB; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
+                .array-container { display: flex; gap: 4px; margin: 1rem 0; flex-wrap: wrap; }
+                .array-item { width: 40px; height: 40px; background: #3776AB; color: white; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: bold; transition: all 0.3s; }
+                .array-item.comparing { background: #F59E0B; }
+                .array-item.sorted { background: #10B981; }
+                .slider { width: 100%; margin: 10px 0; }
+                .memory-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 10px; }
+                .mem-block { aspect-ratio: 1; background: #E5E7EB; border-radius: 2px; }
+                .mem-block.active { background: #3776AB; }
+            </style>
+        </head>
+        <body>
+            <!-- Step 3: Graph Simulation -->
+            <div class="simulation-box">
+                <h2>Step 3: Big O Notation Explorer</h2>
+                <p>Drag the slider to see how operations grow with input size.</p>
+                <input type="range" class="slider" min="1" max="100" value="10" oninput="updateGraph(this.value)">
+                <div style="font-weight: bold; margin-bottom: 10px;">Input (n): <span id="n-val">10</span></div>
+                <div style="height: 150px; background: white; border: 1px solid #ddd; position: relative; overflow: hidden;">
+                    <div id="bar-o1" style="position: absolute; bottom: 0; left: 10%; width: 20px; height: 5px; background: #10B981;"></div>
+                    <div id="bar-on" style="position: absolute; bottom: 0; left: 40%; width: 20px; height: 10px; background: #3776AB;"></div>
+                    <div id="bar-on2" style="position: absolute; bottom: 0; left: 70%; width: 20px; height: 20px; background: #EF4444;"></div>
+                    <div style="position: absolute; bottom: -20px; left: 10%;">O(1)</div>
+                    <div style="position: absolute; bottom: -20px; left: 40%;">O(n)</div>
+                    <div style="position: absolute; bottom: -20px; left: 70%;">O(n²)</div>
+                </div>
+                <div id="stats" style="margin-top: 10px; font-size: 0.9rem; font-family: monospace;">Operations: 1 vs 10 vs 100</div>
+            </div>
+
+            <!-- Step 6: Bubble Sort Simulation -->
+            <div class="simulation-box">
+                <h2>Step 6: O(n²) Bubble Sort</h2>
+                <div class="array-container" id="bubble-container">
+                    <!-- JS fills this -->
+                </div>
+                <button class="btn-primary" onclick="runBubbleSort()">▶ Run Sort</button>
+                <button class="btn-secondary" onclick="resetBubble()">Reset</button>
+                <div style="margin-top: 10px; font-size: 0.9rem;">Comparisons: <span id="comps">0</span></div>
+            </div>
+
+            <!-- Step 9: Memory Simulation -->
+            <div class="simulation-box">
+                <h2>Step 9: Space Complexity</h2>
+                <button class="btn-secondary" onclick="alloc(5)">Alloc Array[5]</button>
+                <button class="btn-secondary" onclick="alloc(10)">Alloc Array[10]</button>
+                <button class="btn-primary" onclick="clearMem()">Clear</button>
+                <div class="memory-grid" id="mem-grid"></div>
+                <div style="margin-top: 10px;">Used Blocks: <span id="mem-used">0</span>/32</div>
+            </div>
+
+            <script>
+                // --- Graph Logic ---
+                function updateGraph(n) {
+                    document.getElementById('n-val').textContent = n;
+                    // Scale heights (max height 140px)
+                    const h1 = 5;
+                    const hn = Math.min(140, n * 1.4); 
+                    const hn2 = Math.min(140, (n * n) / 20);
+                    
+                    document.getElementById('bar-on').style.height = hn + 'px';
+                    document.getElementById('bar-on2').style.height = hn2 + 'px';
+                    document.getElementById('stats').textContent = \`Ops: 1 vs \${n} vs \${n*n}\`;
+                }
+
+                // --- Bubble Sort Logic ---
+                let arr = [5, 2, 8, 1, 3];
+                function resetBubble() {
+                    arr = [5, 2, 8, 1, 3];
+                    renderArr();
+                    document.getElementById('comps').textContent = '0';
+                }
+                function renderArr() {
+                    const c = document.getElementById('bubble-container');
+                    c.innerHTML = '';
+                    arr.forEach((val, i) => {
+                        const div = document.createElement('div');
+                        div.className = 'array-item';
+                        div.id = 'item-'+i;
+                        div.textContent = val;
+                        c.appendChild(div);
+                    });
+                }
+                async function runBubbleSort() {
+                    let comps = 0;
+                    for(let i=0; i<arr.length; i++) {
+                        for(let j=0; j<arr.length-i-1; j++) {
+                            // Highlight
+                            document.getElementById('item-'+j).classList.add('comparing');
+                            document.getElementById('item-'+(j+1)).classList.add('comparing');
+                            await new Promise(r => setTimeout(r, 400));
+                            
+                            if(arr[j] > arr[j+1]) {
+                                let temp = arr[j];
+                                arr[j] = arr[j+1];
+                                arr[j+1] = temp;
+                                renderArr();
+                                // Re-apply classes after re-render
+                                document.getElementById('item-'+j).classList.add('comparing');
+                                document.getElementById('item-'+(j+1)).classList.add('comparing');
+                            }
+                            comps++;
+                            document.getElementById('comps').textContent = comps;
+                            
+                            // Remove Highlight
+                            document.getElementById('item-'+j).classList.remove('comparing');
+                            document.getElementById('item-'+(j+1)).classList.remove('comparing');
+                        }
+                        document.getElementById('item-'+(arr.length-i-1)).classList.add('sorted');
+                    }
+                    document.getElementById('item-0').classList.add('sorted');
+                }
+
+                // --- Memory Logic ---
+                const memGrid = document.getElementById('mem-grid');
+                for(let i=0; i<32; i++) {
+                    const b = document.createElement('div');
+                    b.className = 'mem-block';
+                    b.id = 'mem-'+i;
+                    memGrid.appendChild(b);
+                }
+                let used = 0;
+                function alloc(size) {
+                    if(used + size > 32) { alert('Out of memory!'); return; }
+                    for(let i=0; i<size; i++) {
+                        document.getElementById('mem-'+(used+i)).classList.add('active');
+                    }
+                    used += size;
+                    document.getElementById('mem-used').textContent = used;
+                }
+                function clearMem() {
+                    document.querySelectorAll('.mem-block').forEach(b => b.classList.remove('active'));
+                    used = 0;
+                    document.getElementById('mem-used').textContent = 0;
+                }
+
+                // Init
+                resetBubble();
+            <\/script>
+        </body>
+        </html>
+        `;
+
+        const playlistData = [
+            {
+                id: '18.1',
+                title: '18.1 Time and Space Complexity',
+                author: 'Grad Studio',
+                views: '12K',
+                time: '10:24',
+                content: interactiveSimHTML, // Using the embedded variable
+                theme: 'blue'
+            },
+            {
+                id: '18.2',
+                title: '18.2 Hash Tables (Demo)',
+                author: 'Grad Studio',
+                views: '8.5K',
+                time: '08:45',
+                content: '<html><body style="font-family:sans-serif;padding:20px;"><h1>18.2 Hash Tables</h1><p>Demo placeholder.</p></body></html>',
+                theme: 'orange'
+            }
+        ];
+
+        // --- APP LOGIC ---
+        const iframe = document.getElementById('main-iframe');
+        const titleEl = document.getElementById('video-title');
+        const playlistEl = document.getElementById('playlist-container');
+        
+        function loadVideo(index) {
+            const video = playlistData[index];
+            
+            // Use srcdoc to render the string content directly
+            iframe.srcdoc = video.content; 
+            
+            titleEl.textContent = video.title;
+            renderPlaylist(index);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderPlaylist(activeIndex) {
+            playlistEl.innerHTML = '';
+            playlistData.forEach((item, index) => {
+                const isActive = index === activeIndex;
+                const card = document.createElement('div');
+                card.className = `playlist-item ${isActive ? 'active' : ''}`;
+                card.onclick = () => loadVideo(index);
+                
+                let iconColor = item.theme === 'blue' ? '#38bdf8' : '#fb923c';
+
+                card.innerHTML = `
+                    <div class="item-thumbnail" style="border-left: 3px solid ${iconColor}">
+                        <i class="fa-solid fa-play"></i>
+                    </div>
+                    <div class="item-details">
+                        <div class="item-title" style="${isActive ? 'color: ' + iconColor : ''}">${item.title}</div>
+                        <div class="item-meta">${item.author} • ${item.views} views</div>
+                    </div>
+                `;
+                playlistEl.appendChild(card);
+            });
+        }
+
+        function toggleFullscreen() {
+            document.body.classList.toggle('fullscreen-mode');
+            const btn = document.querySelector('.player-controls-top .control-btn');
+            const isFullscreen = document.body.classList.contains('fullscreen-mode');
+            const iconName = isFullscreen ? 'minimize' : 'maximize';
+            btn.innerHTML = `<i data-lucide="${iconName}" width="16"></i>`;
+            lucide.createIcons();
+        }
+
+        setTimeout(() => loadVideo(0), 100);
+    </script>
+</body>
+</html>

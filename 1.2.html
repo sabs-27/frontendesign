@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1.2 Cloud Service Delivery Models - Azure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --azure-primary: #0078D4;
+            --azure-secondary: #005A9E;
+            --azure-accent: #50E6FF;
+            --azure-light: #CCE4F6;
+            --text-primary: #323130;
+            --text-secondary: #605E5C;
+            --bg-white: #FFFFFF;
+            --bg-gray: #F3F2F1;
+            --border-gray: #E1DFDD;
+            --success: #107C10;
+            --warning: #FFB900;
+            --error: #D13438;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-white);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Fixed Header */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(135deg, var(--azure-primary) 0%, var(--azure-secondary) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        /* Landscape mode - reduce header */
+        @media (orientation: landscape) and (max-height: 600px),
+               (orientation: landscape) and (max-height: 700px),
+               (max-width: 1000px) and (max-height: 600px) {
+            .top-header {
+                height: 28px !important;
+                padding: 0 8px !important;
+                min-height: 28px !important;
+            }
+
+            .brand-text {
+                font-size: 0.75rem !important;
+                font-weight: 600 !important;
+            }
+        }
+
+        .brand-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Fixed Navigation Footer */
+        .nav-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: var(--bg-white);
+            border-top: 1px solid var(--border-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+            z-index: 1000;
+        }
+
+        /* Landscape mode - reduce footer */
+        @media (orientation: landscape) and (max-height: 600px),
+               (orientation: landscape) and (max-height: 700px),
+               (max-width: 1000px) and (max-height: 600px) {
+            .nav-footer {
+                height: 36px !important;
+                padding: 0 8px !important;
+                min-height: 36px !important;
+            }
+
+            .nav-btn {
+                padding: 4px 10px !important;
+                font-size: 0.7rem !important;
+                min-height: 24px !important;
+                border-radius: 8px !important;
+            }
+
+            .step-indicator {
+                font-size: 0.7rem !important;
+            }
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px;
+        }
+
+        .nav-btn-primary {
+            background-color: var(--azure-primary);
+            color: white;
+        }
+
+        .nav-btn-primary:hover {
+            background-color: var(--azure-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,120,212,0.3);
+        }
+
+        .nav-btn-secondary {
+            background-color: var(--bg-gray);
+            color: var(--text-primary);
+        }
+
+        .nav-btn-secondary:hover {
+            background-color: var(--border-gray);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .step-indicator {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Main Content Container */
+        .main-container {
+            margin-top: 60px;
+            margin-bottom: 80px;
+            padding: 24px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: calc(100vh - 140px);
+        }
+
+        /* Landscape mode - adjust content margins */
+        @media (orientation: landscape) and (max-height: 600px),
+               (orientation: landscape) and (max-height: 700px),
+               (max-width: 1000px) and (max-height: 600px) {
+            .main-container {
+                margin-top: 28px !important;
+                margin-bottom: 36px !important;
+                padding: 8px 12px !important;
+                min-height: calc(100vh - 64px) !important;
+            }
+        }
+
+        /* Step Layouts */
+        .step-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Step 1 Specific Layout */
+        .step-1-container {
+            text-align: center;
+            padding-top: 40px;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.75rem;
+            color: var(--azure-primary);
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .highlight-statement {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--azure-secondary);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background-color: var(--azure-primary);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 32px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Mission Card */
+        .mission-card {
+            background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 600px;
+            margin: 0 auto 40px;
+            text-align: left;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .mission-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            color: var(--azure-accent);
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .mission-list {
+            list-style: none;
+        }
+
+        .mission-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+            color: white;
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+
+        .mission-icon {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Action Button */
+        .action-btn {
+            background-color: var(--azure-primary);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,120,212,0.3);
+        }
+
+        .action-btn:hover {
+            background-color: var(--azure-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,120,212,0.4);
+        }
+
+        /* General Step Layout */
+        .step-header {
+            margin-bottom: 32px;
+        }
+
+        .step-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .step-subtitle {
+            font-size: 1.25rem;
+            color: var(--azure-primary);
+            font-weight: 600;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-gray);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-title {
+                font-size: 1.8rem;
+            }
+            .hero-subtitle {
+                font-size: 1.3rem;
+            }
+        }
+
+        .concept-card {
+            background: var(--bg-gray);
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--azure-primary);
+        }
+
+        .concept-card h3 {
+            color: var(--azure-secondary);
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #E8F4FD 0%, #CCE4F6 100%);
+            border-left: 4px solid var(--azure-primary);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 24px 0;
+        }
+
+        .warning-box {
+            background: #FFF8E6;
+            border-left: 4px solid var(--warning);
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+
+        /* Simulation Containers */
+        .sim-box {
+            background: var(--bg-gray);
+            border: 2px dashed var(--border-gray);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sim-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .sim-btn {
+            background: var(--azure-primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .sim-btn:hover {
+            background: var(--azure-secondary);
+            transform: translateY(-1px);
+        }
+
+        .sim-btn.reset {
+            background: var(--text-secondary);
+        }
+
+        .sim-display {
+            background: white;
+            border: 1px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+            position: relative;
+        }
+
+        /* Interactive Elements */
+        .toggle-container {
+            display: flex;
+            background: var(--bg-gray);
+            border-radius: 8px;
+            padding: 4px;
+            margin: 16px 0;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: var(--azure-primary);
+            color: white;
+        }
+
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-gray);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--azure-primary);
+            cursor: pointer;
+        }
+
+        /* Quiz Styles */
+        .quiz-container {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+        }
+
+        .question {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .question:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .option {
+            display: block;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: var(--bg-gray);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            background: var(--azure-light);
+            border-color: var(--azure-primary);
+        }
+
+        .option.selected {
+            background: var(--azure-primary);
+            color: white;
+            border-color: var(--azure-secondary);
+        }
+
+        .option.correct {
+            background: #D4EDDA;
+            border-color: var(--success);
+            color: #155724;
+        }
+
+        .option.incorrect {
+            background: #F8D7DA;
+            border-color: var(--error);
+            color: #721C24;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            font-size: 0.95rem;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        /* Resources Section */
+        .resources-section {
+            background: var(--bg-gray);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 32px;
+        }
+
+        .resources-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--azure-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .resource-link {
+            display: block;
+            padding: 10px 0;
+            color: var(--azure-primary);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border-gray);
+            transition: all 0.2s;
+        }
+
+        .resource-link:hover {
+            color: var(--azure-secondary);
+            padding-left: 8px;
+        }
+
+        .resource-link:last-child {
+            border-bottom: none;
+        }
+
+        /* Visual Elements for Simulations */
+        .server-rack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 20px;
+            background: #2D2D2D;
+            border-radius: 8px;
+            min-height: 200px;
+        }
+
+        .server-unit {
+            height: 40px;
+            background: linear-gradient(90deg, #404040 0%, #505050 100%);
+            border-radius: 4px;
+            border-left: 4px solid var(--azure-primary);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            color: white;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .server-unit.active {
+            background: linear-gradient(90deg, var(--azure-primary) 0%, var(--azure-secondary) 100%);
+            box-shadow: 0 0 10px rgba(0,120,212,0.5);
+        }
+
+        .layer-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+
+        .layer {
+            padding: 16px;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .layer-you {
+            background: #FFE5CC;
+            border: 2px solid #FF8C00;
+            color: #8B4500;
+        }
+
+        .layer-provider {
+            background: #CCE4F6;
+            border: 2px solid var(--azure-primary);
+            color: var(--azure-secondary);
+        }
+
+        .layer-divider {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin: 8px 0;
+            position: relative;
+        }
+
+        .layer-divider::before,
+        .layer-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: var(--border-gray);
+        }
+
+        .layer-divider::before { left: 0; }
+        .layer-divider::after { right: 0; }
+
+        .cost-bar {
+            height: 32px;
+            background: var(--bg-gray);
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 8px 0;
+            position: relative;
+        }
+
+        .cost-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--azure-primary), var(--azure-accent));
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .hexagon-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        .hexagon {
+            aspect-ratio: 1;
+            background: var(--bg-gray);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .hexagon:hover {
+            background: var(--azure-light);
+            transform: scale(1.05);
+        }
+
+        .hexagon.active {
+            background: var(--azure-primary);
+            color: white;
+        }
+
+        /* Animation Classes */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0,120,212, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0,120,212, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0,120,212, 0); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Error Handler Styles */
+        #error-display {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background: #D13438;
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10000;
+            max-width: 400px;
+            display: none;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .mt-20 { margin-top: 20px; }
+        .mb-20 { margin-bottom: 20px; }
+        .font-bold { font-weight: 700; }
+        .text-azure { color: var(--azure-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-sm { font-size: 0.9rem; }
+
+        /* Mobile Swipe Hint */
+        .swipe-hint {
+            display: none;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 20px;
+            padding: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .swipe-hint {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Error Display -->
+    <div id="error-display"></div>
+
+    <!-- Fixed Header -->
+    <header class="top-header">
+        <div class="brand-text">1.2 Cloud Service Delivery Models</div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        
+        <!-- Step 1: Introduction -->
+        <div id="step-1" class="step-content active">
+            <div class="step-1-container">
+                <div class="status-badge">Module Start</div>
+                <h1 class="hero-title">1.2 Cloud Service Delivery Models</h1>
+                <h2 class="hero-subtitle">Step 1: Mapping the Azure Cloud Landscape</h2>
+                
+                <p class="highlight-statement">
+                    Master the fundamental models that define how organizations consume cloud resources: from raw infrastructure to fully managed applications.
+                </p>
+
+                <div class="mission-card">
+                    <div class="mission-header">
+                        <span>🛡️</span>
+                        <span>Mission Objectives</span>
+                    </div>
+                    <ul class="mission-list">
+                        <li class="mission-item">
+                            <span class="mission-icon">🏗️</span>
+                            <span>Understand the division of responsibility across cloud models</span>
+                        </li>
+                        <li class="mission-item">
+                            <span class="mission-icon">⚖️</span>
+                            <span>Evaluate trade-offs between control and convenience</span>
+                        </li>
+                        <li class="mission-item">
+                            <span class="mission-icon">🔄</span>
+                            <span>Map migration strategies to business outcomes</span>
+                        </li>
+                        <li class="mission-item">
+                            <span class="mission-icon">🎯</span>
+                            <span>Select appropriate Azure services for specific workloads</span>
+                        </li>
+                        <li class="mission-item">
+                            <span class="mission-icon">⚡</span>
+                            <span>Implement automated scaling and management patterns</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <button class="action-btn" onclick="window.initializeNextStep()">
+                    <span>🚀</span>
+                    <span>Initialize Learning Path</span>
+                </button>
+
+                <div class="swipe-hint">
+                    👈 Swipe left to continue | Swipe right to go back 👉
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: The Pizza Analogy (Interactive) -->
+        <div id="step-2" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">The Control Spectrum</h1>
+                <div class="step-subtitle">Step 2: Analogy of Responsibility</div>
+            </div>
+
+            <div class="content-card">
+                <p>Imagine you're hosting a dinner party. How you prepare the meal determines your level of effort versus convenience. Cloud models work identically—trading control for convenience.</p>
+                
+                <div class="sim-box">
+                    <div class="sim-controls">
+                        <button class="sim-btn" onclick="window.step2SetMode('onprem')">🏠 On-Premises</button>
+                        <button class="sim-btn" onclick="window.step2SetMode('iaas')">🖥️ IaaS</button>
+                        <button class="sim-btn" onclick="window.step2SetMode('paas')">⚙️ PaaS</button>
+                        <button class="sim-btn" onclick="window.step2SetMode('saas')">📱 SaaS</button>
+                        <button class="sim-btn reset" onclick="window.step2Reset()">↺ Reset</button>
+                    </div>
+                    
+                    <div class="sim-display" id="step2-display">
+                        <div class="text-center mb-20">
+                            <div style="font-size: 4rem; margin-bottom: 16px;" id="step2-icon">🍕</div>
+                            <h3 id="step2-title">Select a Model Above</h3>
+                            <p id="step2-desc" class="text-secondary mt-20">Click the buttons to see how responsibility shifts between you and the provider.</p>
+                        </div>
+                        
+                        <div class="layer-stack" id="step2-stack" style="display: none;">
+                            <div class="layer" id="layer-apps">Applications</div>
+                            <div class="layer" id="layer-data">Data</div>
+                            <div class="layer" id="layer-runtime">Runtime</div>
+                            <div class="layer" id="layer-middleware">Middleware</div>
+                            <div class="layer" id="layer-os">Operating System</div>
+                            <div class="layer" id="layer-virtualization">Virtualization</div>
+                            <div class="layer" id="layer-servers">Servers</div>
+                            <div class="layer" id="layer-storage">Storage</div>
+                            <div class="layer" id="layer-networking">Networking</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>Key Insight:</strong> As you move from On-Premises to SaaS, the cloud provider takes on more responsibility, allowing you to focus on business value rather than infrastructure maintenance.
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: IaaS Deep Dive (Static) -->
+        <div id="step-3" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Infrastructure as a Service</h1>
+                <div class="step-subtitle">Step 3: Building on Azure Foundations</div>
+            </div>
+
+            <div class="card-grid">
+                <div class="concept-card">
+                    <h3>🏗️ Core Concept</h3>
+                    <p>IaaS provides raw computing building blocks—virtual machines, storage, and networking—over the internet. You rent the hardware but maintain everything above the hypervisor layer.</p>
+                </div>
+                <div class="concept-card">
+                    <h3>⚡ Azure Examples</h3>
+                    <ul style="margin-left: 20px; margin-top: 8px;">
+                        <li>Azure Virtual Machines</li>
+                        <li>Azure Virtual Network</li>
+                        <li>Azure Disk Storage</li>
+                        <li>Azure Load Balancer</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <h3 class="mb-20">When to Choose IaaS</h3>
+                <div class="card-grid">
+                    <div>
+                        <h4 class="text-azure mb-20">✅ Ideal Scenarios</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>Lift-and-shift migrations requiring OS control</li>
+                            <li>Custom software requiring specific OS configurations</li>
+                            <li>High-performance computing workloads</li>
+                            <li>Disaster recovery sites needing OS-level replication</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-secondary mb-20">⚠️ Considerations</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>You patch the operating system</li>
+                            <li>You manage runtime environments</li>
+                            <li>You configure middleware and frameworks</li>
+                            <li>Shared responsibility extends to guest OS security</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <strong>Azure Advantage:</strong> Azure offers both Linux and Windows VMs with 99.9% SLA availability when deployed with Premium SSDs and availability sets.
+            </div>
+        </div>
+
+        <!-- Step 4: IaaS Lab (Interactive) -->
+        <div id="step-4" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Provisioning Infrastructure</h1>
+                <div class="step-subtitle">Step 4: Virtual Machine Deployment</div>
+            </div>
+
+            <div class="content-card">
+                <p>Experience the IaaS provisioning process. Configure your virtual machine and watch the deployment sequence.</p>
+                
+                <div class="sim-box">
+                    <div class="sim-controls">
+                        <select id="step4-region" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border-gray);">
+                            <option value="eastus">East US</option>
+                            <option value="westeurope">West Europe</option>
+                            <option value="southeastasia">Southeast Asia</option>
+                        </select>
+                        <select id="step4-size" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border-gray);">
+                            <option value="small">Standard_B2s (2 vCPU, 4GB)</option>
+                            <option value="medium">Standard_D4s_v3 (4 vCPU, 16GB)</option>
+                            <option value="large">Standard_D8s_v3 (8 vCPU, 32GB)</option>
+                        </select>
+                        <select id="step4-os" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border-gray);">
+                            <option value="windows">Windows Server 2022</option>
+                            <option value="ubuntu">Ubuntu 22.04 LTS</option>
+                            <option value="rhel">Red Hat Enterprise Linux 9</option>
+                        </select>
+                        <button class="sim-btn" onclick="window.step4Deploy()">▶ Deploy VM</button>
+                        <button class="sim-btn reset" onclick="window.step4Reset()">↺ Reset</button>
+                    </div>
+
+                    <div class="sim-display">
+                        <div id="step4-visual" style="display: flex; justify-content: center; align-items: center; height: 200px;">
+                            <div style="text-align: center; color: var(--text-secondary);">
+                                <div style="font-size: 3rem; margin-bottom: 12px;">☁️</div>
+                                <div>Configure and deploy your infrastructure</div>
+                            </div>
+                        </div>
+                        
+                        <div id="step4-log" style="margin-top: 20px; font-family: monospace; font-size: 0.85rem; background: #1E1E1E; color: #4FC1FF; padding: 16px; border-radius: 8px; min-height: 120px; display: none;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: PaaS Deep Dive (Static) -->
+        <div id="step-5" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Platform as a Service</h1>
+                <div class="step-subtitle">Step 5: Managed Application Platforms</div>
+            </div>
+
+            <div class="content-card">
+                <p>PaaS abstracts away the underlying infrastructure, providing a complete development and deployment environment. You bring your code; Azure handles the runtime, middleware, and operating system.</p>
+                
+                <div class="card-grid" style="margin-top: 24px;">
+                    <div class="concept-card">
+                        <h3>🚀 Azure App Service</h3>
+                        <p>Fully managed web application hosting supporting .NET, Java, Node.js, Python, and PHP. Features auto-scaling, CI/CD integration, and custom domains.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>🗄️ Azure SQL Database</h3>
+                        <p>Managed relational database service with automated backups, patching, and high availability. Eliminates hardware and OS management.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>🔧 Azure Functions</h3>
+                        <p>Event-driven serverless compute that scales automatically. Pay only for execution time. Ideal for microservices and automation.</p>
+                    </div>
+                    <div class="concept-card">
+                        <h3>☸️ Azure Kubernetes Service</h3>
+                        <p>Managed container orchestration service. Azure manages the control plane while you manage the worker nodes and applications.</p>
+                    </div>
+                </div>
+
+                <div class="warning-box" style="margin-top: 24px;">
+                    <strong>Trade-off Alert:</strong> While PaaS reduces operational burden, it may limit your ability to install custom OS-level components or access specific kernel features required by legacy applications.
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6: PaaS Deployment Flow (Interactive) -->
+        <div id="step-6" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Code to Cloud</h1>
+                <div class="step-subtitle">Step 6: PaaS Deployment Pipeline</div>
+            </div>
+
+            <div class="content-card">
+                <p>Simulate deploying an application to Azure App Service. Experience how PaaS automates the underlying infrastructure configuration.</p>
+                
+                <div class="sim-box">
+                    <div class="sim-controls">
+                        <input type="text" id="step6-appname" placeholder="my-demo-app" style="padding: 10px; border: 1px solid var(--border-gray); border-radius: 6px; width: 200px;">
+                        <select id="step6-runtime" style="padding: 10px; border-radius: 6px; border: 1px solid var(--border-gray);">
+                            <option value="node">Node.js 18</option>
+                            <option value="dotnet">.NET 7</option>
+                            <option value="python">Python 3.11</option>
+                            <option value="java">Java 17</option>
+                        </select>
+                        <button class="sim-btn" onclick="window.step6Deploy()">🚀 Deploy Application</button>
+                        <button class="sim-btn reset" onclick="window.step6Reset()">↺ Reset</button>
+                    </div>
+
+                    <div class="sim-display" style="min-height: 250px;">
+                        <div id="step6-pipeline" style="display: none;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                                <div class="step6-stage" id="stage-source" style="flex: 1; text-align: center; padding: 16px; background: var(--bg-gray); border-radius: 8px; opacity: 0.5;">
+                                    <div style="font-size: 2rem;">📦</div>
+                                    <div>Source Code</div>
+                                </div>
+                                <div style="margin: 0 8px; color: var(--text-secondary);">→</div>
+                                <div class="step6-stage" id="stage-build" style="flex: 1; text-align: center; padding: 16px; background: var(--bg-gray); border-radius: 8px; opacity: 0.5;">
+                                    <div style="font-size: 2rem;">🔨</div>
+                                    <div>Build</div>
+                                </div>
+                                <div style="margin: 0 8px; color: var(--text-secondary);">→</div>
+                                <div class="step6-stage" id="stage-deploy" style="flex: 1; text-align: center; padding: 16px; background: var(--bg-gray); border-radius: 8px; opacity: 0.5;">
+                                    <div style="font-size: 2rem;">☁️</div>
+                                    <div>Deploy</div>
+                                </div>
+                                <div style="margin: 0 8px; color: var(--text-secondary);">→</div>
+                                <div class="step6-stage" id="stage-run" style="flex: 1; text-align: center; padding: 16px; background: var(--bg-gray); border-radius: 8px; opacity: 0.5;">
+                                    <div style="font-size: 2rem;">🌐</div>
+                                    <div>Running</div>
+                                </div>
+                            </div>
+                            
+                            <div id="step6-status" style="text-align: center; padding: 16px; background: var(--azure-light); border-radius: 8px; font-weight: 600; color: var(--azure-secondary);">
+                                Initializing deployment...
+                            </div>
+                        </div>
+                        
+                        <div id="step6-empty" style="text-align: center; padding: 60px 20px; color: var(--text-secondary);">
+                            Enter an application name and select a runtime to begin deployment
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 7: SaaS Deep Dive (Static) -->
+        <div id="step-7" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Software as a Service</h1>
+                <div class="step-subtitle">Step 7: Ready-to-Use Applications</div>
+            </div>
+
+            <div class="content-card">
+                <p>SaaS delivers fully functional applications over the internet, typically via subscription. You consume the software; the provider manages everything—from infrastructure to application code.</p>
+                
+                <div class="card-grid">
+                    <div style="background: linear-gradient(135deg, #E8F4FD, #CCE4F6); padding: 24px; border-radius: 12px;">
+                        <h3 class="text-azure mb-20">Microsoft 365</h3>
+                        <ul style="list-style: none;">
+                            <li class="mb-12">✉️ Exchange Online (Email)</li>
+                            <li class="mb-12">💬 Microsoft Teams (Collaboration)</li>
+                            <li class="mb-12">📊 SharePoint Online (Document Management)</li>
+                            <li>📅 Outlook Web App</li>
+                        </ul>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #F3F2F1, #E1DFDD); padding: 24px; border-radius: 12px;">
+                        <h3 class="text-secondary mb-20">Azure SaaS Examples</h3>
+                        <ul style="list-style: none;">
+                            <li class="mb-12">🧩 Power Platform (Low-code apps)</li>
+                            <li class="mb-12">🔗 Azure DevOps (CI/CD Pipelines)</li>
+                            <li class="mb-12">🤖 Dynamics 365 (CRM/ERP)</li>
+                            <li>🔐 Azure Active Directory</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 24px;">
+                    <h4 class="mb-12">Consumption Model Characteristics</h4>
+                    <div class="card-grid" style="margin-top: 16px; margin-bottom: 0;">
+                        <div>
+                            <strong>Benefits:</strong>
+                            <ul style="margin-left: 20px; margin-top: 8px;">
+                                <li>Zero infrastructure management</li>
+                                <li>Automatic updates and feature releases</li>
+                                <li>Accessibility from any device</li>
+                                <li>Predictable per-user pricing</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong>Constraints:</strong>
+                            <ul style="margin-left: 20px; margin-top: 8px;">
+                                <li>Limited customization options</li>
+                                <li>Data residency and compliance considerations</li>
+                                <li>Integration limitations with legacy systems</li>
+                                <li>Vendor lock-in risks</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 8: Shared Responsibility (Interactive) -->
+        <div id="step-8" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Shared Responsibility Model</h1>
+                <div class="step-subtitle">Step 8: Security Across Service Models</div>
+            </div>
+
+            <div class="content-card">
+                <p>Cloud security is a shared effort. Toggle between service models to visualize which security components Azure manages versus your organization's responsibilities.</p>
+                
+                <div class="toggle-container" style="max-width: 600px; margin: 24px auto;">
+                    <button class="toggle-btn active" onclick="window.step8SetModel('iaas')">IaaS</button>
+                    <button class="toggle-btn" onclick="window.step8SetModel('paas')">PaaS</button>
+                    <button class="toggle-btn" onclick="window.step8SetModel('saas')">SaaS</button>
+                </div>
+
+                <div class="sim-box" style="min-height: 400px;">
+                    <div class="layer-stack" style="max-width: 500px;">
+                        <div class="layer layer-you" id="resp-data" style="transition: all 0.3s;">
+                            📊 Data & Classification
+                            <div style="font-size: 0.8rem; font-weight: 400; margin-top: 4px;">Customer Managed</div>
+                        </div>
+                        
+                        <div class="layer layer-you" id="resp-apps" style="transition: all 0.3s;">
+                            🖥️ Applications & Code
+                            <div style="font-size: 0.8rem; font-weight: 400; margin-top: 4px;">Customer Managed</div>
+                        </div>
+                        
+                        <div class="layer layer-you" id="resp-runtime" style="transition: all 0.3s;">
+                            ⚙️ Runtime & Middleware
+                            <div style="font-size: 0.8rem; font-weight: 400; margin-top: 4px;" id="resp-runtime-text">Customer Managed</div>
+                        </div>
+                        
+                        <div class="layer layer-you" id="resp-os" style="transition: all 0.3s;">
+                            🐧 Operating System
+                            <div style="font-size: 0.8rem; font-weight: 400; margin-top: 4px;" id="resp-os-text">Customer Managed</div>
+                        </div>
+                        
+                        <div class="layer layer-provider" id="resp-virtual" style="transition: all 0.3s;">
+                            🔧 Virtualization & Host
+                            <div style="font-size: 0.8rem; font-weight: 400; margin-top: 4px;">Microsoft Managed</div>
+                        </div>
+                        
+                        <div class="layer layer-provider" id="resp-network" style="transition: all 0.3s;">
+                            🌐 Network & Physical Security
+                            <div style="font-size: 0.8rem; font-weight: 400; margin-top: 4px;">Microsoft Managed</div>
+                        </div>
+                    </div>
+                    
+                    <div id="step8-insight" style="margin-top: 24px; padding: 16px; background: white; border-radius: 8px; border-left: 4px solid var(--azure-primary);">
+                        <strong>IaaS Mode:</strong> You maintain responsibility for the OS, runtime, and applications. Patch management and hardening are your tasks.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 9: Comparison Matrix (Static) -->
+        <div id="step-9" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Selecting the Right Model</h1>
+                <div class="step-subtitle">Step 9: Decision Framework</div>
+            </div>
+
+            <div class="content-card">
+                <p>Choosing between IaaS, PaaS, and SaaS depends on your team's technical capabilities, compliance requirements, and time-to-market pressures.</p>
+                
+                <div style="overflow-x: auto; margin-top: 24px;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+                        <thead>
+                            <tr style="background: var(--azure-primary); color: white;">
+                                <th style="padding: 16px; text-align: left; border: 1px solid var(--border-gray);">Criteria</th>
+                                <th style="padding: 16px; text-align: center; border: 1px solid var(--border-gray);">IaaS</th>
+                                <th style="padding: 16px; text-align: center; border: 1px solid var(--border-gray);">PaaS</th>
+                                <th style="padding: 16px; text-align: center; border: 1px solid var(--border-gray);">SaaS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: white;">
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); font-weight: 600;">Control Level</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">High</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Medium</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Low</td>
+                            </tr>
+                            <tr style="background: var(--bg-gray);">
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); font-weight: 600;">Management Overhead</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">High</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Low</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Minimal</td>
+                            </tr>
+                            <tr style="background: white;">
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); font-weight: 600;">Customization</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Unlimited</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Limited</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Configuration Only</td>
+                            </tr>
+                            <tr style="background: var(--bg-gray);">
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); font-weight: 600;">Time to Deploy</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Hours/Days</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Minutes</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Immediate</td>
+                            </tr>
+                            <tr style="background: white;">
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); font-weight: 600;">Scaling Method</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Manual/Scripted</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Auto-scaling</td>
+                                <td style="padding: 14px; border: 1px solid var(--border-gray); text-align: center;">Provider Managed</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-grid" style="margin-top: 24px;">
+                    <div class="info-box" style="margin: 0;">
+                        <strong>Legacy Migration:</strong> Start with IaaS to replicate on-premises environments, then refactor to PaaS for operational efficiency.
+                    </div>
+                    <div class="info-box" style="margin: 0;">
+                        <strong>Greenfield Development:</strong> Prefer PaaS for new applications to accelerate delivery and reduce technical debt.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 10: Cost Analysis (Interactive) -->
+        <div id="step-10" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Total Cost of Ownership</h1>
+                <div class="step-subtitle">Step 10: Economic Comparison</div>
+            </div>
+
+            <div class="content-card">
+                <p>Adjust the workload parameters to compare estimated costs across delivery models. Note how operational expenses shift from capital expenditure to operational expenditure.</p>
+                
+                <div class="sim-box">
+                    <div class="sim-controls" style="flex-direction: column; gap: 16px;">
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Compute Hours/Month</span>
+                                <span id="step10-hours-val">730 hrs</span>
+                            </div>
+                            <input type="range" id="step10-hours" min="100" max="730" value="730" oninput="window.step10UpdateCost()">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Storage (GB)</span>
+                                <span id="step10-storage-val">500 GB</span>
+                            </div>
+                            <input type="range" id="step10-storage" min="50" max="2000" value="500" oninput="window.step10UpdateCost()">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Admin Time Required</span>
+                                <span id="step10-admin-val">40 hrs/month</span>
+                            </div>
+                            <input type="range" id="step10-admin" min="0" max="80" value="40" oninput="window.step10UpdateCost()">
+                        </div>
+                        
+                        <button class="sim-btn reset" onclick="window.step10Reset()">↺ Reset Values</button>
+                    </div>
+
+                    <div style="margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <div style="background: white; padding: 20px; border-radius: 12px; border: 2px solid var(--border-gray);">
+                            <h4 style="color: var(--azure-secondary); margin-bottom: 12px;">IaaS Estimate</h4>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--text-primary);" id="cost-iaas">$0</div>
+                            <div class="cost-bar">
+                                <div class="cost-fill" id="bar-iaas" style="width: 0%;">0%</div>
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px;">
+                                Infrastructure + OS Management Labor
+                            </p>
+                        </div>
+                        
+                        <div style="background: white; padding: 20px; border-radius: 12px; border: 2px solid var(--azure-primary); box-shadow: 0 4px 12px rgba(0,120,212,0.1);">
+                            <h4 style="color: var(--azure-primary); margin-bottom: 12px;">PaaS Estimate ⭐</h4>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--azure-primary);" id="cost-paas">$0</div>
+                            <div class="cost-bar">
+                                <div class="cost-fill" id="bar-paas" style="width: 0%;">0%</div>
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px;">
+                                Platform Service + Minimal Management
+                            </p>
+                        </div>
+                        
+                        <div style="background: white; padding: 20px; border-radius: 12px; border: 2px solid var(--border-gray);">
+                            <h4 style="color: var(--text-secondary); margin-bottom: 12px;">SaaS Estimate</h4>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--text-primary);" id="cost-saas">$0</div>
+                            <div class="cost-bar">
+                                <div class="cost-fill" id="bar-saas" style="width: 0%;">0%</div>
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px;">
+                                Per-User Subscription Model
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 11: Migration Strategies (Interactive) -->
+        <div id="step-11" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Migration Strategies</h1>
+                <div class="step-subtitle">Step 11: The 6 R's of Cloud Migration</div>
+            </div>
+
+            <div class="content-card">
+                <p>Select a migration strategy to understand which cloud service model best supports that approach and the associated effort level.</p>
+                
+                <div class="hexagon-grid" style="max-width: 700px;">
+                    <div class="hexagon" onclick="window.step11Select('rehost')">
+                        <div style="font-size: 1.5rem; margin-bottom: 4px;">🏠</div>
+                        <div>Rehost</div>
+                    </div>
+                    <div class="hexagon" onclick="window.step11Select('replatform')">
+                        <div style="font-size: 1.5rem; margin-bottom: 4px;">🔄</div>
+                        <div>Replatform</div>
+                    </div>
+                    <div class="hexagon" onclick="window.step11Select('repurchase')">
+                        <div style="font-size: 1.5rem; margin-bottom: 4px;">🛒</div>
+                        <div>Repurchase</div>
+                    </div>
+                    <div class="hexagon" onclick="window.step11Select('refactor')">
+                        <div style="font-size: 1.5rem; margin-bottom: 4px;">🔧</div>
+                        <div>Refactor</div>
+                    </div>
+                    <div class="hexagon" onclick="window.step11Select('retire')">
+                        <div style="font-size: 1.5rem; margin-bottom: 4px;">🗑️</div>
+                        <div>Retire</div>
+                    </div>
+                    <div class="hexagon" onclick="window.step11Select('retain')">
+                        <div style="font-size: 1.5rem; margin-bottom: 4px;">📋</div>
+                        <div>Retain</div>
+                    </div>
+                </div>
+
+                <div id="step11-detail" style="margin-top: 24px; background: white; border-radius: 12px; padding: 24px; border: 1px solid var(--border-gray); display: none;">
+                    <h3 id="step11-title" style="color: var(--azure-primary); margin-bottom: 12px;"></h3>
+                    <p id="step11-desc" style="margin-bottom: 16px;"></p>
+                    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <strong style="color: var(--text-secondary);">Target Model:</strong>
+                            <div id="step11-model" style="margin-top: 4px; font-weight: 600;"></div>
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <strong style="color: var(--text-secondary);">Effort Level:</strong>
+                            <div id="step11-effort" style="margin-top: 4px; font-weight: 600;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 24px;">
+                    <strong>Strategic Insight:</strong> Most enterprises use a portfolio approach—Rehosting legacy systems quickly for immediate savings, while Refactoring critical applications to leverage cloud-native PaaS capabilities.
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 12: Security Basics (Static) -->
+        <div id="step-12" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Security Across Models</h1>
+                <div class="step-subtitle">Step 12: Defense in Depth</div>
+            </div>
+
+            <div class="content-card">
+                <p>Each service model requires different security approaches. Understanding where your responsibilities begin and end is crucial for maintaining compliance.</p>
+                
+                <div class="card-grid">
+                    <div class="concept-card" style="border-left-color: #D13438;">
+                        <h3 style="color: #D13438;">IaaS Security Priorities</h3>
+                        <ul style="margin-left: 20px; margin-top: 12px;">
+                            <li>OS patching and hardening</li>
+                            <li>Antivirus/EDR installation</li>
+                            <li>Host-based firewall configuration</li>
+                            <li>Disk encryption (Azure Disk Encryption)</li>
+                            <li>Vulnerability scanning</li>
+                            <li>Identity management (Azure AD Join)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="concept-card" style="border-left-color: var(--azure-primary);">
+                        <h3 style="color: var(--azure-primary);">PaaS Security Priorities</h3>
+                        <ul style="margin-left: 20px; margin-top: 12px;">
+                            <li>Application-level authentication</li>
+                            <li>Secrets management (Azure Key Vault)</li>
+                            <li>Network isolation (Private Endpoints)</li>
+                            <li>Input validation and sanitization</li>
+                            <li>Secure deployment practices</li>
+                            <li>Managed identity usage</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="content-card" style="margin-top: 24px;">
+                    <h3 class="mb-20">Universal Security Controls (All Models)</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                        <div style="text-align: center; padding: 20px; background: var(--bg-gray); border-radius: 8px;">
+                            <div style="font-size: 2rem; margin-bottom: 8px;">🔐</div>
+                            <div style="font-weight: 600;">Identity & Access</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">MFA, RBAC, Conditional Access</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: var(--bg-gray); border-radius: 8px;">
+                            <div style="font-size: 2rem; margin-bottom: 8px;">🛡️</div>
+                            <div style="font-weight: 600;">Data Protection</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Encryption at rest/transit</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: var(--bg-gray); border-radius: 8px;">
+                            <div style="font-size: 2rem; margin-bottom: 8px;">📊</div>
+                            <div style="font-weight: 600;">Monitoring</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Azure Monitor, Sentinel</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: var(--bg-gray); border-radius: 8px;">
+                            <div style="font-size: 2rem; margin-bottom: 8px;">🔒</div>
+                            <div style="font-weight: 600;">Network Security</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">NSGs, Azure Firewall</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 13: Scaling Events (Interactive) -->
+        <div id="step-13" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Elastic Scaling</h1>
+                <div class="step-subtitle">Step 13: Handling Load Variations</div>
+            </div>
+
+            <div class="content-card">
+                <p>Simulate traffic load on a web application and observe how different service models handle scaling events automatically or manually.</p>
+                
+                <div class="sim-box">
+                    <div class="sim-controls">
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                            <span class="text-secondary">Load:</span>
+                            <input type="range" id="step13-load" min="10" max="100" value="20" style="flex: 1;" oninput="window.step13UpdateLoad()">
+                            <span id="step13-load-val" style="font-weight: 600; min-width: 50px;">20%</span>
+                        </div>
+                        <button class="sim-btn" onclick="window.step13Simulate()">📈 Simulate Traffic</button>
+                        <button class="sim-btn reset" onclick="window.step13Reset()">↺ Reset</button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                        <div style="background: white; padding: 16px; border-radius: 8px; border: 1px solid var(--border-gray);">
+                            <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px;">IaaS (Manual/VMSS)</div>
+                            <div class="server-rack" id="step13-iaas" style="min-height: 120px; padding: 12px;">
+                                <div class="server-unit active" style="height: 30px; font-size: 0.8rem;">VM-01</div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: white; padding: 16px; border-radius: 8px; border: 2px solid var(--azure-primary);">
+                            <div style="font-size: 0.9rem; color: var(--azure-primary); margin-bottom: 8px; font-weight: 600;">PaaS (Auto-scale)</div>
+                            <div class="server-rack" id="step13-paas" style="min-height: 120px; padding: 12px;">
+                                <div class="server-unit active" style="height: 30px; font-size: 0.8rem; background: linear-gradient(90deg, #0078D4, #005A9E);">Instance-01</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: #1E1E1E; color: #4FC1FF; padding: 16px; border-radius: 8px; font-family: monospace; font-size: 0.85rem; min-height: 100px;" id="step13-logs">
+                        <div style="color: #6B7280;">// Scaling logs will appear here...</div>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong>Scaling Latency:</strong> IaaS virtual machines take minutes to provision. PaaS instances scale in seconds. SaaS scales transparently in the background.
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 14: Real World Case (Static) -->
+        <div id="step-14" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Architecture Decision</h1>
+                <div class="step-subtitle">Step 14: Case Study Analysis</div>
+            </div>
+
+            <div class="content-card">
+                <div style="background: linear-gradient(135deg, #E8F4FD, #CCE4F6); padding: 24px; border-radius: 12px; margin-bottom: 24px;">
+                    <h3 style="color: var(--azure-secondary); margin-bottom: 12px;">🏢 Scenario: RetailCorp Migration</h3>
+                    <p>RetailCorp operates a legacy e-commerce platform running on Windows Server and SQL Server 2012. They experience seasonal traffic spikes (Black Friday, holidays) and need to modernize within 6 months.</p>
+                    <p style="margin-top: 12px;"><strong>Constraints:</strong> Limited DevOps staff, PCI-DSS compliance required, custom .NET Framework 4.5 dependencies.</p>
+                </div>
+
+                <h3 class="mb-20">Recommended Architecture</h3>
+                
+                <div class="card-grid">
+                    <div class="concept-card">
+                        <h3>Phase 1: Rehost (IaaS)</h3>
+                        <p>Migrate existing VMs to Azure using Azure Migrate. Maintains compatibility with .NET Framework 4.5 while exiting on-premises datacenters. Use Azure Site Recovery for disaster recovery.</p>
+                        <div style="margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary);">
+                            <strong>Services:</strong> Azure VMs, Azure SQL VM, Azure Site Recovery
+                        </div>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>Phase 2: Replatform (PaaS)</h3>
+                        <p>Refactor applications to .NET 6/7 and migrate to Azure App Service. Move databases to Azure SQL Database (PaaS) for automated patching and backups. Implement auto-scaling for seasonal demand.</p>
+                        <div style="margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary);">
+                            <strong>Services:</strong> App Service, Azure SQL Database, Azure Front Door
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 24px;">
+                    <h4 class="mb-12">Decision Rationale</h4>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Time Pressure:</strong> IaaS allows rapid migration without code changes</li>
+                        <li><strong>Technical Debt:</strong> Legacy .NET Framework requires Windows compatibility</li>
+                        <li><strong>Staffing:</strong> Limited operations staff benefits from PaaS automation in Phase 2</li>
+                        <li><strong>Compliance:</strong> Azure maintains PCI-DSS certification across all service models</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 15: Knowledge Check -->
+        <div id="step-15" class="step-content">
+            <div class="step-header">
+                <h1 class="step-title">Knowledge Verification</h1>
+                <div class="step-subtitle">Step 15: Validate Your Understanding</div>
+            </div>
+
+            <div class="content-card" style="margin-bottom: 20px;">
+                <p>Let's verify your knowledge before you start building for real.</p>
+            </div>
+
+            <div class="quiz-container">
+                <div class="question" id="q1">
+                    <div class="question-text">1. Which cloud delivery model provides the highest level of control over the operating system and installed middleware?</div>
+                    <label class="option" onclick="window.step15Select(1, 'a', false)">
+                        <input type="radio" name="q1" style="margin-right: 8px;"> SaaS (Software as a Service)
+                    </label>
+                    <label class="option" onclick="window.step15Select(1, 'b', true)">
+                        <input type="radio" name="q1" style="margin-right: 8px;"> IaaS (Infrastructure as a Service)
+                    </label>
+                    <label class="option" onclick="window.step15Select(1, 'c', false)">
+                        <input type="radio" name="q1" style="margin-right: 8px;"> PaaS (Platform as a Service)
+                    </label>
+                    <div class="feedback" id="feedback-q1"></div>
+                </div>
+
+                <div class="question" id="q2">
+                    <div class="question-text">2. A company wants to deploy email services quickly without managing servers or installing software. Which model fits best?</div>
+                    <label class="option" onclick="window.step15Select(2, 'a', false)">
+                        <input type="radio" name="q2" style="margin-right: 8px;"> IaaS with Azure VMs
+                    </label>
+                    <label class="option" onclick="window.step15Select(2, 'b', true)">
+                        <input type="radio" name="q2" style="margin-right: 8px;"> SaaS with Microsoft 365
+                    </label>
+                    <label class="option" onclick="window.step15Select(2, 'c', false)">
+                        <input type="radio" name="q2" style="margin-right: 8px;"> PaaS with Azure App Service
+                    </label>
+                    <div class="feedback" id="feedback-q2"></div>
+                </div>
+
+                <div class="question" id="q3">
+                    <div class="question-text">3. What is the primary trade-off when choosing PaaS over IaaS?</div>
+                    <label class="option" onclick="window.step15Select(3, 'a', false)">
+                        <input type="radio" name="q3" style="margin-right: 8px;"> Higher operational management requirements
+                    </label>
+                    <label class="option" onclick="window.step15Select(3, 'b', false)">
+                        <input type="radio" name="q3" style="margin-right: 8px;"> Increased capital expenditure
+                    </label>
+                    <label class="option" onclick="window.step15Select(3, 'c', true)">
+                        <input type="radio" name="q3" style="margin-right: 8px;"> Reduced infrastructure control for increased automation
+                    </label>
+                    <div class="feedback" id="feedback-q3"></div>
+                </div>
+            </div>
+
+            <div class="resources-section">
+                <div class="resources-title">📚 Official Resources</div>
+                <a href="https://docs.microsoft.com/en-us/azure/architecture/guide/" class="resource-link" target="_blank">Azure Architecture Center - Cloud Design Patterns</a>
+                <a href="https://docs.microsoft.com/en-us/learn/modules/principles-cloud-computing/" class="resource-link" target="_blank">Microsoft Learn: Principles of Cloud Computing</a>
+                <a href="https://azure.microsoft.com/en-us/pricing/calculator/" class="resource-link" target="_blank">Azure Pricing Calculator</a>
+                <a href="https://docs.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility" class="resource-link" target="_blank">Shared Responsibility Model Documentation</a>
+                <a href="https://azure.microsoft.com/en-us/migration/" class="resource-link" target="_blank">Azure Migration Center - 6R Strategies</a>
+            </div>
+
+            <div style="text-align: center; margin-top: 32px; margin-bottom: 20px;">
+                <button class="action-btn" onclick="window.step15Restart()" style="background: var(--text-secondary);">
+                    <span>↺</span>
+                    <span>Restart Module</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Fixed Navigation Footer -->
+    <footer class="nav-footer">
+        <button class="nav-btn nav-btn-secondary" id="prev-btn" onclick="window.navigateSteps(-1)" disabled>
+            ← Previous
+        </button>
+        <div class="step-indicator">
+            Step <span id="current-step-num">1</span> of 15
+        </div>
+        <button class="nav-btn nav-btn-primary" id="next-btn" onclick="window.navigateSteps(1)">
+            Next →
+        </button>
+    </footer>
+
+    <script>
+        // Global Error Handler (Critical Safety Guardrail)
+        window.onerror = function(message, source, lineno, colno, error) {
+            const errorDisplay = document.getElementById('error-display');
+            if (errorDisplay) {
+                errorDisplay.style.display = 'block';
+                errorDisplay.innerHTML = `
+                    <strong>⚠️ Error Detected</strong><br>
+                    <small>Line ${lineno}: ${message}</small><br>
+                    <small>Source: ${source}</small>
+                `;
+                setTimeout(() => {
+                    errorDisplay.style.display = 'none';
+                }, 5000);
+            }
+            console.error('Module Error:', error);
+            return true;
+        };
+
+        // State Management
+        let currentStep = 1;
+        const totalSteps = 15;
+        
+        // Step-specific state isolation
+        const stepState = {
+            step2: { currentMode: null },
+            step4: { isDeploying: false },
+            step6: { isDeploying: false },
+            step8: { currentModel: 'iaas' },
+            step10: { hours: 730, storage: 500, admin: 40 },
+            step11: { selected: null },
+            step13: { load: 20, instances: { iaas: 1, paas: 1 } },
+            step15: { answers: {} }
+        };
+
+        // Navigation Functions
+        window.navigateSteps = function(direction) {
+            const newStep = currentStep + direction;
+            if (newStep >= 1 && newStep <= totalSteps) {
+                document.getElementById(`step-${currentStep}`).classList.remove('active');
+                currentStep = newStep;
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+                updateNavigationUI();
+                
+                // Reset scroll
+                window.scrollTo(0, 0);
+            }
+        };
+
+        window.initializeNextStep = function() {
+            window.navigateSteps(1);
+        };
+
+        function updateNavigationUI() {
+            document.getElementById('current-step-num').textContent = currentStep;
+            document.getElementById('prev-btn').disabled = currentStep === 1;
+            document.getElementById('next-btn').disabled = currentStep === totalSteps;
+            
+            if (currentStep === totalSteps) {
+                document.getElementById('next-btn').textContent = 'Complete';
+            } else {
+                document.getElementById('next-btn').textContent = 'Next →';
+            }
+        }
+
+        // Swipe Navigation with Conflict Prevention
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            // Check if touch is on interactive element
+            const target = e.target;
+            const isInteractive = target.tagName === 'BUTTON' || 
+                                  target.tagName === 'INPUT' || 
+                                  target.tagName === 'SELECT' || 
+                                  target.closest('.sim-box') || 
+                                  target.closest('.interactive');
+            
+            if (!isInteractive) {
+                touchStartX = e.changedTouches[0].screenX;
+            }
+        }, {passive: true});
+
+        document.addEventListener('touchend', function(e) {
+            const target = e.target;
+            const isInteractive = target.tagName === 'BUTTON' || 
+                                  target.tagName === 'INPUT' || 
+                                  target.tagName === 'SELECT' || 
+                                  target.closest('.sim-box') || 
+                                  target.closest('.interactive');
+            
+            if (!isInteractive && touchStartX !== 0) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }
+        }, {passive: true});
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - next
+                    window.navigateSteps(1);
+                } else {
+                    // Swipe right - previous
+                    window.navigateSteps(-1);
+                }
+            }
+            touchStartX = 0;
+            touchEndX = 0;
+        }
+
+        // Step 2: Pizza Analogy Simulation
+        window.step2SetMode = function(mode) {
+            const stack = document.getElementById('step2-stack');
+            const icon = document.getElementById('step2-icon');
+            const title = document.getElementById('step2-title');
+            const desc = document.getElementById('step2-desc');
+            
+            stack.style.display = 'flex';
+            stepState.step2.currentMode = mode;
+            
+            // Reset all layers
+            const layers = stack.querySelectorAll('.layer');
+            layers.forEach(layer => {
+                layer.className = 'layer';
+                layer.style.opacity = '1';
+            });
+            
+            const configs = {
+                onprem: {
+                    icon: '🏠',
+                    title: 'On-Premises (Traditional)',
+                    desc: 'You manage everything from the physical servers to the applications. Full control, full responsibility.',
+                    you: ['layer-apps', 'layer-data', 'layer-runtime', 'layer-middleware', 'layer-os', 'layer-virtual', 'layer-servers', 'layer-storage', 'layer-networking']
+                },
+                iaas: {
+                    icon: '🖥️',
+                    title: 'IaaS: Infrastructure as a Service',
+                    desc: 'Azure manages the physical infrastructure. You manage everything from the OS upward—like renting a kitchen but bringing your own ingredients.',
+                    you: ['layer-apps', 'layer-data', 'layer-runtime', 'layer-middleware', 'layer-os'],
+                    provider: ['layer-virtual', 'layer-servers', 'layer-storage', 'layer-networking']
+                },
+                paas: {
+                    icon: '⚙️',
+                    title: 'PaaS: Platform as a Service',
+                    desc: 'Azure manages the infrastructure and platform runtime. You focus only on your application and data—like ordering a meal kit with pre-measured ingredients.',
+                    you: ['layer-apps', 'layer-data'],
+                    provider: ['layer-runtime', 'layer-middleware', 'layer-os', 'layer-virtual', 'layer-servers', 'layer-storage', 'layer-networking']
+                },
+                saas: {
+                    icon: '📱',
+                    title: 'SaaS: Software as a Service',
+                    desc: 'Azure manages everything. You simply use the application—like ordering delivery from a restaurant.',
+                    you: [],
+                    provider: ['layer-apps', 'layer-data', 'layer-runtime', 'layer-middleware', 'layer-os', 'layer-virtual', 'layer-servers', 'layer-storage', 'layer-networking']
+                }
+            };
+            
+            const config = configs[mode];
+            icon.textContent = config.icon;
+            title.textContent = config.title;
+            desc.textContent = config.desc;
+            
+            if (config.you) {
+                config.you.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.className = 'layer layer-you';
+                        el.style.borderColor = '#FF8C00';
+                    }
+                });
+            }
+            
+            if (config.provider) {
+                config.provider.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.className = 'layer layer-provider';
+                        el.style.borderColor = '#0078D4';
+                    }
+                });
+            }
+        };
+
+        window.step2Reset = function() {
+            document.getElementById('step2-stack').style.display = 'none';
+            document.getElementById('step2-icon').textContent = '🍕';
+            document.getElementById('step2-title').textContent = 'Select a Model Above';
+            document.getElementById('step2-desc').textContent = 'Click the buttons to see how responsibility shifts between you and the provider.';
+            stepState.step2.currentMode = null;
+        };
+
+        // Step 4: VM Deployment Simulation
+        window.step4Deploy = function() {
+            if (stepState.step4.isDeploying) return;
+            stepState.step4.isDeploying = true;
+            
+            const region = document.getElementById('step4-region').value;
+            const size = document.getElementById('step4-size').value;
+            const os = document.getElementById('step4-os').value;
+            const visual = document.getElementById('step4-visual');
+            const log = document.getElementById('step4-log');
+            
+            log.style.display = 'block';
+            log.innerHTML = '';
+            visual.innerHTML = '<div class="pulse" style="text-align: center;"><div style="font-size: 3rem;">🖥️</div><div style="color: var(--azure-primary); font-weight: 600;">Deploying...</div></div>';
+            
+            const logs = [
+                `> az vm create --resource-group production --name app-server-01`,
+                `> Region: ${region.toUpperCase()}`,
+                `> Size: ${size.toUpperCase()}`,
+                `> Image: ${os === 'windows' ? 'Win2022Datacenter' : os === 'ubuntu' ? 'Ubuntu2204' : 'RHEL90'}`,
+                `> Validating deployment parameters...`,
+                `> Allocating virtual network resources...`,
+                `> Creating network interface...`,
+                `> Provisioning OS disk (128GB Premium SSD)...`,
+                `> Starting virtual machine...`,
+                `> Configuring VM extensions...`,
+                `> Deployment successful!`,
+                `> Public IP: 20.231.45.${Math.floor(Math.random() * 255)}`
+            ];
+            
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i >= logs.length) {
+                    clearInterval(interval);
+                    stepState.step4.isDeploying = false;
+                    visual.innerHTML = '<div style="text-align: center;"><div style="font-size: 3rem;">✅</div><div style="color: var(--success); font-weight: 600;">Deployment Complete</div></div>';
+                    return;
+                }
+                log.innerHTML += logs[i] + '<br>';
+                log.scrollTop = log.scrollHeight;
+                i++;
+            }, 800);
+        };
+
+        window.step4Reset = function() {
+            stepState.step4.isDeploying = false;
+            document.getElementById('step4-visual').innerHTML = '<div style="text-align: center; color: var(--text-secondary);"><div style="font-size: 3rem; margin-bottom: 12px;">☁️</div><div>Configure and deploy your infrastructure</div></div>';
+            document.getElementById('step4-log').style.display = 'none';
+            document.getElementById('step4-log').innerHTML = '';
+        };
+
+        // Step 6: PaaS Deployment Pipeline
+        window.step6Deploy = function() {
+            if (stepState.step6.isDeploying) return;
+            
+            const appName = document.getElementById('step6-appname').value || 'my-app';
+            const runtime = document.getElementById('step6-runtime').value;
+            stepState.step6.isDeploying = true;
+            
+            document.getElementById('step6-empty').style.display = 'none';
+            document.getElementById('step6-pipeline').style.display = 'block';
+            
+            const stages = ['source', 'build', 'deploy', 'run'];
+            const runtimes = { node: 'Node.js', dotnet: '.NET', python: 'Python', java: 'Java' };
+            
+            document.getElementById('step6-status').textContent = `Initiating deployment for ${appName} (${runtimes[runtime]})...`;
+            
+            stages.forEach((stage, index) => {
+                setTimeout(() => {
+                    const el = document.getElementById(`stage-${stage}`);
+                    el.style.opacity = '1';
+                    el.style.backgroundColor = '#0078D4';
+                    el.style.color = 'white';
+                    el.style.transform = 'scale(1.05)';
+                    
+                    setTimeout(() => {
+                        el.style.transform = 'scale(1)';
+                    }, 200);
+                    
+                    const statusMessages = {
+                        source: 'Pulling source code from repository...',
+                        build: `Building ${runtimes[runtime]} application artifacts...`,
+                        deploy: 'Deploying to Azure App Service...',
+                        run: 'Application startup complete. Health checks passed.'
+                    };
+                    document.getElementById('step6-status').textContent = statusMessages[stage];
+                    
+                    if (index === stages.length - 1) {
+                        stepState.step6.isDeploying = false;
+                        document.getElementById('step6-status').innerHTML = `<span style="color: #107C10;">✅ Deployment successful! App available at https://${appName}.azurewebsites.net</span>`;
+                    }
+                }, index * 1500);
+            });
+        };
+
+        window.step6Reset = function() {
+            stepState.step6.isDeploying = false;
+            document.getElementById('step6-empty').style.display = 'block';
+            document.getElementById('step6-pipeline').style.display = 'none';
+            const stages = ['source', 'build', 'deploy', 'run'];
+            stages.forEach(stage => {
+                const el = document.getElementById(`stage-${stage}`);
+                el.style.opacity = '0.5';
+                el.style.backgroundColor = '#F3F2F1';
+                el.style.color = 'inherit';
+            });
+            document.getElementById('step6-appname').value = '';
+        };
+
+        // Step 8: Shared Responsibility Model
+        window.step8SetModel = function(model) {
+            stepState.step8.currentModel = model;
+            
+            // Update toggle buttons
+            const buttons = document.querySelectorAll('#step-8 .toggle-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const configs = {
+                iaas: {
+                    you: ['resp-data', 'resp-apps', 'resp-runtime', 'resp-os'],
+                    provider: ['resp-virtual', 'resp-network'],
+                    runtimeText: 'Customer Managed',
+                    osText: 'Customer Managed',
+                    insight: 'IaaS Mode: You maintain responsibility for the OS, runtime, and applications. Patch management and hardening are your tasks.'
+                },
+                paas: {
+                    you: ['resp-data', 'resp-apps'],
+                    provider: ['resp-runtime', 'resp-os', 'resp-virtual', 'resp-network'],
+                    runtimeText: 'Provider Managed',
+                    osText: 'Provider Managed',
+                    insight: 'PaaS Mode: Azure manages the runtime and OS. You focus on application code and data security.'
+                },
+                saas: {
+                    you: ['resp-data'],
+                    provider: ['resp-apps', 'resp-runtime', 'resp-os', 'resp-virtual', 'resp-network'],
+                    runtimeText: 'Provider Managed',
+                    osText: 'Provider Managed',
+                    insight: 'SaaS Mode: Microsoft manages everything including the application. You only manage your data and access control.'
+                }
+            };
+            
+            const config = configs[model];
+            
+            // Reset all to provider first
+            ['resp-data', 'resp-apps', 'resp-runtime', 'resp-os'].forEach(id => {
+                const el = document.getElementById(id);
+                el.className = 'layer layer-provider';
+            });
+            
+            // Set customer managed
+            config.you.forEach(id => {
+                const el = document.getElementById(id);
+                el.className = 'layer layer-you';
+            });
+            
+            document.getElementById('resp-runtime-text').textContent = config.runtimeText;
+            document.getElementById('resp-os-text').textContent = config.osText;
+            document.getElementById('step8-insight').innerHTML = `<strong>${model.toUpperCase()} Mode:</strong> ${config.insight}`;
+        };
+
+        // Step 10: Cost Calculator
+        window.step10UpdateCost = function() {
+            const hours = parseInt(document.getElementById('step10-hours').value);
+            const storage = parseInt(document.getElementById('step10-storage').value);
+            const admin = parseInt(document.getElementById('step10-admin').value);
+            
+            document.getElementById('step10-hours-val').textContent = hours + ' hrs';
+            document.getElementById('step10-storage-val').textContent = storage + ' GB';
+            document.getElementById('step10-admin-val').textContent = admin + ' hrs/month';
+            
+            // Calculate costs (simplified model)
+            const iaasCompute = hours * 0.10; // $0.10 per hour for VM
+            const iaasStorage = storage * 0.10; // $0.10 per GB
+            const iaasAdmin = admin * 50; // $50/hour admin cost
+            const iaasTotal = Math.round(iaasCompute + iaasStorage + iaasAdmin);
+            
+            const paasCompute = hours * 0.15; // Higher compute cost
+            const paasStorage = storage * 0.12;
+            const paasAdmin = admin * 0.3 * 50; // 70% less admin time
+            const paasTotal = Math.round(paasCompute + paasStorage + paasAdmin);
+            
+            const saasTotal = Math.round((storage / 10) * 20); // Per user model
+            
+            // Update displays
+            document.getElementById('cost-iaas').textContent = '$' + iaasTotal;
+            document.getElementById('cost-paas').textContent = '$' + paasTotal;
+            document.getElementById('cost-saas').textContent = '$' + saasTotal;
+            
+            // Update bars
+            const max = Math.max(iaasTotal, paasTotal, saasTotal, 1);
+            document.getElementById('bar-iaas').style.width = (iaasTotal / max * 100) + '%';
+            document.getElementById('bar-iaas').textContent = Math.round(iaasTotal / max * 100) + '%';
+            document.getElementById('bar-paas').style.width = (paasTotal / max * 100) + '%';
+            document.getElementById('bar-paas').textContent = Math.round(paasTotal / max * 100) + '%';
+            document.getElementById('bar-saas').style.width = (saasTotal / max * 100) + '%';
+            document.getElementById('bar-saas').textContent = Math.round(saasTotal / max * 100) + '%';
+        };
+
+        window.step10Reset = function() {
+            document.getElementById('step10-hours').value = 730;
+            document.getElementById('step10-storage').value = 500;
+            document.getElementById('step10-admin').value = 40;
+            window.step10UpdateCost();
+        };
+
+        // Step 11: Migration Strategies
+        window.step11Select = function(strategy) {
+            // Reset hexagons
+            document.querySelectorAll('#step-11 .hexagon').forEach(h => h.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            const details = {
+                rehost: {
+                    title: 'Rehost (Lift and Shift)',
+                    desc: 'Move applications to Azure VMs without modification. Fastest migration path with minimal risk, but doesn\'t leverage cloud-native features.',
+                    model: 'IaaS (Virtual Machines)',
+                    effort: 'Low effort, Low optimization'
+                },
+                replatform: {
+                    title: 'Replatform (Lift and Reshape)',
+                    desc: 'Make minor optimizations during migration, such as moving from SQL Server on VM to Azure SQL Database. Balance of speed and cloud benefits.',
+                    model: 'PaaS (Managed Databases, App Service)',
+                    effort: 'Medium effort, Medium optimization'
+                },
+                repurchase: {
+                    title: 'Repurchase (Drop and Shop)',
+                    desc: 'Move from perpetual licenses to SaaS subscriptions. For example, migrating from on-premise Exchange to Microsoft 365.',
+                    model: 'SaaS (Microsoft 365, Dynamics)',
+                    effort: 'Low effort, High optimization'
+                },
+                refactor: {
+                    title: 'Refactor / Rearchitect',
+                    desc: 'Reimagine applications using cloud-native architectures (microservices, serverless). Highest benefit but requires significant development.',
+                    model: 'PaaS (Containers, Functions, Service Fabric)',
+                    effort: 'High effort, High optimization'
+                },
+                retire: {
+                    title: 'Retire',
+                    desc: 'Decommission applications that are no longer needed. Often reveals 10-20% of portfolio that can be simply turned off.',
+                    model: 'N/A (Cost Savings)',
+                    effort: 'No migration required'
+                },
+                retain: {
+                    title: 'Retain (Revisit)',
+                    desc: 'Keep certain applications on-premises due to regulatory constraints, latency requirements, or pending deprecation.',
+                    model: 'On-Premises / Hybrid',
+                    effort: 'No change'
+                }
+            };
+            
+            const d = details[strategy];
+            document.getElementById('step11-detail').style.display = 'block';
+            document.getElementById('step11-title').textContent = d.title;
+            document.getElementById('step11-desc').textContent = d.desc;
+            document.getElementById('step11-model').textContent = d.model;
+            document.getElementById('step11-effort').textContent = d.effort;
+        };
+
+        // Step 13: Scaling Simulation
+        window.step13UpdateLoad = function() {
+            const load = document.getElementById('step13-load').value;
+            document.getElementById('step13-load-val').textContent = load + '%';
+        };
+
+        window.step13Simulate = function() {
+            const load = parseInt(document.getElementById('step13-load').value);
+            const logs = document.getElementById('step13-logs');
+            
+            logs.innerHTML = '';
+            
+            const addLog = (msg, color = '#4FC1FF') => {
+                logs.innerHTML += `<div style="color: ${color}; margin-bottom: 4px;">${msg}</div>`;
+                logs.scrollTop = logs.scrollHeight;
+            };
+            
+            addLog(`[${new Date().toLocaleTimeString()}] Load spike detected: ${load}% CPU utilization`);
+            
+            // IaaS behavior (slower, VMSS)
+            setTimeout(() => {
+                if (load > 70) {
+                    const needed = Math.ceil(load / 50);
+                    const current = stepState.step13.instances.iaas;
+                    if (needed > current) {
+                        addLog(`[IaaS] Scale-out triggered. Adding ${needed - current} VM(s)...`, '#FFB900');
+                        const container = document.getElementById('step13-iaas');
+                        for (let i = current; i < needed; i++) {
+                            setTimeout(() => {
+                                const vm = document.createElement('div');
+                                vm.className = 'server-unit active slide-in';
+                                vm.style.height = '30px';
+                                vm.style.fontSize = '0.8rem';
+                                vm.textContent = `VM-0${i + 1}`;
+                                container.appendChild(vm);
+                                addLog(`[IaaS] VM-0${i + 1} provisioned (4m 32s)`, '#107C10');
+                            }, (i - current) * 2000);
+                        }
+                        stepState.step13.instances.iaas = needed;
+                    }
+                } else if (load < 30 && stepState.step13.instances.iaas > 1) {
+                    addLog(`[IaaS] Scale-in triggered. Removing excess capacity...`, '#D13438');
+                } else {
+                    addLog(`[IaaS] Current capacity sufficient. No scaling required.`);
+                }
+            }, 500);
+            
+            // PaaS behavior (fast, auto-scale)
+            setTimeout(() => {
+                if (load > 60) {
+                    const needed = Math.ceil(load / 40);
+                    const current = stepState.step13.instances.paas;
+                    if (needed > current) {
+                        addLog(`[PaaS] Auto-scale activated. Spinning up ${needed - current} instance(s)...`, '#0078D4');
+                        const container = document.getElementById('step13-paas');
+                        for (let i = current; i < needed; i++) {
+                            setTimeout(() => {
+                                const inst = document.createElement('div');
+                                inst.className = 'server-unit active slide-in';
+                                inst.style.height = '30px';
+                                inst.style.fontSize = '0.8rem';
+                                inst.style.background = 'linear-gradient(90deg, #0078D4, #005A9E)';
+                                inst.textContent = `Instance-0${i + 1}`;
+                                container.appendChild(inst);
+                                addLog(`[PaaS] Instance-0${i + 1} ready (12s)`, '#107C10');
+                            }, (i - current) * 500);
+                        }
+                        stepState.step13.instances.paas = needed;
+                    }
+                } else {
+                    addLog(`[PaaS] Health checks passed. Traffic distributed.`);
+                }
+            }, 1000);
+        };
+
+        window.step13Reset = function() {
+            document.getElementById('step13-load').value = 20;
+            document.getElementById('step13-load-val').textContent = '20%';
+            document.getElementById('step13-logs').innerHTML = '<div style="color: #6B7280;">// Scaling logs will appear here...</div>';
+            
+            // Reset racks
+            document.getElementById('step13-iaas').innerHTML = '<div class="server-unit active" style="height: 30px; font-size: 0.8rem;">VM-01</div>';
+            document.getElementById('step13-paas').innerHTML = '<div class="server-unit active" style="height: 30px; font-size: 0.8rem; background: linear-gradient(90deg, #0078D4, #005A9E);">Instance-01</div>';
+            
+            stepState.step13.instances = { iaas: 1, paas: 1 };
+        };
+
+        // Step 15: Quiz Logic
+        window.step15Select = function(question, option, isCorrect) {
+            // Clear previous selections
+            const qEl = document.getElementById(`q${question}`);
+            qEl.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            // Mark selected
+            event.currentTarget.classList.add('selected');
+            if (isCorrect) {
+                event.currentTarget.classList.add('correct');
+            } else {
+                event.currentTarget.classList.add('incorrect');
+                // Highlight correct answer
+                const options = qEl.querySelectorAll('.option');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            
+            // Show feedback
+            const feedback = document.getElementById(`feedback-q${question}`);
+            feedback.classList.add('show');
+            
+            const feedbacks = {
+                q1: {
+                    correct: 'Correct! IaaS provides the most control, including the operating system layer.',
+                    incorrect: 'Incorrect. IaaS is the only model that gives you direct OS control.'
+                },
+                q2: {
+                    correct: 'Correct! SaaS (Microsoft 365) provides email services without any infrastructure management.',
+                    incorrect: 'Incorrect. SaaS is the best choice for standard business software like email.'
+                },
+                q3: {
+                    correct: 'Correct! PaaS trades infrastructure control for automated management and faster deployment.',
+                    incorrect: 'Incorrect. PaaS reduces management overhead, not increases it.'
+                }
+            };
+            
+            feedback.innerHTML = isCorrect ? 
+                `<span style="color: #107C10;">✓ ${feedbacks['q' + question].correct}</span>` :
+                `<span style="color: #D13438;">✗ ${feedbacks['q' + question].incorrect}</span>`;
+            
+            stepState.step15.answers[question] = isCorrect;
+        };
+
+        window.step15Restart = function() {
+            currentStep = 1;
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('step-1').classList.add('active');
+            updateNavigationUI();
+            window.scrollTo(0, 0);
+            
+            // Reset all simulations
+            window.step2Reset();
+            window.step4Reset();
+            window.step6Reset();
+            window.step10Reset();
+            window.step13Reset();
+            stepState.step15.answers = {};
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateNavigationUI();
+            window.step10UpdateCost(); // Initialize cost calculator
+        });
+
+    </script>
+</body>
+</html>

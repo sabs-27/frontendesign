@@ -7,13 +7,16 @@
     "upload": "node scripts/upload-simulations.js",
     "batch-upload": "node scripts/batch-upload.js --config upload-config.json",
     "dev": "cd worker && wrangler dev",
-    "deploy": "cd worker && wrangler deploy"
+    "deploy": "cd worker && wrangler deploy",
+    "serve": "live-server --port=5500 --open=Website.html --watch=Website.html",
+    "live": "live-server --port=5500 --open=Website.html --watch=Website.html"
   },
   "dependencies": {
     "nanoid": "^5.0.0",
     "node-html-parser": "^6.1.0"
   },
   "devDependencies": {
-    "wrangler": "^4.60.0"
+    "wrangler": "^4.60.0",
+    "live-server": "^1.2.2"
   }
 }

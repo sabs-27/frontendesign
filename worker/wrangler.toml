@@ -16,7 +16,7 @@ id = "e5dc25fdeb9d42eb8947287323cf7027"
 
 # R2 Bucket binding
 [[r2_buckets]]
-binding = "R2"
+binding = "R2_NEW"
 bucket_name = "learning-simulations"
 
 [vars]

@@ -2,6 +2,7 @@
  * CLOUDFLARE WORKER - LEARNING PLATFORM API
  * Main entry point for all API requests
  */
+import { htmlBase64 } from './index_html_base64.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -163,6 +164,15 @@ export default {
       // GET /api/auth/google/callback
       if (path === '/api/auth/google/callback' && request.method === 'GET') {
         return await handleGoogleAuthCallback(request, env, corsHeaders);
+      }
+
+      // DEBUG: R2 List Route (Temporary)
+      if (path === '/debug/r2') {
+        const listed = await env.R2_NEW.list();
+        return jsonResponse({
+          keys: listed.objects.map(o => o.key),
+          truncated: listed.truncated
+        }, 200, corsHeaders);
       }
 
       // ===== ADMIN ROUTES =====
@@ -375,7 +385,7 @@ export default {
 
       // Serve Admin.html from R2
       if (path === '/Admin.html' || path === '/admin.html') {
-        const object = await env.R2.get('Admin.html');
+        const object = await env.R2_NEW.get('Admin.html');
         if (object) {
           return new Response(object.body, {
             headers: {
@@ -388,7 +398,7 @@ export default {
 
       // Serve admin-drag.js from R2
       if (path === '/admin-drag.js') {
-        const object = await env.R2.get('admin-drag.js');
+        const object = await env.R2_NEW.get('admin-drag.js');
         if (object) {
           return new Response(object.body, {
             headers: {
@@ -401,7 +411,7 @@ export default {
 
       // Serve admin-edit.html from R2
       if (path === '/admin-edit' || path === '/admin-edit.html') {
-        const object = await env.R2.get('admin-edit.html');
+        const object = await env.R2_NEW.get('admin-edit.html');
         if (object) {
           return new Response(object.body, {
             headers: {
@@ -418,23 +428,39 @@ export default {
         return await handleServeSimulation(path, env, corsHeaders);
       }
 
-      // 9. Serve Website.html from R2
-      // GET / or /Website.html
-      if (path === '/' || path === '/Website.html') {
-        const object = await env.R2.get('Website.html');
-        if (object) {
-          return new Response(object.body, {
-            headers: {
-              ...corsHeaders,
-              'Content-Type': 'text/html',
-              'Cache-Control': 'no-cache, no-store, must-revalidate'
-            }
-          });
+      // 9. Standard Static Site Serving (index.html)
+      // GET / or /index.html
+      if (path === '/' || path === '/index.html') {
+        // EMERGENCY FIX: Serve embedded HTML directly to bypass R2 issues
+        // ALWAYS try to serve index.html first as the source of truth
+
+        // Decode Base64 to binary string
+        const binaryString = atob(htmlBase64);
+        // Convert binary string to Uint8Array (bytes)
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
         }
+
+        return new Response(bytes, {
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'text/html; charset=utf-8', // Explicit charset
+            // STRICT NO CACHE as requested by user standardized prompt
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+          }
+        });
       }
 
       // 404 - Route not found
-      return jsonResponse({ error: 'Not found' }, 404, corsHeaders);
+      return jsonResponse({
+        error: 'Not found',
+        path: path,
+        message: 'Could not find index.html in R2.',
+        debug_tip: 'Upload index.html to R2 bucket'
+      }, 404, corsHeaders);
 
     } catch (error) {
       console.error('Worker error:', error);
@@ -1049,7 +1075,7 @@ async function handleServeSimulation(path, env, corsHeaders) {
   const key = path.substring(1);
 
   // Fetch from R2
-  const object = await env.R2.get(key);
+  const object = await env.R2_NEW.get(key);
 
   if (!object) {
     return new Response('Simulation not found', {
@@ -1232,7 +1258,7 @@ async function handleAdminUploadSimulation(request, env, corsHeaders) {
 
     // Upload file to R2
     const fileContent = await file.arrayBuffer();
-    await env.R2.put(file_path, fileContent, {
+    await env.R2_NEW.put(file_path, fileContent, {
       httpMetadata: { contentType: 'text/html' }
     });
 
@@ -1289,7 +1315,7 @@ async function handleAdminBulkUpload(request, env, corsHeaders) {
 
         // Upload to R2
         const fileContent = await file.arrayBuffer();
-        await env.R2.put(file_path, fileContent, {
+        await env.R2_NEW.put(file_path, fileContent, {
           httpMetadata: { contentType: 'text/html' }
         });
 

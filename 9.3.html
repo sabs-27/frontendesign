@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9.3 Repository Access Levels and Visibility Controls</title>
+    <style>
+        :root {
+            /* Brand Colors - GitHub Theme */
+            --gh-dark: #24292f;
+            --gh-blue: #0969da;
+            --gh-blue-hover: #0860c9;
+            --gh-green: #2da44e;
+            --gh-red: #cf222e;
+            --gh-gray-light: #f6f8fa;
+            --gh-border: #d0d7de;
+            --gh-text-muted: #656d76;
+            --gh-white: #ffffff;
+            
+            /* UI Dimensions */
+            --header-height: 60px;
+            --footer-height: 70px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--gh-white);
+            color: var(--gh-dark);
+            padding-top: calc(var(--header-height) + 20px);
+            padding-bottom: calc(var(--footer-height) + 40px);
+            overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background-color: var(--gh-white);
+            border-bottom: 1px solid var(--gh-border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .brand-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--gh-dark);
+        }
+
+        .brand-text span {
+            color: var(--gh-blue);
+        }
+
+        /* --- Main Layout --- */
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .step-container {
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .step-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Typography & Cards --- */
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--gh-dark);
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            color: var(--gh-text-muted);
+            font-weight: 400;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            margin-top: 1.5rem;
+            color: var(--gh-dark);
+            border-left: 4px solid var(--gh-blue);
+            padding-left: 10px;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+            color: #374151;
+        }
+
+        .card {
+            background: var(--gh-white);
+            border: 1px solid var(--gh-border);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .info-box {
+            background-color: var(--gh-gray-light);
+            border: 1px solid var(--gh-border);
+            border-radius: 6px;
+            padding: 16px;
+            margin: 20px 0;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .info-box i {
+            font-size: 1.2rem;
+        }
+
+        /* --- Mission Objectives (Step 1) --- */
+        .mission-card {
+            background-color: var(--gh-dark);
+            color: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .mission-header {
+            color: var(--gh-blue);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mission-list {
+            list-style: none;
+        }
+
+        .mission-list li {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05rem;
+        }
+
+        /* --- Interactive Elements --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--gh-green);
+            color: white;
+        }
+        .btn-primary:hover { background-color: #2c974b; }
+
+        .btn-secondary {
+            background-color: var(--gh-gray-light);
+            border-color: var(--gh-border);
+            color: var(--gh-dark);
+        }
+        .btn-secondary:hover { background-color: #f3f4f6; border-color: #babbbd; }
+
+        .btn-large {
+            padding: 16px 32px;
+            font-size: 1.2rem;
+            border-radius: 12px;
+        }
+
+        /* --- Specific Simulation Styles --- */
+        
+        /* Step 3: Toggle */
+        .visibility-sim {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: var(--gh-gray-light);
+            border-radius: 8px;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--gh-dark); }
+        input:checked + .slider:before { transform: translateX(26px); }
+        .vis-status { font-size: 3rem; transition: all 0.3s; }
+
+        /* Step 6: Matrix */
+        .role-selector button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px;
+            margin-bottom: 5px;
+            background: white;
+            border: 1px solid var(--gh-border);
+            border-radius: 4px;
+        }
+        .role-selector button.active {
+            background-color: var(--gh-blue);
+            color: white;
+            border-color: var(--gh-blue);
+        }
+        .perm-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .perm-item {
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background: var(--gh-gray-light);
+            color: #999;
+        }
+        .perm-item.allowed {
+            background-color: #dafbe1;
+            color: var(--gh-green);
+            font-weight: 600;
+        }
+
+        /* Step 8: Collaborators */
+        .collab-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .collab-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--gh-border);
+            border-radius: 6px;
+        }
+        .collab-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 100px;
+        }
+        .collab-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border: 1px solid var(--gh-border);
+            border-radius: 6px;
+        }
+        .role-tag {
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--gh-gray-light);
+            color: var(--gh-text-muted);
+            font-weight: 600;
+        }
+        .role-tag.admin { background: #ffebe9; color: var(--gh-red); }
+        .role-tag.write { background: #ddf4ff; color: var(--gh-blue); }
+
+        /* Step 10: Protection */
+        .pr-view {
+            border: 1px solid var(--gh-border);
+            border-radius: 6px;
+            padding: 20px;
+        }
+        .pr-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--gh-border);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .pr-status {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .status-success { color: var(--gh-green); }
+        .status-error { color: var(--gh-red); }
+
+        /* Step 15: Quiz */
+        .quiz-container {
+            display: grid;
+            gap: 20px;
+        }
+        .quiz-question {
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .quiz-options label {
+            display: block;
+            padding: 10px;
+            border: 1px solid var(--gh-border);
+            border-radius: 6px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .quiz-options label:hover {
+            background-color: var(--gh-gray-light);
+        }
+        .quiz-options input[type="radio"] {
+            margin-right: 10px;
+        }
+        .feedback-msg {
+            margin-top: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            min-height: 1.2em;
+        }
+        .correct { color: var(--gh-green); }
+        .incorrect { color: var(--gh-red); }
+
+        .resources-list {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--gh-border);
+        }
+        .resources-list a {
+            display: block;
+            color: var(--gh-blue);
+            text-decoration: none;
+            margin-bottom: 8px;
+        }
+        .resources-list a:hover { text-decoration: underline; }
+
+        /* --- Footer --- */
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: var(--footer-height);
+            background-color: var(--gh-white);
+            border-top: 1px solid var(--gh-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .progress-indicator {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            color: var(--gh-text-muted);
+            background: white;
+            padding: 0 10px;
+        }
+
+        /* --- Mobile --- */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            .perm-grid { grid-template-columns: 1fr; }
+            .collab-form { flex-direction: column; }
+            .btn { width: 100%; margin-bottom: 10px; }
+            footer { flex-direction: column; justify-content: center; height: auto; padding: 10px; gap: 10px; }
+            .progress-indicator { position: static; transform: none; margin-bottom: 5px; }
+            .footer-btns { display: flex; width: 100%; gap: 10px; }
+            .footer-btns button { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Universal Crash Handler -->
+    <script>
+        window.onerror = function(message, source, lineno) {
+            const errorDiv = document.createElement('div');
+            errorDiv.style.position = 'fixed';
+            errorDiv.style.top = '0';
+            errorDiv.style.left = '0';
+            errorDiv.style.width = '100%';
+            errorDiv.style.background = '#cf222e';
+            errorDiv.style.color = 'white';
+            errorDiv.style.zIndex = '99999';
+            errorDiv.style.padding = '10px';
+            errorDiv.style.fontFamily = 'monospace';
+            errorDiv.style.fontSize = '12px';
+            errorDiv.innerHTML = `⚠️ SYSTEM ERROR: ${message} <br> Line: ${lineno}`;
+            document.body.appendChild(errorDiv);
+        };
+    </script>
+
+    <header>
+        <div class="brand-text">9.3 <span>Repository Access Levels and Visibility Controls</span></div>
+    </header>
+
+    <main id="main-content">
+        <!-- Step 1 -->
+        <div id="step-1" class="step-container active">
+            <h1>9.3 Repository Access Levels and Visibility Controls</h1>
+            <h2>Step 1: Introduction to Access Control</h2>
+            
+            <p>Welcome to the module on managing who can see and change your code. In this module, you will learn how to secure your GitHub repositories, manage teams, and implement policies that keep your code safe while enabling collaboration.</p>
+            <p>Understanding permissions is critical. It prevents accidental deletions, protects intellectual property, and ensures that the right people have the right access at the right time.</p>
+
+            <div class="card mission-card">
+                <div class="mission-header">
+                    <span>🛡️ MISSION OBJECTIVES</span>
+                </div>
+                <ul class="mission-list">
+                    <li>🔐 Understand the difference between Public and Private visibility.</li>
+                    <li>🗝️ Master the 5 levels of repository permissions (Read to Admin).</li>
+                    <li>👥 Practice inviting and managing collaborators.</li>
+                    <li>🛑 Implement Branch Protection Rules to enforce quality.</li>
+                    <li>🤝 Learn the difference between individual and team permissions.</li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn btn-primary btn-large" onclick="window.initializeNextStep()">
+                    🚀 Start Mission
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="step-2" class="step-container">
+            <h1>Step 2: Visibility - Public vs. Private</h1>
+            <p>Every repository on GitHub starts with a fundamental setting: <strong>Visibility</strong>. This determines who can find and view your project.</p>
+            
+            <div class="card">
+                <h3>🌍 Public Repositories</h3>
+                <p>Visible to everyone on the internet. Anyone can clone (download) your code. Open source projects are almost always Public.</p>
+                <div class="info-box">
+                    <i>ℹ️</i>
+                    <div>Even if a repo is public, only people you grant permission to can push code changes.</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔒 Private Repositories</h3>
+                <p>Visible only to you and the people you explicitly invite. This is standard for commercial software, personal prototypes, or sensitive data handling.</p>
+                <div class="info-box">
+                    <i>💡</i>
+                    <div>Private repos are free on GitHub, but the number of collaborators might be limited depending on your plan.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Interactive Toggle -->
+        <div id="step-3" class="step-container">
+            <h1>Step 3: Controlling Visibility</h1>
+            <p>Repository owners can change visibility at any time. Let's simulate the impact of toggling this switch.</p>
+            
+            <div class="card sim-box">
+                <div class="visibility-sim">
+                    <div>
+                        <h3>Repository Settings</h3>
+                        <p style="margin-bottom: 5px;">Change Visibility:</p>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="vis-toggle" onchange="window.toggleVisibilitySim()">
+                            <span class="slider"></span>
+                        </label>
+                        <div id="vis-label" style="margin-top:10px; font-weight:bold;">Public</div>
+                    </div>
+                    <div style="text-align: center; flex: 1; border-left: 1px solid #ddd; padding-left: 20px;">
+                        <div style="margin-bottom: 10px; font-size: 0.9rem; color: #666;">OUTSIDE VIEW</div>
+                        <div id="vis-icon" class="vis-status">🌍</div>
+                        <div id="vis-msg">World can see this repo</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="window.resetVisibilitySim()">↺ Reset Simulation</button>
+        </div>
+
+        <!-- Step 4 -->
+        <div id="step-4" class="step-container">
+            <h1>Step 4: Who Needs Access?</h1>
+            <p>Once visibility is set, you decide <em>who</em> can modify the code. GitHub uses a granular permission system.</p>
+            
+            <div class="card">
+                <h3>The Players</h3>
+                <ul>
+                    <li><strong>The Owner:</strong> Usually the person who created the repo. They have full control.</li>
+                    <li><strong>Collaborators:</strong> Specific people invited to help on the repo.</li>
+                    <li><strong>Teams:</strong> Groups of people (e.g., "Frontend Team") given access at once.</li>
+                    <li><strong>Outside Users:</strong> People on the internet. They can see Public repos, but can't touch Private ones.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div id="step-5" class="step-container">
+            <h1>Step 5: The Permission Ladder</h1>
+            <p>Permissions are hierarchical. A higher level includes all abilities of the levels below it.</p>
+
+            <div class="card">
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="background:#ffebe9; padding:10px; border-left:5px solid #cf222e;">
+                        <strong>Admin</strong> - Full control. Can add collaborators, transfer repo, delete repo.
+                    </div>
+                    <div style="background:#ddf4ff; padding:10px; border-left:5px solid #0969da;">
+                        <strong>Maintain</strong> - Manage issues, PRs, and some settings, but no dangerous "Admin" tasks.
+                    </div>
+                    <div style="background:#ddf4ff; padding:10px; border-left:5px solid #0969da;">
+                        <strong>Write</strong> - Can push code directly and manage PRs.
+                    </div>
+                    <div style="background:#f6f8fa; padding:10px; border-left:5px solid #656d76;">
+                        <strong>Triage</strong> - Manage issues and labels without writing code.
+                    </div>
+                    <div style="background:#f6f8fa; padding:10px; border-left:5px solid #656d76;">
+                        <strong>Read</strong> - Can view and clone. Cannot make changes.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6: Interactive Matrix -->
+        <div id="step-6" class="step-container">
+            <h1>Step 6: Permission Matrix</h1>
+            <p>Select a role on the left to see exactly what actions they can perform.</p>
+            
+            <div class="card sim-box" style="display:flex; gap:20px; flex-wrap:wrap;">
+                <div class="role-selector" style="flex:1; min-width:200px;">
+                    <button onclick="window.selectRole('read')" id="btn-read">Read</button>
+                    <button onclick="window.selectRole('triage')" id="btn-triage">Triage</button>
+                    <button onclick="window.selectRole('write')" id="btn-write">Write</button>
+                    <button onclick="window.selectRole('maintain')" id="btn-maintain">Maintain</button>
+                    <button onclick="window.selectRole('admin')" id="btn-admin">Admin</button>
+                </div>
+                <div style="flex:2; min-width:250px;">
+                    <h3>Capabilities for <span id="role-display" style="color:var(--gh-blue);">Read</span></h3>
+                    <div class="perm-grid" id="perm-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 7 -->
+        <div id="step-7" class="step-container">
+            <h1>Step 7: Admin Powers</h1>
+            <p>The <strong>Admin</strong> role holds the "keys to the kingdom." It's powerful but comes with responsibility.</p>
+            
+            <div class="card">
+                <h3>⚠️ Danger Zone</h3>
+                <p>Only Admins can access the "Danger Zone" in repository settings. Actions here are often irreversible.</p>
+                <ul style="margin-left:20px; margin-bottom:20px;">
+                    <li><strong>Transfer Repository:</strong> Move the repo to another user or org.</li>
+                    <li><strong>Delete Repository:</strong> Permanent deletion of all code, issues, and history.</li>
+                    <li><strong>Manage Teams:</strong> Assign large groups of people to the repo.</li>
+                </ul>
+                <div class="info-box">
+                    <i>🛡️</i>
+                    <div><strong>Best Practice:</strong> In large teams, limit the number of Admins to 2-3 trusted leads to prevent accidental deletion.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 8: Interactive Collaborators -->
+        <div id="step-8" class="step-container">
+            <h1>Step 8: Managing Collaborators</h1>
+            <p>Let's practice inviting people to your repository. You need to provide their username and assign a role.</p>
+            
+            <div class="card sim-box">
+                <div class="collab-form">
+                    <input type="text" id="new-collab-name" class="collab-input" placeholder="Enter username (e.g., devJane)">
+                    <select id="new-collab-role" class="collab-input">
+                        <option value="Read">Read</option>
+                        <option value="Write">Write</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="window.addCollaborator()">Invite</button>
+                </div>
+                
+                <h3>Current Collaborators</h3>
+                <div id="collab-list-container" class="collab-list">
+                    <div class="collab-badge">
+                        <span>@you (Owner)</span>
+                        <span class="role-tag admin">Admin</span>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="window.resetCollabs()">↺ Reset List</button>
+        </div>
+
+        <!-- Step 9 -->
+        <div id="step-9" class="step-container">
+            <h1>Step 9: Branch Protection Rules</h1>
+            <p>Admins have the power to restrict <em>themselves</em> and others using Branch Protection Rules. This ensures code quality before changes become permanent.</p>
+            
+            <div class="card">
+                <h3>🛑 Why Protect?</h3>
+                <p>Without protection, anyone with "Write" access can push directly to the `main` branch. If they push buggy code, the website goes down.</p>
+                <p><strong>Branch Protection</strong> prevents direct pushes and requires checks to pass before merging (Pull Requests).</p>
+            </div>
+
+            <div class="card">
+                <h3>Common Requirements</h3>
+                <ul>
+                    <li>✅ <strong>Require Pull Request reviews:</strong> At least one other person must approve the code.</li>
+                    <li>✅ <strong>Require status checks:</strong> Tests must pass (CI/CD).</li>
+                    <li>🚫 <strong>Restrict who can push:</strong> Only specific admins can bypass.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Step 10: Interactive Protection -->
+        <div id="step-10" class="step-container">
+            <h1>Step 10: Enforcing Protection</h1>
+            <p>You are an Admin. Configure the branch protection rule and try to merge a Pull Request.</p>
+            
+            <div class="card sim-box">
+                <div style="margin-bottom:20px;">
+                    <label style="font-weight:bold; display:flex; align-items:center; gap:10px; cursor:pointer;">
+                        <input type="checkbox" id="protection-toggle" onchange="window.updateProtectionLogic()">
+                        Require Pull Request Reviews before merging
+                    </label>
+                </div>
+
+                <div class="pr-view">
+                    <div class="pr-header">
+                        <span>PR #42: Fix login bug</span>
+                        <span id="pr-check-status" style="color:#999;">No checks required</span>
+                    </div>
+                    <div class="pr-status" id="pr-merge-status">Ready to merge</div>
+                    <button class="btn btn-primary" id="merge-btn" onclick="window.attemptMerge()">Merge Pull Request</button>
+                    <div id="merge-feedback" style="margin-top:10px; font-size:0.9rem;"></div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="window.resetProtectionSim()">↺ Reset Simulation</button>
+        </div>
+
+        <!-- Step 11 -->
+        <div id="step-11" class="step-container">
+            <h1>Step 11: Teams vs. Individuals</h1>
+            <p>Managing individual permissions works for small projects. For large organizations, GitHub uses <strong>Teams</strong>.</p>
+            
+            <div class="card">
+                <h3>🤝 The Team Approach</h3>
+                <p>A Team is a collection of people (e.g., "Engineering", "Design", "Security"). You give the <em>Team</em> access to a repository, and automatically every member of that team inherits that access.</p>
+                <div class="info-box">
+                    <i>⚡</i>
+                    <div><strong>Efficiency:</strong> If a new designer joins, you just add them to the "Design" team—they instantly get access to all repos the Design team has permission for.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 12: Interactive Teams -->
+        <div id="step-12" class="step-container">
+            <h1>Step 12: Assigning Team Access</h1>
+            <p>Assign the correct base permission level to the "Frontend" team for this repository.</p>
+            
+            <div class="card sim-box">
+                <h3>Team: Frontend (5 members)</h3>
+                <p>Select base access level:</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn btn-secondary" onclick="window.assignTeam('Read', this)">Read</button>
+                    <button class="btn btn-secondary" onclick="window.assignTeam('Write', this)">Write</button>
+                    <button class="btn btn-secondary" onclick="window.assignTeam('Admin', this)">Admin</button>
+                </div>
+                
+                <div id="team-perm-result" style="margin-top:20px; padding:15px; background:var(--gh-gray-light); border-radius:6px; display:none;">
+                    <strong>Result:</strong> Frontend Team now has <span id="team-perm-val" style="color:var(--gh-blue);"></span> access.
+                    <br><small>All 5 members updated instantly.</small>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="window.resetTeamSim()">↺ Reset</button>
+        </div>
+
+        <!-- Step 13 -->
+        <div id="step-13" class="step-container">
+            <h1>Step 13: Outside Collaborators</h1>
+            <p>Sometimes you need help from a freelancer or a community member who isn't part of your Organization.</p>
+            
+            <div class="card">
+                <h3>⚠️ Security Implications</h3>
+                <p>Adding an outside collaborator gives them access to your specific repository. However, they won't have access to other private repos in your organization unless explicitly invited.</p>
+                <div class="info-box" style="background:#fff8c5; border-color:#e3e2c0;">
+                    <i>👀</i>
+                    <div><strong>Audit:</strong> Regularly review your "Outside Collaborators" list to remove access for people who have finished their contracts.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 14 -->
+        <div id="step-14" class="step-container">
+            <h1>Step 14: Best Practices Summary</h1>
+            <p>Effective access control combines tool settings with team culture.</p>
+            
+            <div class="card">
+                <ul style="line-height:2;">
+                    <li><strong>Principle of Least Privilege:</strong> Give users the lowest level of access they need to do their job. Start with "Read", upgrade to "Write" only if necessary.</li>
+                    <li><strong>Protect Main:</strong> Always enable Branch Protection on `main` or `master` branches.</li>
+                    <li><strong>Use 2FA:</strong> Enforce Two-Factor Authentication for admins to prevent account takeovers.</li>
+                    <li><strong>Review Regularly:</strong> Audit who has access every quarter.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Step 15 -->
+        <div id="step-15" class="step-container">
+            <h1>Step 15: Knowledge Check</h1>
+            <p>Let's verify your knowledge before you start building for real.</p>
+            
+            <div class="quiz-container card">
+                <!-- Q1 -->
+                <div class="quiz-item">
+                    <div class="quiz-question">1. Which permission level allows a user to edit issues and manage pull requests, but cannot push code directly?</div>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q1" value="wrong" onclick="window.checkAnswer(1, this)">Write</label>
+                        <label><input type="radio" name="q1" value="correct" onclick="window.checkAnswer(1, this)">Triage</label>
+                        <label><input type="radio" name="q1" value="wrong" onclick="window.checkAnswer(1, this)">Maintain</label>
+                    </div>
+                    <div id="feedback-1" class="feedback-msg"></div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="quiz-item">
+                    <div class="quiz-question">2. Who can change a repository from Private to Public?</div>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q2" value="wrong" onclick="window.checkAnswer(2, this)">Anyone with Write access</label>
+                        <label><input type="radio" name="q2" value="wrong" onclick="window.checkAnswer(2, this)">Maintain role</label>
+                        <label><input type="radio" name="q2" value="correct" onclick="window.checkAnswer(2, this)">Admin role</label>
+                    </div>
+                    <div id="feedback-2" class="feedback-msg"></div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="quiz-item">
+                    <div class="quiz-question">3. What is the primary purpose of Branch Protection Rules?</div>
+                    <div class="quiz-options">
+                        <label><input type="radio" name="q3" value="wrong" onclick="window.checkAnswer(3, this)">To hide the branch from the team</label>
+                        <label><input type="radio" name="q3" value="correct" onclick="window.checkAnswer(3, this)">To enforce code quality reviews before merging</label>
+                        <label><input type="radio" name="q3" value="wrong" onclick="window.checkAnswer(3, this)">To automatically delete the branch after merging</label>
+                    </div>
+                    <div id="feedback-3" class="feedback-msg"></div>
+                </div>
+            </div>
+
+            <div class="resources-list">
+                <h3>📚 Official Resources</h3>
+                <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/about-repository-visibility" target="_blank">About Repository Visibility</a>
+                <a href="https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-user-account/managing-access-to-your-personal-repositories/repository-permission-levels-for-an-organization" target="_blank">Repository Permission Levels</a>
+                <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-branch-protection-rules" target="_blank">Managing Branch Protection Rules</a>
+            </div>
+
+            <div style="margin-top: 30px; text-align: center;">
+                <button class="btn btn-primary" onclick="window.restartModule()">↺ Restart Module</button>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <div class="progress-indicator">Step <span id="step-indicator">1</span> of 15</div>
+        <div class="footer-btns">
+            <button class="btn btn-secondary" id="prev-btn" onclick="window.navigateSteps(-1)">Previous</button>
+            <button class="btn btn-primary" id="next-btn" onclick="window.navigateSteps(1)">Next</button>
+        </div>
+    </footer>
+
+    <script>
+        // --- Global State ---
+        let currentStep = 1;
+        const totalSteps = 15;
+
+        // --- Navigation Logic ---
+        function navigateSteps(direction) {
+            const nextStep = currentStep + direction;
+            if (nextStep >= 1 && nextStep <= totalSteps) {
+                // Hide current
+                document.getElementById(`step-${currentStep}`).classList.remove('active');
+                
+                // Show next
+                currentStep = nextStep;
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+                
+                // Update UI
+                updateNavUI();
+                
+                // Scroll to top
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function initializeNextStep() {
+            navigateSteps(1);
+        }
+
+        function updateNavUI() {
+            document.getElementById('step-indicator').textContent = currentStep;
+            document.getElementById('prev-btn').disabled = (currentStep === 1);
+            document.getElementById('next-btn').disabled = (currentStep === totalSteps);
+            
+            // Update button styles for disabled state
+            document.getElementById('prev-btn').style.opacity = (currentStep === 1) ? '0.5' : '1';
+            document.getElementById('next-btn').style.display = (currentStep === totalSteps) ? 'none' : 'inline-flex';
+        }
+
+        function restartModule() {
+            // Clear states
+            resetVisibilitySim();
+            resetCollabs();
+            resetProtectionSim();
+            resetTeamSim();
+            
+            // Clear Quiz
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.querySelectorAll('.feedback-msg').forEach(f => f.textContent = '');
+
+            // Reset Step
+            document.getElementById('step-15').classList.remove('active');
+            currentStep = 1;
+            document.getElementById('step-1').classList.add('active');
+            updateNavUI();
+            window.scrollTo(0,0);
+        }
+
+        // --- Swipe Gestures ---
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, {passive: true});
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, {passive: true});
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            // Check if touching interactive element
+            const target = document.elementFromPoint(touchStartX, window.innerHeight/2); // Rough approximation for element check or use event.target from start
+            // Better check: use event target from touchstart if stored, but simple check:
+            // If target is inside a sim-box or button, ignore swipe.
+            const path = event.composedPath ? event.composedPath() : [];
+            let isInteractive = false;
+            for(let el of path) {
+                if(el.classList && (el.classList.contains('sim-box') || el.tagName === 'BUTTON' || el.tagName === 'INPUT')) {
+                    isInteractive = true;
+                    break;
+                }
+            }
+
+            if (!isInteractive) {
+                if (diff > swipeThreshold) {
+                    // Swipe Left -> Next
+                    navigateSteps(1);
+                } else if (diff < -swipeThreshold) {
+                    // Swipe Right -> Prev
+                    navigateSteps(-1);
+                }
+            }
+        }
+
+        // --- Step 3: Visibility Simulation ---
+        function toggleVisibilitySim() {
+            const isPrivate = document.getElementById('vis-toggle').checked;
+            const label = document.getElementById('vis-label');
+            const icon = document.getElementById('vis-icon');
+            const msg = document.getElementById('vis-msg');
+
+            if (isPrivate) {
+                label.textContent = "Private";
+                icon.textContent = "🔒";
+                msg.textContent = "Only collaborators can see this repo";
+            } else {
+                label.textContent = "Public";
+                icon.textContent = "🌍";
+                msg.textContent = "World can see this repo";
+            }
+        }
+
+        function resetVisibilitySim() {
+            document.getElementById('vis-toggle').checked = false;
+            toggleVisibilitySim();
+        }
+
+        // --- Step 6: Permission Matrix ---
+        const permissions = {
+            'read': ['View Code', 'Clone Repo', 'Create Fork'],
+            'triage': ['View Code', 'Clone Repo', 'Create Fork', 'Manage Issues', 'Manage Labels'],
+            'write': ['View Code', 'Clone Repo', 'Create Fork', 'Manage Issues', 'Manage Labels', 'Push Code', 'Manage PRs'],
+            'maintain': ['All of above', 'Edit Repo Metadata', 'Manage Teams'],
+            'admin': ['All of above', 'Add Collaborators', 'Delete Repo', 'Transfer Repo']
+        };
+
+        function selectRole(role) {
+            // Update buttons
+            document.querySelectorAll('.role-selector button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${role}`).classList.add('active');
+
+            // Update Text
+            document.getElementById('role-display').textContent = role.charAt(0).toUpperCase() + role.slice(1);
+
+            // Update Grid
+            const grid = document.getElementById('perm-grid');
+            grid.innerHTML = '';
+            
+            // Combine all possible perms to keep grid stable? No, just show the list for this role.
+            // To make it visual, let's list the specific set.
+            const rolePerms = permissions[role];
+            
+            rolePerms.forEach(perm => {
+                const div = document.createElement('div');
+                div.className = 'perm-item allowed';
+                div.textContent = perm;
+                grid.appendChild(div);
+            });
+        }
+        // Initialize
+        selectRole('read');
+
+
+        // --- Step 8: Collaborators ---
+        function addCollaborator() {
+            const name = document.getElementById('new-collab-name').value;
+            const role = document.getElementById('new-collab-role').value;
+            const list = document.getElementById('collab-list-container');
+
+            if(!name) return;
+
+            const badge = document.createElement('div');
+            badge.className = 'collab-badge';
+            badge.innerHTML = `
+                <span>@${name}</span>
+                <span class="role-tag ${role.toLowerCase()}">${role}</span>
+            `;
+            
+            list.appendChild(badge);
+            document.getElementById('new-collab-name').value = '';
+        }
+
+        function resetCollabs() {
+            const list = document.getElementById('collab-list-container');
+            list.innerHTML = `
+                <div class="collab-badge">
+                    <span>@you (Owner)</span>
+                    <span class="role-tag admin">Admin</span>
+                </div>
+            `;
+        }
+
+        // --- Step 10: Branch Protection Logic ---
+        function updateProtectionLogic() {
+            const isProtected = document.getElementById('protection-toggle').checked;
+            const status = document.getElementById('pr-check-status');
+            const mergeBtn = document.getElementById('merge-btn');
+            
+            if (isProtected) {
+                status.textContent = "❌ Approvals required: 0/1";
+                status.style.color = "var(--gh-red)";
+                mergeBtn.classList.remove('btn-primary');
+                mergeBtn.classList.add('btn-secondary');
+                mergeBtn.textContent = "Merge (Blocked)";
+            } else {
+                status.textContent = "No checks required";
+                status.style.color = "#999";
+                mergeBtn.classList.add('btn-primary');
+                mergeBtn.classList.remove('btn-secondary');
+                mergeBtn.textContent = "Merge Pull Request";
+            }
+            document.getElementById('merge-feedback').textContent = '';
+        }
+
+        function attemptMerge() {
+            const isProtected = document.getElementById('protection-toggle').checked;
+            const feedback = document.getElementById('merge-feedback');
+            
+            if (isProtected) {
+                feedback.textContent = "❌ Merge Failed: Branch protection rule requires approval.";
+                feedback.style.color = "var(--gh-red)";
+            } else {
+                feedback.textContent = "✅ Merge Successful!";
+                feedback.style.color = "var(--gh-green)";
+            }
+        }
+
+        function resetProtectionSim() {
+            document.getElementById('protection-toggle').checked = false;
+            updateProtectionLogic();
+        }
+
+        // --- Step 12: Teams ---
+        function assignTeam(role, btn) {
+            // Reset buttons
+            btn.parentElement.querySelectorAll('button').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-secondary');
+            });
+            // Highlight active
+            btn.classList.remove('btn-secondary');
+            btn.classList.add('btn-primary');
+            
+            const resultBox = document.getElementById('team-perm-result');
+            document.getElementById('team-perm-val').textContent = role;
+            resultBox.style.display = 'block';
+        }
+
+        function resetTeamSim() {
+            const container = document.querySelector('.sim-box');
+            container.querySelectorAll('button').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-secondary');
+            });
+            document.getElementById('team-perm-result').style.display = 'none';
+        }
+
+        // --- Step 15: Quiz ---
+        function checkAnswer(qNum, input) {
+            const feedback = document.getElementById(`feedback-${qNum}`);
+            const parent = input.closest('.quiz-options');
+            
+            // Clear previous styles in this question
+            parent.querySelectorAll('label').forEach(l => l.style.background = '');
+            
+            if (input.value === 'correct') {
+                feedback.textContent = "✅ Correct!";
+                feedback.className = "feedback-msg correct";
+                input.parentElement.style.background = "#ddf4ff"; // Light blue highlight
+            } else {
+                feedback.textContent = "❌ Incorrect, try again.";
+                feedback.className = "feedback-msg incorrect";
+                input.parentElement.style.background = "#ffebe9"; // Light red
+            }
+        }
+
+        // --- Expose functions to window for inline HTML events ---
+        window.initializeNextStep = initializeNextStep;
+        window.navigateSteps = navigateSteps;
+        window.toggleVisibilitySim = toggleVisibilitySim;
+        window.resetVisibilitySim = resetVisibilitySim;
+        window.selectRole = selectRole;
+        window.addCollaborator = addCollaborator;
+        window.resetCollabs = resetCollabs;
+        window.updateProtectionLogic = updateProtectionLogic;
+        window.attemptMerge = attemptMerge;
+        window.resetProtectionSim = resetProtectionSim;
+        window.assignTeam = assignTeam;
+        window.resetTeamSim = resetTeamSim;
+        window.checkAnswer = checkAnswer;
+        window.restartModule = restartModule;
+
+    </script>
+</body>
+</html>
