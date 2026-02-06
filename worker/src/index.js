@@ -982,6 +982,19 @@ export default {
           }
         }
 
+        // Serve admin-security.html from R2
+        if (path === '/admin-security' || path === '/admin-security.html') {
+          const object = await env.R2_NEW.get('admin-security.html');
+          if (object) {
+            return new Response(object.body, {
+              headers: {
+                ...corsHeaders,
+                'Content-Type': 'text/html',
+              }
+            });
+          }
+        }
+
         // 8. Serve simulation HTML from R2
         // GET /simulations/*
         if (path.startsWith('/simulations/')) {
@@ -1818,113 +1831,6 @@ async function handleAdminBulkImport(data, env, corsHeaders) {
  * POST /api/admin/upload-simulation
  * Upload single simulation file to R2 and create D1 record
  */
-async function handleAdminUploadSimulation(request, env, corsHeaders) {
-  try {
-    const formData = await request.formData();
-    const file = formData.get('file');
-    const course_id = formData.get('course_id');
-    const section_id = formData.get('section_id');
-    const title = formData.get('title');
-    let baseSlug = formData.get('slug');
-    const has_simulation = formData.get('has_simulation') === '1' ? 1 : 0;
-    // Safe Version: Parse display_order, default to 9999 if missing (resequence will fix)
-    const display_order = parseInt(formData.get('display_order')) || 9999;
-
-    if (!file || !course_id || !section_id || !title) {
-      return jsonResponse({ error: 'Missing required fields' }, 400, corsHeaders);
-    }
-
-    // File Validation
-    if (file.size > 50 * 1024 * 1024) {
-      return jsonResponse({ error: 'File size exceeds 50MB limit' }, 413, corsHeaders);
-    }
-    if (!file.name.toLowerCase().endsWith('.html')) {
-      return jsonResponse({ error: 'Only .html files are allowed' }, 400, corsHeaders);
-    }
-    // file.type can be unreliable, but good to check if available
-    if (file.type && !file.type.includes('text/html') && !file.type.includes('text/plain')) {
-      // lenient check
-    }
-
-    // Generate slug from title if not provided
-    if (!baseSlug) {
-      baseSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    }
-
-    // Ensure unique slug
-    const slug = await getUniqueSlug(env, baseSlug);
-
-    // Generate unique ID
-    const randomId = crypto.randomUUID().split('-')[0];
-    const timestamp = Date.now();
-    const id = `sim-${course_id}-${timestamp}`;
-
-    // 1. Sanitize Filename
-    const { sanitized: sanitizedFilename } = sanitizeFilename(file.name);
-
-    // 2. Validate MIME Type (already checked size and extension roughly, but verify strict)
-    if (!validateMimeType(file.type)) {
-      // Log attempt
-      await logFileAction(env, 'UPLOAD_DENIED_TYPE', 'unknown', null, { reason: 'Invalid MIME', type: file.type });
-      await logSecurityEvent(env, null, 'unsafe_upload', { ip: getClientIp(request), reason: 'invalid_mime', filename: file.name });
-      return jsonResponse({ error: 'Invalid file type. Only HTML allowed.' }, 400, corsHeaders);
-    }
-
-    // 3. Read Content & Scan
-    const buffer = await file.arrayBuffer();
-    const content = new TextDecoder().decode(buffer);
-
-    const scanResult = await scanHtmlFile(content);
-    if (!scanResult.safe) {
-      await logFileAction(env, 'UPLOAD_DENIED_SCAN', 'unknown', null, { reason: scanResult.violation, details: scanResult.details });
-      await logSecurityEvent(env, null, 'unsafe_upload', { ip: getClientIp(request), reason: 'scan_violation', filename: file.name, details: scanResult.violation });
-      return jsonResponse({
-        error: 'File blocked by security scan',
-        code: 'UNSAFE_FILE_CONTENT',
-        details: scanResult.violation
-      }, 400, corsHeaders);
-    }
-
-    // 4. Inject Security Wrapper (CSP)
-    const securedContent = addSecurityWrapper(content, id);
-
-    // Build file path with sanitized name
-    // Format: simulations/{course_id}/{sanitized_filename} (ensure unique path)
-    const file_path = `simulations/${course_id}/${section_id}/${sanitizedFilename}`;
-
-    // 5. Upload to R2
-    await env.R2_NEW.put(file_path, securedContent, {
-      httpMetadata: { contentType: 'text/html; charset=utf-8' }
-    });
-
-    // 6. Insert record to D1
-    // Use the sanitized slug/filename for the slug if needed, or keep original slug logic?
-    // User requested slug is usually for the URL.
-    // The previous code generated slug from title or took input.
-    // Let's keep the slug logic but ensure it's safe.
-
-    await env.DB.prepare(`
-      INSERT INTO simulations (id, section_id, course_id, slug, title, file_path, has_simulation, display_order)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).bind(id, section_id, course_id, slug, title, file_path, has_simulation, display_order).run();
-
-    // 7. Audit Log
-    await logFileAction(env, 'UPLOAD_SUCCESS', file_path, null, { originalName: file.name, size: file.size });
-
-    // MANDATORY: Resequence to ensure consistency
-    await resequenceGroup(env, 'simulations', 'section_id', section_id);
-
-    // Invalidate caches
-    await env.KV.delete(`metadata:${course_id}`);
-    await env.KV.delete('recent:all');
-
-    return jsonResponse({ success: true, id, file_path, slug }, 201, corsHeaders);
-  } catch (err) {
-    // Audit Log Error first
-    await logFileAction(env, 'UPLOAD_ERROR', 'unknown', null, { error: err.message });
-    throw err; // Let global handler sanitize it
-  }
-}
 
 /**
  * POST /api/admin/bulk-upload
@@ -3153,7 +3059,7 @@ async function handleAuthRegister(data, env, corsHeaders) {
 
   if (!email || !password) return jsonResponse({ error: 'Email and password are required' }, 400, corsHeaders);
   if (!isValidEmail(email)) return jsonResponse({ error: 'Invalid email format' }, 400, corsHeaders);
-  if (!isValidPassword(password)) return jsonResponse({ error: 'Password must be at least 6 characters' }, 400, corsHeaders);
+  if (!isValidPassword(password)) return jsonResponse({ error: 'Password must be at least 8 characters' }, 400, corsHeaders);
   if (displayName && !isValidDisplayName(displayName)) return jsonResponse({ error: 'Display name contains invalid characters' }, 400, corsHeaders);
 
   try {
@@ -3229,12 +3135,25 @@ async function handleAuthLogin(data, env, corsHeaders, ip) {
       'SELECT id, email, password_hash, display_name, role FROM users WHERE email = ? AND is_active = 1'
     ).bind(email).first();
 
-    if (!user || !await verifyPassword(password, user.password_hash)) {
+    const isPasswordValid = user && await verifyPassword(password, user.password_hash);
+
+    if (!isPasswordValid) {
       await recordLoginFailure(env, ip, email);
       await logSecurityEvent(env, null, 'login_fail', { email, ip, reason: 'invalid_credentials' });
       // Determine if we should warn about attempts left? For security, generic message is better.
       // But user experience might prefer "Invalid credentials".
       return jsonResponse({ error: 'Invalid credentials' }, 401, corsHeaders);
+    }
+
+    // Hash Migration: Upgrade legacy SHA-256 hashes to PBKDF2
+    if (!user.password_hash.startsWith('pbkdf2:')) {
+      try {
+        const newHash = await hashPassword(password);
+        await env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(newHash, user.id).run();
+        console.log(`Migrated password hash for user ${user.id}`);
+      } catch (e) {
+        console.error('Failed to migrate password hash', e);
+      }
     }
 
     // Reset failures on success
@@ -3566,30 +3485,46 @@ async function hashPassword(password) {
 }
 
 async function verifyPassword(password, stored) {
-  if (!stored.startsWith('pbkdf2:')) return false;
-  const parts = stored.split(':');
-  const iterations = parseInt(parts[1], 10);
-  const salt = base64Decode(parts[2]);
-  const expected = base64Decode(parts[3]);
+  // New PBKDF2 format
+  if (stored.startsWith('pbkdf2:')) {
+    const parts = stored.split(':');
+    const iterations = parseInt(parts[1], 10);
+    const salt = base64Decode(parts[2]);
+    const expected = base64Decode(parts[3]);
 
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(password),
+      { name: 'PBKDF2' },
+      false,
+      ['deriveBits']
+    );
+    const derived = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+      key,
+      256
+    );
+    const actual = new Uint8Array(derived);
+    if (actual.length !== expected.length) return false;
+    let diff = 0;
+    for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+    return diff === 0;
+  }
+
+  // Legacy format: 16-char SHA-256 substring (from old hashString function)
   const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(password),
-    { name: 'PBKDF2' },
-    false,
-    ['deriveBits']
-  );
-  const derived = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
-    key,
-    256
-  );
-  const actual = new Uint8Array(derived);
-  if (actual.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
-  return diff === 0;
+  const data = encoder.encode(password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const fullHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  const legacyHash = fullHash.substring(0, 16);
+
+  if (stored === legacyHash || stored === fullHash) {
+    return true;
+  }
+
+  return false;
 }
 
 function base64Encode(bytes) {
@@ -3610,7 +3545,7 @@ function isValidEmail(email) {
 }
 
 function isValidPassword(password) {
-  return typeof password === 'string' && password.length >= 6 && password.length <= 128;
+  return typeof password === 'string' && password.length >= 8 && password.length <= 128;
 }
 
 function isValidDisplayName(name) {

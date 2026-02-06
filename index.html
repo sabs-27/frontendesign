@@ -2668,11 +2668,11 @@
             height: 100%;
         }
 
-            /* Ensure full height */
-            max-height: 100%;
-            /* Prevent overflow */
-            min-height: 0;
-            /* Allow flex shrinking */
+        /* Ensure full height */
+        max-height: 100%;
+        /* Prevent overflow */
+        min-height: 0;
+        /* Allow flex shrinking */
         }
 
         /* Prevent horizontal scrollbar - content should not scroll, parent sidebar does */
@@ -4923,7 +4923,7 @@
 
         /* Mobile Responsive (max-width: 900px) */
         @media screen and (max-width: 900px) {
-            
+
             /* GLOBAL: Remove all transitions and animations from hero elements on mobile */
             .hero-section,
             .hero-section *,
@@ -4940,7 +4940,7 @@
                 -moz-transition: none !important;
                 -o-transition: none !important;
             }
-            
+
             /* Force hide desktop brand on mobile - COMPLETE HIDE */
             .top-nav-links .brand-logo,
             .top-nav-links .brand-icon-box,
@@ -4953,14 +4953,14 @@
                 height: 0 !important;
                 overflow: hidden !important;
             }
-            
+
             /* Ensure mobile header and brand are visible */
             .mobile-header {
                 display: flex !important;
                 visibility: visible !important;
                 opacity: 1 !important;
             }
-            
+
             /* Ensure mobile brand icon is ALWAYS visible */
             .mobile-header .mobile-brand,
             .mobile-header .mobile-brand .brand-icon {
@@ -5049,7 +5049,7 @@
                 font-size: 18px !important;
                 color: #ffffff !important;
             }
-            
+
             /* Ensure mobile-brand container shows the icon */
             .mobile-brand {
                 display: flex !important;
@@ -5057,14 +5057,14 @@
                 gap: 10px !important;
                 visibility: visible !important;
             }
-            
+
             .mobile-header-left {
                 display: flex !important;
                 align-items: center !important;
                 gap: 12px !important;
                 visibility: visible !important;
             }
-            
+
             /* Force brand-icon to be visible - highest priority */
             .mobile-header .mobile-brand .brand-icon {
                 display: flex !important;
@@ -5194,7 +5194,7 @@
             .sidebar-search-box input {
                 display: block;
             }
-            
+
             /* Fix sidebar search box spacing on mobile - proper spacing from header */
             .sidebar-scroll-content {
                 padding-top: 8px !important;
@@ -5202,7 +5202,7 @@
                 padding-right: 16px !important;
                 padding-bottom: 16px !important;
             }
-            
+
             /* Fix search box - add top margin to prevent hitting mobile header and center it */
             .sidebar .search-container,
             .sidebar .sidebar-search-box {
@@ -5215,13 +5215,13 @@
                 width: calc(100% - 32px) !important;
                 max-width: calc(100% - 32px) !important;
             }
-            
+
             /* Reduce gap between search and first menu item */
             .sidebar-menu {
                 margin-top: 0 !important;
                 padding-top: 0 !important;
             }
-            
+
             .sidebar-menu .sidebar-item:first-child {
                 margin-top: 0 !important;
             }
@@ -5483,21 +5483,21 @@
             }
 
             /* FOOTER LINKS IN 3 COLUMNS */
-            .footer-content > .footer-links-column {
+            .footer-content>.footer-links-column {
                 grid-column: auto !important;
                 width: 100% !important;
                 margin-top: 0 !important;
             }
 
-            .footer-content > .footer-links-column:nth-child(2) {
+            .footer-content>.footer-links-column:nth-child(2) {
                 grid-column: 1 !important;
             }
 
-            .footer-content > .footer-links-column:nth-child(3) {
+            .footer-content>.footer-links-column:nth-child(3) {
                 grid-column: 2 !important;
             }
 
-            .footer-content > .footer-links-column:nth-child(4) {
+            .footer-content>.footer-links-column:nth-child(4) {
                 grid-column: 3 !important;
             }
 
@@ -5567,7 +5567,7 @@
             body.is-course-view:not(.is-topic-view) .viewer-pane {
                 display: none !important;
             }
-            
+
             /* Ensure sidebar is visible when course is selected (before topic selection) */
             body.is-course-view:not(.is-topic-view) .chapter-sidebar {
                 display: flex !important;
@@ -5671,8 +5671,8 @@
             }
 
             /* Hide text spans in action buttons - icon only */
-            body.is-topic-view .viewer-actions-row .action-btn > span,
-            body.is-topic-view .viewer-actions-row .bookmark-btn-main > span {
+            body.is-topic-view .viewer-actions-row .action-btn>span,
+            body.is-topic-view .viewer-actions-row .bookmark-btn-main>span {
                 display: none !important;
             }
 
@@ -5735,14 +5735,16 @@
 
             /* MOBILE ZOOM-OUT: Scale iframe content to show full desktop-like view */
             body.is-topic-view .viewer-screen iframe {
-                width: 177.78% !important; /* 100% / 0.5625 to compensate for zoom */
+                width: 177.78% !important;
+                /* 100% / 0.5625 to compensate for zoom */
                 height: 177.78% !important;
                 border: none !important;
                 position: absolute !important;
                 top: 0 !important;
                 left: 0 !important;
                 display: block !important;
-                transform: scale(0.5625) !important; /* Zoom out to ~56% */
+                transform: scale(0.5625) !important;
+                /* Zoom out to ~56% */
                 transform-origin: top left !important;
             }
 
@@ -5758,6 +5760,7 @@
            DESKTOP OVERRIDES - ENSURE MOBILE CHANGES DON'T AFFECT DESKTOP
            ======================================== */
         @media (min-width: 901px) {
+
             /* Hide mobile back button on desktop */
             .mobile-back-btn {
                 display: none !important;
@@ -6127,6 +6130,7 @@
            Enable natural scrolling on mobile
            ======================================== */
         @media (max-width: 900px) {
+
             /* STEP 1: Enable body scroll */
             body {
                 overflow-y: auto !important;
@@ -6238,7 +6242,7 @@
             .viewer-screen .course-landing {
                 display: none !important;
             }
-            
+
             /* When topic is selected, ensure landing content is never visible */
             body.is-topic-view .viewer-screen .course-landing {
                 display: none !important;
@@ -6249,6 +6253,7 @@
            DESKTOP PROTECTION - ENSURE MOBILE HEADER CHANGES DON'T AFFECT DESKTOP
            ======================================== */
         @media (min-width: 901px) {
+
             /* Restore desktop title row layout */
             body.is-topic-view .viewer-title-row {
                 display: flex !important;
@@ -6299,8 +6304,8 @@
             }
 
             /* Hide text spans in action buttons - icon only */
-            body.is-topic-view .viewer-actions-row .action-btn > span,
-            body.is-topic-view .viewer-actions-row .bookmark-btn-main > span {
+            body.is-topic-view .viewer-actions-row .action-btn>span,
+            body.is-topic-view .viewer-actions-row .bookmark-btn-main>span {
                 display: none !important;
             }
 
@@ -6338,6 +6343,7 @@
            MOBILE CANVAS MODE (FULLSCREEN) FIX
            ======================================== */
         @media (max-width: 900px) {
+
             /* Canvas mode on mobile - true fullscreen */
             body.canvas-mode {
                 overflow: hidden !important;
@@ -6364,7 +6370,8 @@
 
             body.canvas-mode .viewer-screen {
                 position: fixed !important;
-                top: 50px !important; /* Below canvas top bar */
+                top: 50px !important;
+                /* Below canvas top bar */
                 left: 0 !important;
                 width: 100vw !important;
                 height: calc(100vh - 50px) !important;
@@ -6399,6 +6406,7 @@
            LANDSCAPE MODE - MORE ZOOM OUT FOR ~650px CONTENT
            ======================================== */
         @media (max-width: 900px) and (orientation: landscape) {
+
             /* Normal view (not canvas) - more zoomed out in landscape */
             body.is-topic-view:not(.canvas-mode) .viewer-screen {
                 width: 100% !important;
@@ -6482,7 +6490,7 @@
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            border: 2px solid rgba(255,255,255,0.3);
+            border: 2px solid rgba(255, 255, 255, 0.3);
             background: rgba(0, 0, 0, 0.5);
             color: white;
             font-size: 28px;
@@ -6537,8 +6545,15 @@
         }
 
         @keyframes rotateHint {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(90deg); }
+
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+
+            50% {
+                transform: rotate(90deg);
+            }
         }
 
         .rotate-text {
@@ -6701,8 +6716,8 @@
             }
 
             /* Hide text in all buttons */
-            body.is-topic-view .viewer-actions-row .action-btn > span,
-            body.is-topic-view .viewer-actions-row .bookmark-btn-main > span {
+            body.is-topic-view .viewer-actions-row .action-btn>span,
+            body.is-topic-view .viewer-actions-row .bookmark-btn-main>span {
                 display: none !important;
             }
 
@@ -6750,8 +6765,8 @@
 
             /* Comment row layout */
             body.is-topic-view .comment-input-wrapper,
-            body.is-topic-view .comments-section > div:has(input),
-            body.is-topic-view .comments-section > div:has(button) {
+            body.is-topic-view .comments-section>div:has(input),
+            body.is-topic-view .comments-section>div:has(button) {
                 display: flex !important;
                 align-items: center !important;
                 gap: 8px !important;
@@ -6799,10 +6814,10 @@
             }
 
             /* Hide text in post button */
-            body.is-topic-view .post-btn > span,
-            body.is-topic-view button[type="submit"] > span,
-            body.is-topic-view .comment-submit > span,
-            body.is-topic-view .comments-section button:last-child > span {
+            body.is-topic-view .post-btn>span,
+            body.is-topic-view button[type="submit"]>span,
+            body.is-topic-view .comment-submit>span,
+            body.is-topic-view .comments-section button:last-child>span {
                 display: none !important;
             }
 
@@ -6816,10 +6831,10 @@
             }
         }
 
-            /* Details (comments) last */
-            body.is-topic-view .viewer-details {
-                order: 3 !important;
-            }
+        /* Details (comments) last */
+        body.is-topic-view .viewer-details {
+            order: 3 !important;
+        }
         }
     </style>
 </head>
@@ -7434,7 +7449,7 @@
             const authWrap = document.getElementById('auth-button-wrap');
             const isMobile = window.matchMedia('(max-width: 900px)').matches;
             const mobileHeaderRight = document.querySelector('.mobile-header-right');
-            
+
             // PERMANENT FIX: On mobile, ALWAYS keep auth button in mobile header - NEVER move it
             if (isMobile && mobileHeaderRight && authWrap) {
                 // Force it to stay in mobile header - prevent any other code from moving it
@@ -7446,15 +7461,15 @@
                 return; // Exit early - don't run desktop logic
             } else {
                 // On desktop, move to appropriate location
-            const homeView = document.getElementById('view-home');
-            const mainContent = document.querySelector('.main-content');
-            if (activeid === 'home') {
-                if (authWrap && homeView && authWrap.parentElement !== homeView) {
-                    homeView.insertBefore(authWrap, homeView.firstChild);
-                }
-            } else {
-                if (authWrap && mainContent && authWrap.parentElement !== mainContent) {
-                    mainContent.insertBefore(authWrap, mainContent.firstChild);
+                const homeView = document.getElementById('view-home');
+                const mainContent = document.querySelector('.main-content');
+                if (activeid === 'home') {
+                    if (authWrap && homeView && authWrap.parentElement !== homeView) {
+                        homeView.insertBefore(authWrap, homeView.firstChild);
+                    }
+                } else {
+                    if (authWrap && mainContent && authWrap.parentElement !== mainContent) {
+                        mainContent.insertBefore(authWrap, mainContent.firstChild);
                     }
                 }
             }
@@ -7473,34 +7488,40 @@
             async request(endpoint, options = {}) {
                 const url = `${this.baseUrl}${endpoint}`;
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), this.timeout);
+                const token = AccessState.authToken;
 
-                const mergedHeaders = {
-                    'content-type': 'application/json',
-                    ...(options.headers || {})
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...options.headers
                 };
 
-                const defaultOptions = {
-                    signal: controller.signal,
-                    headers: mergedHeaders,
-                    ...options
-                };
-
-                let lastError;
-                for (let attempt = 0; attempt <= this.retryAttempts; attempt++) {
-                    try {
-                        const response = await fetch(url, defaultOptions);
-                        clearTimeout(timeoutId);
-                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                        return await response.json();
-                    } catch (error) {
-                        lastError = error;
-                        if (attempt < this.retryAttempts) {
-                            await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000));
-                        }
-                    }
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
                 }
-                throw lastError;
+
+                const config = {
+                    ...options,
+                    headers
+                };
+
+                try {
+                    const response = await fetch(`${this.baseUrl}${endpoint}`, config);
+
+                    // Handle 204 No Content
+                    if (response.status === 204) return null;
+
+                    const data = await response.json().catch(() => null);
+
+                    if (!response.ok) {
+                        const errorMsg = data?.error?.message || data?.error || `HTTP ${response.status}`;
+                        throw new Error(typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : errorMsg);
+                    }
+
+                    return data;
+                } catch (err) {
+                    console.error(`API Request failed: ${endpoint}`, err);
+                    throw err;
+                }
             }
 
             async getcourse(courseid) {
@@ -7512,31 +7533,19 @@
             }
 
             async incrementview(simid) {
-                const headers = AccessState.authToken
-                    ? { Authorization: `Bearer ${AccessState.authToken}` }
-                    : {};
-                return this.request(`/api/views/${simid}`, { method: 'post', headers });
+                return this.request(`/api/views/${simid}`, { method: 'post' });
             }
 
             async togglelike(simid) {
-                const headers = AccessState.authToken
-                    ? { Authorization: `Bearer ${AccessState.authToken}` }
-                    : {};
-                return this.request(`/api/likes/${simid}`, { method: 'post', headers });
+                return this.request(`/api/likes/${simid}`, { method: 'post' });
             }
 
             async toggledislike(simid) {
-                const headers = AccessState.authToken
-                    ? { Authorization: `Bearer ${AccessState.authToken}` }
-                    : {};
-                return this.request(`/api/dislikes/${simid}`, { method: 'post', headers });
+                return this.request(`/api/dislikes/${simid}`, { method: 'post' });
             }
 
             async reportsimulation(simid) {
-                const headers = AccessState.authToken
-                    ? { Authorization: `Bearer ${AccessState.authToken}` }
-                    : {};
-                return this.request(`/api/reports/${simid}`, { method: 'post', headers });
+                return this.request(`/api/reports/${simid}`, { method: 'post' });
             }
 
             async getcomments(simid) {
@@ -7544,31 +7553,19 @@
             }
 
             async postcomment(simid, comment) {
-                const headers = {
-                    'content-type': 'application/json'
-                };
-                if (AccessState.authToken) {
-                    headers.Authorization = `Bearer ${AccessState.authToken}`;
-                }
                 return this.request(`/api/comments/${simid}`, {
                     method: 'post',
-                    headers,
                     body: JSON.stringify(comment)
                 });
             }
 
             async upvotecomment(commentid) {
-                const headers = {};
-                if (AccessState.authToken) {
-                    headers.Authorization = `Bearer ${AccessState.authToken}`;
-                }
-                return this.request(`/api/comments/${commentid}/upvote`, { method: 'post', headers });
+                return this.request(`/api/comments/${commentid}/upvote`, { method: 'post' });
             }
 
             async login(payload) {
                 return this.request('/api/auth/login', {
                     method: 'post',
-                    headers: { 'content-type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
             }
@@ -7576,7 +7573,6 @@
             async register(payload) {
                 return this.request('/api/auth/register', {
                     method: 'post',
-                    headers: { 'content-type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
             }
@@ -7606,19 +7602,11 @@
             }
 
             async getbookmarks() {
-                const headers = {};
-                if (AccessState.authToken) {
-                    headers.Authorization = `Bearer ${AccessState.authToken}`;
-                }
-                return this.request('/api/bookmarks', { method: 'get', headers });
+                return this.request('/api/bookmarks', { method: 'get' });
             }
 
             async togglebookmark(simid) {
-                const headers = {};
-                if (AccessState.authToken) {
-                    headers.Authorization = `Bearer ${AccessState.authToken}`;
-                }
-                return this.request(`/api/bookmarks/${simid}`, { method: 'post', headers });
+                return this.request(`/api/bookmarks/${simid}`, { method: 'post' });
             }
 
             getsimulationurl(filepath) {
@@ -8230,7 +8218,7 @@
             if (screen && !showcourselock) {
                 // PERMANENT FIX: NEVER show landing page on mobile
                 const isMobile = window.matchMedia('(max-width: 900px)').matches;
-                
+
                 // On mobile, skip landing page entirely - show course contents directly
                 if (isMobile) {
                     // Clear any landing content immediately
@@ -9482,22 +9470,25 @@
                     ? await window.learningapi.api.register(payload)
                     : await window.learningapi.api.login(payload);
 
-                if (result?.token) {
+                if (result?.accessToken) {
                     setAuthState({
-                        token: result.token,
+                        token: result.accessToken,
                         email: result.user?.email || email,
                         displayName: result.user?.display_name || displayname || email.split('@')[0],
-                        hasFullAccess: true
+                        hasFullAccess: result.hasFullAccess || true
                     });
-                    closeAuthModal();
-                    renderAuthButton();
-                    location.reload();
+
+                    // Close modal
+                    document.getElementById('auth-modal').classList.remove('active');
+
+                    // Reload to update UI
+                    window.location.reload();
                 } else {
-                    alert(result?.error || 'authentication failed.');
+                    throw new Error('Login failed: No access token received');
                 }
             } catch (err) {
-                console.error('auth error:', err);
-                alert('authentication failed.');
+                console.error('Auth error:', err);
+                alert(err.message || 'Authentication failed.');
             }
         }
 
@@ -9542,8 +9533,8 @@
 
         // Detect iOS
         function isIOS() {
-            return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
-                   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         }
 
         // Show rotate prompt for iOS users
@@ -9562,14 +9553,14 @@
                 document.body.appendChild(prompt);
             }
             prompt.style.display = 'flex';
-            
+
             // Auto-hide after 3 seconds
             setTimeout(() => {
                 hideRotatePrompt();
             }, 3000);
         }
 
-        window.hideRotatePrompt = function() {
+        window.hideRotatePrompt = function () {
             const prompt = document.getElementById('rotate-prompt');
             if (prompt) {
                 prompt.style.display = 'none';
@@ -9658,22 +9649,22 @@
                     <button id="zoom-out-btn" title="Zoom Out">−</button>
                 `;
                 document.body.appendChild(zoomControls);
-                
+
                 // Add event listeners
-                document.getElementById('zoom-in-btn').onclick = function(e) {
+                document.getElementById('zoom-in-btn').onclick = function (e) {
                     e.preventDefault();
                     window.canvasZoomIn();
                 };
-                document.getElementById('zoom-out-btn').onclick = function(e) {
+                document.getElementById('zoom-out-btn').onclick = function (e) {
                     e.preventDefault();
                     window.canvasZoomOut();
                 };
             }
-            
+
             // Show only on mobile landscape
             const isMobile = window.innerWidth <= 900;
             const isLandscape = window.innerWidth > window.innerHeight;
-            
+
             if (isMobile && isLandscape) {
                 zoomControls.style.display = 'flex';
             } else {
@@ -9682,15 +9673,15 @@
         }
 
         // Re-check zoom controls on orientation change
-        window.addEventListener('orientationchange', function() {
-            setTimeout(function() {
+        window.addEventListener('orientationchange', function () {
+            setTimeout(function () {
                 if (document.body.classList.contains('canvas-mode')) {
                     showZoomControls();
                 }
             }, 100);
         });
 
-        window.addEventListener('resize', function() {
+        window.addEventListener('resize', function () {
             if (document.body.classList.contains('canvas-mode')) {
                 showZoomControls();
             }
@@ -9703,13 +9694,13 @@
             }
         }
 
-        window.canvasZoomIn = function() {
+        window.canvasZoomIn = function () {
             window.canvasZoomLevel = Math.min((window.canvasZoomLevel || 1) + 0.15, 2.5);
             applyCanvasZoom();
             console.log('Zoom In:', window.canvasZoomLevel);
         };
 
-        window.canvasZoomOut = function() {
+        window.canvasZoomOut = function () {
             window.canvasZoomLevel = Math.max((window.canvasZoomLevel || 1) - 0.15, 0.4);
             applyCanvasZoom();
             console.log('Zoom Out:', window.canvasZoomLevel);
@@ -9994,14 +9985,14 @@
                         }
                     }
                 }
-                
+
                 if (!skipUrlUpdate) updateurlstate(actualProvider, null);
                 // PERMANENT FIX: Don't move auth button on mobile
                 if (!isMobile) {
-                const authWrap = document.getElementById('auth-button-wrap');
-                const mainContent = document.querySelector('.main-content');
-                if (authWrap && mainContent && authWrap.parentElement !== mainContent) {
-                    mainContent.insertBefore(authWrap, mainContent.firstChild);
+                    const authWrap = document.getElementById('auth-button-wrap');
+                    const mainContent = document.querySelector('.main-content');
+                    if (authWrap && mainContent && authWrap.parentElement !== mainContent) {
+                        mainContent.insertBefore(authWrap, mainContent.firstChild);
                     }
                 }
                 const footerspan = document.querySelector('.footer span:first-child') || document.querySelector('.main-footer span:first-child');
@@ -10055,7 +10046,7 @@
                             }
                         }
                     }
-                    
+
                     // Load and render course
                     const itemcount = await loadandrendercourse(
                         course.id,
@@ -10068,10 +10059,10 @@
                     if (!skipUrlUpdate) updateurlstate(actualProvider, null);
                     // PERMANENT FIX: Don't move auth button on mobile
                     if (!isMobile) {
-                    const authWrap = document.getElementById('auth-button-wrap');
-                    const mainContent = document.querySelector('.main-content');
-                    if (authWrap && mainContent && authWrap.parentElement !== mainContent) {
-                        mainContent.insertBefore(authWrap, mainContent.firstChild);
+                        const authWrap = document.getElementById('auth-button-wrap');
+                        const mainContent = document.querySelector('.main-content');
+                        if (authWrap && mainContent && authWrap.parentElement !== mainContent) {
+                            mainContent.insertBefore(authWrap, mainContent.firstChild);
                         }
                     }
                     const footerspan = document.querySelector('.footer span:first-child') || document.querySelector('.main-footer span:first-child');
@@ -10465,11 +10456,11 @@
                     // Fallback to cached if direct fails
                     recentdata = await window.learningapi.cachedapi.getrecentsimulations(5);
                 }
-                
+
                 const recentcontainer = document.getElementById('recent-topics-container');
                 if (recentcontainer) {
                     recentcontainer.innerHTML = '';
-                    
+
                     // Check if we have recent data
                     if (!recentdata || recentdata.length === 0) {
                         // Show placeholder when no recent topics
@@ -10490,7 +10481,7 @@
                                 } catch (e) {
                                     console.warn(`Could not fetch course ${sim.course_id}:`, e);
                                 }
-                                
+
                                 // Find display ID from course structure
                                 let displayId = `${i + 1}`; // Fallback: just use index
                                 let sectionInfo = null;
@@ -10543,7 +10534,7 @@
                                 console.error(`Failed to render recent topic ${i}:`, error);
                             }
                         }
-                        
+
                         // If no cards were added, show placeholder
                         if (recentcontainer.children.length === 0) {
                             recentcontainer.innerHTML = `
@@ -10589,7 +10580,7 @@
             // Mobile guard: only toggle if screen width is mobile
             const isMobile = window.matchMedia('(max-width: 900px)').matches;
             if (!isMobile) return;
-            
+
             document.body.classList.toggle('sidebar-open');
         }
         window.toggleSidebarDrawer = toggleSidebarDrawer;
@@ -10599,7 +10590,7 @@
             const isMobile = window.matchMedia('(max-width: 900px)').matches;
             const mobileHeaderRight = document.querySelector('.mobile-header-right');
             const authButtonWrap = document.getElementById('auth-button-wrap');
-            
+
             if (isMobile && mobileHeaderRight && authButtonWrap) {
                 // PERMANENT FIX: Force auth button to stay in mobile header - NEVER move it
                 if (authButtonWrap.parentElement !== mobileHeaderRight) {
@@ -10617,28 +10608,28 @@
             }
         }
 
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const hamburger = document.getElementById('mobile-hamburger');
-            
+
             // Setup on load
             setupMobileHeader();
-            
+
             // Setup on resize with debounce
             let resizeTimeout;
-            window.addEventListener('resize', function() {
+            window.addEventListener('resize', function () {
                 clearTimeout(resizeTimeout);
                 resizeTimeout = setTimeout(setupMobileHeader, 100);
             });
-            
+
             // Hamburger click handler
             if (hamburger) {
-                hamburger.addEventListener('click', function() {
+                hamburger.addEventListener('click', function () {
                     const isMobile = window.matchMedia('(max-width: 900px)').matches;
                     if (!isMobile) return;
                     document.body.classList.toggle('sidebar-open');
                 });
             }
-            
+
             // Initialize Lucide icons
             if (window.lucide) {
                 lucide.createIcons();
@@ -10650,13 +10641,13 @@
         window.setupMobileHeader = setupMobileHeader;
 
         // PERMANENT FIX: MutationObserver to prevent auth button from being moved on mobile
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const isMobile = window.matchMedia('(max-width: 900px)').matches;
             if (!isMobile) return;
 
             const mobileHeaderRight = document.querySelector('.mobile-header-right');
             const authButtonWrap = document.getElementById('auth-button-wrap');
-            
+
             if (!mobileHeaderRight || !authButtonWrap) return;
 
             // Lock it immediately
@@ -10666,7 +10657,7 @@
             }
 
             // Watch for any attempts to move it
-            const observer = new MutationObserver(function(mutations) {
+            const observer = new MutationObserver(function (mutations) {
                 const isMobileNow = window.matchMedia('(max-width: 900px)').matches;
                 if (!isMobileNow) {
                     observer.disconnect();
@@ -10688,7 +10679,7 @@
             });
 
             // Also check periodically as a backup
-            setInterval(function() {
+            setInterval(function () {
                 const isMobileNow = window.matchMedia('(max-width: 900px)').matches;
                 if (isMobileNow && authButtonWrap.getAttribute('data-mobile-locked') === 'true') {
                     if (authButtonWrap.parentElement !== mobileHeaderRight) {
@@ -10702,19 +10693,19 @@
         // BROWSER BACK BUTTON NAVIGATION HANDLER
         // Navigation hierarchy: Canvas Mode -> Topic -> Course Sections -> Home
         // ========================================
-        
+
         // Track current navigation state
         window.currentNavLevel = 'home'; // 'home', 'course', 'topic', 'canvas'
         window.currentCourseId = null;
 
         // Handle browser back button
-        window.addEventListener('popstate', function(event) {
+        window.addEventListener('popstate', function (event) {
             handleBackNavigation();
         });
 
         function handleBackNavigation() {
             const isMobile = window.matchMedia('(max-width: 900px)').matches;
-            
+
             // Level 1: If in canvas mode, exit canvas first
             if (document.body.classList.contains('canvas-mode')) {
                 exitcanvasmode();
@@ -10722,13 +10713,13 @@
                 history.pushState({ level: 'topic' }, '', window.location.href);
                 return;
             }
-            
+
             // Level 2: If viewing topic (simulation), go back to course sections
             if (document.body.classList.contains('is-topic-view')) {
                 // Find current course ID
                 const activeView = document.querySelector('.view-section:not(.hidden)');
                 const courseId = activeView?.id?.replace('view-', '') || window.currentCourseId;
-                
+
                 if (courseId && isMobile) {
                     // Use existing mobile back function to show course outline
                     if (typeof mobileBackToCourseOutline === 'function') {
@@ -10743,7 +10734,7 @@
                     return;
                 }
             }
-            
+
             // Level 3: If viewing course sections, go back to home
             if (document.body.classList.contains('is-course-view')) {
                 // Go to home
@@ -10759,7 +10750,7 @@
                     }
                     // Remove course view classes
                     document.body.classList.remove('is-course-view', 'is-topic-view');
-                    
+
                     // Update sidebar active state
                     document.querySelectorAll('.sidebar-item').forEach(item => {
                         item.classList.remove('active');
@@ -10767,21 +10758,21 @@
                     const homeNav = document.getElementById('nav-home');
                     if (homeNav) homeNav.classList.add('active');
                 }
-                
+
                 // Push state for next back (will exit app)
                 history.pushState({ level: 'home' }, '', window.location.href);
                 window.currentNavLevel = 'home';
                 window.currentCourseId = null;
                 return;
             }
-            
+
             // Level 4: At home - let browser handle (go to previous page / close)
             // Don't prevent - allow normal browser behavior
             history.back();
         }
 
         // Track when user opens a course
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
             // Check if clicking on a course item in sidebar
             const courseItem = e.target.closest('.sidebar-item[onclick*="opencourse"], .sidebar-item[onclick*="switchProvider"]');
             if (courseItem) {
@@ -10793,7 +10784,7 @@
                     history.pushState({ level: 'course', courseId: match[1] }, '', window.location.href);
                 }
             }
-            
+
             // Check if clicking on a topic/chapter item
             const topicItem = e.target.closest('.chapter-item');
             if (topicItem) {
@@ -10803,7 +10794,7 @@
         });
 
         // Initialize on page load
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             // Set initial state
             history.replaceState({ level: 'home' }, '', window.location.href);
             window.currentNavLevel = 'home';

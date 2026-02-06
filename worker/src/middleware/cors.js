@@ -82,7 +82,16 @@ export function handleCors(request, env) {
  */
 export function getCorsHeaders(request, env) {
     const origin = request.headers.get('Origin');
-    if (!origin || !isAllowedOrigin(origin, env)) return {};
+
+    // Same-origin requests (no Origin header) - allow
+    if (!origin) {
+        return {
+            'Access-Control-Allow-Origin': '*',
+            'Vary': 'Origin'
+        };
+    }
+
+    if (!isAllowedOrigin(origin, env)) return {};
 
     return {
         'Access-Control-Allow-Origin': origin,

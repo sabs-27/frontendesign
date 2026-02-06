@@ -43,15 +43,6 @@ export function validatePassword(password) {
     if (password.length < 8) return { valid: false, error: 'Password must be at least 8 characters' };
     if (password.length > 128) return { valid: false, error: 'Password must be less than 128 characters' };
 
-    // Complexity check
-    const hasUpper = /[A-Z]/.test(password);
-    const hasLower = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-
-    if (!hasUpper || !hasLower || !hasNumber) {
-        return { valid: false, error: 'Password must contain uppercase, lowercase, and number' };
-    }
-
     return { valid: true };
 }
 
