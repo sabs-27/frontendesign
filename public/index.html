@@ -2155,13 +2155,35 @@
         }
 
         .auth-google {
-            background: #ffffff;
-            color: #111827;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 10px 12px;
-            font-weight: 700;
-            cursor: pointer;
+            /* Inherits auth-btn */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            /* Match Login Button Width */
+            background: #ffffff !important;
+            /* Override auth-btn gradient */
+            color: #111827 !important;
+            border: 1px solid #d1d5db !important;
+            border-radius: 8px !important;
+            /* Match Login Button Radius */
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+            font-weight: 600 !important;
+            text-shadow: none !important;
+        }
+
+        .auth-google:hover {
+            background: #f9fafb !important;
+            border-color: #9ca3af !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+            transform: translateY(-1px) !important;
+            color: #111827 !important;
+        }
+
+        .auth-google svg {
+            width: 18px;
+            height: 18px;
         }
 
         .auth-footer {
@@ -7330,8 +7352,21 @@
                                 <button type="submit" class="auth-primary" id="auth-submit">Login</button>
                             </form>
                             <div class="auth-divider">or</div>
-                            <button class="auth-google" onclick="handleGoogleAuth()" id="auth-google-btn">Continue with
-                                Google</button>
+                            <button class="auth-btn auth-google" id="google-login-btn" onclick="triggerGoogleLogin()">
+                                <svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+                                    <g transform="matrix(1, 0, 0, 1, 27.009001, -39.238998)">
+                                        <path fill="#4285F4"
+                                            d="M -3.264 51.509 C -3.264 50.719 -3.334 49.969 -3.454 49.239 L -14.754 49.239 L -14.754 53.749 L -8.284 53.749 C -8.574 55.229 -9.424 56.479 -10.684 57.329 L -10.684 60.329 L -6.824 60.329 C -4.564 58.239 -3.264 55.159 -3.264 51.509 Z" />
+                                        <path fill="#34A853"
+                                            d="M -14.754 63.239 C -11.514 63.239 -8.804 62.159 -6.824 60.329 L -10.684 57.329 C -11.764 58.049 -13.134 58.489 -14.754 58.489 C -17.884 58.489 -20.534 56.379 -21.484 53.529 L -25.464 53.529 L -25.464 56.619 C -23.494 60.539 -19.444 63.239 -14.754 63.239 Z" />
+                                        <path fill="#FBBC05"
+                                            d="M -21.484 53.529 C -21.734 52.809 -21.864 52.039 -21.864 51.239 C -21.864 50.439 -21.734 49.669 -21.484 48.949 L -21.484 45.859 L -25.464 45.859 C -26.284 47.479 -26.754 49.299 -26.754 51.239 C -26.754 53.179 -26.284 54.999 -25.464 56.619 L -21.484 53.529 Z" />
+                                        <path fill="#EA4335"
+                                            d="M -14.754 43.989 C -12.984 43.989 -11.384 44.599 -10.134 45.789 L -6.734 42.389 C -8.804 40.459 -11.514 39.239 -14.754 39.239 C -19.444 39.239 -23.494 41.939 -25.464 45.859 L -21.484 48.949 C -20.534 46.099 -17.884 43.989 -14.754 43.989 Z" />
+                                    </g>
+                                </svg>
+                                <span>Continue with Google</span>
+                            </button>
                             <div class="auth-footer" id="auth-footer">New here? <a href="#"
                                     onclick="switchAuthMode('register')">Register</a></div>
                         </div>
@@ -9417,7 +9452,9 @@
             const displayname = document.getElementById('auth-display-name');
             const confirmpassword = document.getElementById('auth-confirm-password');
             const footer = document.getElementById('auth-footer');
-            const googlebtn = document.getElementById('auth-google-btn');
+            const googlebtn = document.getElementById('google-login-btn');
+
+            const googleSvg = `<svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg"><g transform="matrix(1, 0, 0, 1, 27.009001, -39.238998)"><path fill="#4285F4" d="M -3.264 51.509 C -3.264 50.719 -3.334 49.969 -3.454 49.239 L -14.754 49.239 L -14.754 53.749 L -8.284 53.749 C -8.574 55.229 -9.424 56.479 -10.684 57.329 L -10.684 60.329 L -6.824 60.329 C -4.564 58.239 -3.264 55.159 -3.264 51.509 Z" /><path fill="#34A853" d="M -14.754 63.239 C -11.514 63.239 -8.804 62.159 -6.824 60.329 L -10.684 57.329 C -11.764 58.049 -13.134 58.489 -14.754 58.489 C -17.884 58.489 -20.534 56.379 -21.484 53.529 L -25.464 53.529 L -25.464 56.619 C -23.494 60.539 -19.444 63.239 -14.754 63.239 Z" /><path fill="#FBBC05" d="M -21.484 53.529 C -21.734 52.809 -21.864 52.039 -21.864 51.239 C -21.864 50.439 -21.734 49.669 -21.484 48.949 L -21.484 45.859 L -25.464 45.859 C -26.284 47.479 -26.754 49.299 -26.754 51.239 C -26.754 53.179 -26.284 54.999 -25.464 56.619 L -21.484 53.529 Z" /><path fill="#EA4335" d="M -14.754 43.989 C -12.984 43.989 -11.384 44.599 -10.134 45.789 L -6.734 42.389 C -8.804 40.459 -11.514 39.239 -14.754 39.239 C -19.444 39.239 -23.494 41.939 -25.464 45.859 L -21.484 48.949 C -20.534 46.099 -17.884 43.989 -14.754 43.989 Z" /></g></svg>`;
 
             if (mode === 'register') {
                 logintab?.classList.remove('active');
@@ -9426,8 +9463,10 @@
                 if (submit) submit.textContent = 'Register';
                 if (displayname) displayname.style.display = 'block';
                 if (confirmpassword) confirmpassword.style.display = 'block';
-                if (googlebtn) googlebtn.textContent = 'Sign up with Google';
-                if (footer) footer.innerHTML = 'Already have an account? <a href="#" onclick="switchAuthMode(\'login\')">Login</a>';
+                // Update Google Button HTML to preserve SVG
+                if (googlebtn) googlebtn.innerHTML = `${googleSvg}<span>Sign up with Google</span>`;
+                // Fix Register Link to prevent default behavior
+                if (footer) footer.innerHTML = 'Already have an account? <a href="#" onclick="event.preventDefault(); switchAuthMode(\'login\')">Login</a>';
             } else {
                 registertab?.classList.remove('active');
                 logintab?.classList.add('active');
@@ -9435,8 +9474,10 @@
                 if (submit) submit.textContent = 'Login';
                 if (displayname) displayname.style.display = 'none';
                 if (confirmpassword) confirmpassword.style.display = 'none';
-                if (googlebtn) googlebtn.textContent = 'Continue with Google';
-                if (footer) footer.innerHTML = 'New here? <a href="#" onclick="switchAuthMode(\'register\')">Register</a>';
+                // Update Google Button HTML to preserve SVG
+                if (googlebtn) googlebtn.innerHTML = `${googleSvg}<span>Continue with Google</span>`;
+                // Fix Register Link to prevent default behavior
+                if (footer) footer.innerHTML = 'New here? <a href="#" onclick="event.preventDefault(); switchAuthMode(\'register\')">Register</a>';
             }
         }
         window.switchAuthMode = switchAuthMode;
@@ -9492,16 +9533,81 @@
             }
         }
 
-        async function handleGoogleAuth() {
-            const authurl = `${API_CONFIG.baseUrl}/api/auth/google/start?mode=${authmode}`;
-            const popup = window.open(authurl, 'googleauth', 'width=500,height=650');
-            if (!popup) {
-                alert('popup blocked. please allow popups and try again.');
+        // Google OAuth 2.0 Client
+        let tokenClient;
+
+        // Initialize Google Identity Services (OAuth 2.0 Token Model)
+        function initializeGoogleAuth() {
+            if (window.google) {
+                tokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: "506619320686-uhlmttc48vj7osbolv8ragqkfs1v4l70.apps.googleusercontent.com",
+                    scope: "openid profile email",
+                    callback: handleTokenResponse,
+                });
             }
         }
-        window.handleGoogleAuth = handleGoogleAuth;
+
+        // Trigger Google Login (Popup Flow)
+        function triggerGoogleLogin() {
+            console.log("Triggering Google Login Popup...");
+            if (tokenClient) {
+                // Request Access Token (triggers popup)
+                tokenClient.requestAccessToken();
+            } else {
+                console.error("Google Token Client not initialized");
+                alert("Google Sign-in is initializing. Please wait a moment and try again.");
+                // Retry init if missing
+                initializeGoogleAuth();
+            }
+        }
+
+        // Handle OAuth Token Response
+        async function handleTokenResponse(resp) {
+            console.log("Token Response:", resp);
+            if (resp.error) {
+                console.error("Google Auth Error:", resp);
+                return;
+            }
+
+            if (resp.access_token) {
+                try {
+                    // Fetch User Info using Access Token
+                    const userInfoParams = new URLSearchParams({ access_token: resp.access_token });
+                    const userResp = await fetch(`https://www.googleapis.com/oauth2/v3/userinfo?${userInfoParams.toString()}`);
+
+                    if (!userResp.ok) throw new Error("Failed to fetch user profile");
+
+                    const payload = await userResp.json();
+                    console.log("User Info:", payload);
+
+                    // Store session data
+                    localStorage.setItem("item", "true");
+                    localStorage.setItem("isLoggedIn", "true");
+                    localStorage.setItem("lp_is_logged_in", "true");
+                    localStorage.setItem("authProvider", "google");
+
+                    // Store User Details
+                    if (payload.name) localStorage.setItem("lp_user_display_name", payload.name);
+                    if (payload.email) localStorage.setItem("lp_user_email", payload.email);
+                    if (payload.picture) localStorage.setItem("lp_user_picture", payload.picture);
+
+                    closeAuthModal();
+                    window.location.reload();
+
+                } catch (err) {
+                    console.error("Profile Fetch Error:", err);
+                    alert("Failed to load Google profile. Please try again.");
+                }
+            }
+        }
+
+        window.onload = function () {
+            // ... existing onload ...
+            initializeGoogleAuth();
+        };
 
         async function handleLogout() {
+            if (!confirm("Are you sure you want to log out?")) return;
             try {
                 if (AccessState.authToken) {
                     await window.learningapi.api.logout(AccessState.authToken);
@@ -10791,6 +10897,7 @@
             window.currentNavLevel = 'home';
         });
     </script>
+    <script src="https://accounts.google.com/gsi/client" async defer onload="initializeGoogleAuth()"></script>
 </body>
 
 </html>

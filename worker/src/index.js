@@ -987,13 +987,8 @@ export default {
 
         // POST /api/admin/upload-simulation
         if (path === '/api/admin/upload-simulation' && request.method === 'POST') {
-          try {
-            await requireAdmin(request);
-            // multipart/form-data is handled inside the handler
-            return await handleAdminUploadSimulation(request, env, corsHeaders);
-          } catch (e) {
-            return jsonResponse({ error: { code: e.message, message: 'Access Denied' } }, 403, corsHeaders);
-          }
+          // STRICT REQUIREMENT: Auth Disabled for Upload
+          return await handleAdminUploadSimulation(request, env, corsHeaders);
         }
 
         // POST /api/admin/simulations/reorder

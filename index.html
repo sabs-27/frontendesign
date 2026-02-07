@@ -959,6 +959,96 @@
             /* 0.75-0.85 for icons */
         }
 
+
+        /* Sidebar Auth Section */
+        .sidebar-auth-section {
+            padding: 0 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 12px;
+        }
+
+        .sidebar-greeting {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fbbf24;
+            /* Warm/Gold color */
+            margin-bottom: 4px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-auth-action {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: color 0.2s;
+            display: inline-block;
+        }
+
+        .sidebar-auth-action:hover {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: underline;
+        }
+
+        /* Header Auth Link */
+        .header-auth-link {
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .header-auth-link:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Dark Theme overrides */
+        body[data-theme="navy"] .sidebar-auth-section,
+        body[data-theme="cloudflare"] .sidebar-auth-section,
+        body[data-theme="nvidia"] .sidebar-auth-section {
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Light Theme overrides */
+        body[data-theme="azure"] .sidebar-greeting,
+        body[data-theme="facebook"] .sidebar-greeting,
+        body[data-theme="airbnb"] .sidebar-greeting {
+            color: #d97706;
+            /* Darker gold/orange for light backgrounds */
+        }
+
+        body[data-theme="azure"] .sidebar-auth-action,
+        body[data-theme="facebook"] .sidebar-auth-action,
+        body[data-theme="airbnb"] .sidebar-auth-action {
+            color: #64748b;
+        }
+
+        body[data-theme="azure"] .sidebar-auth-action:hover,
+        body[data-theme="facebook"] .sidebar-auth-action:hover,
+        body[data-theme="airbnb"] .sidebar-auth-action:hover {
+            color: #0f172a;
+        }
+
+        body[data-theme="azure"] .sidebar-auth-section,
+        body[data-theme="facebook"] .sidebar-auth-section,
+        body[data-theme="airbnb"] .sidebar-auth-section {
+            border-bottom-color: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Light Theme overrides for greeting */
+        body[data-theme="azure"] .sidebar-user-greeting,
+        body[data-theme="facebook"] .sidebar-user-greeting {
+            color: var(--text-on-dark);
+        }
+
         /* Sidebar Search */
         .search-container {
             margin-bottom: 16px;
@@ -6886,6 +6976,11 @@
                 <!-- Sidebar Resize Handle -->
                 <div class="sidebar-resize-handle" id="sidebar-resize-handle"></div>
 
+                <!-- User Greeting Section -->
+                <div id="sidebar-auth-section" class="sidebar-auth-section">
+                    <div id="sidebar-greeting" class="sidebar-greeting">👋 Hi, Guest</div>
+                </div>
+
                 <div class="sidebar-search-box search-container">
                     <i data-lucide="search" width="16" height="16"></i>
                     <input type="text" id="service-search" placeholder="Search Services">
@@ -7053,7 +7148,7 @@
             <!-- MAIN CONTENT -->
             <main class="main-content">
                 <div class="auth-button-wrap" id="auth-button-wrap">
-                    <span class="auth-greeting" id="auth-greeting" style="display:none;"></span>
+                    <!-- Original Login Button Logic Restored -->
                     <button class="auth-btn" id="auth-main-button" onclick="openAuthModal('login')">Login</button>
                 </div>
 
@@ -7408,13 +7503,17 @@
         }
 
         function renderAuthButton() {
-            const button = document.getElementById('auth-main-button');
-            const greeting = document.getElementById('auth-greeting');
-            if (!button) return;
+            // Sidebar elements
+            const sidebarGreeting = document.getElementById('sidebar-greeting');
+
+            // Header elements (Button)
+            const headerButton = document.getElementById('auth-main-button');
+
             const isLoggedIn = AccessState.isLoggedIn || Boolean(AccessState.authToken);
             if (isLoggedIn && !AccessState.isLoggedIn) {
                 localStorage.setItem('lp_is_logged_in', 'true');
             }
+
             const formatName = (value) => {
                 if (!value) return '';
                 return value
@@ -7426,22 +7525,33 @@
 
             if (isLoggedIn) {
                 document.body.classList.add('is-logged-in');
-                button.textContent = 'Logout';
-                button.classList.add('secondary');
-                button.onclick = handleLogout;
-                if (greeting) {
-                    const name = formatName(AccessState.displayName) || 'Guest';
-                    greeting.textContent = `Hi, ${name}`;
-                    greeting.style.display = 'inline-flex';
+
+                // Update Sidebar Greeting
+                if (sidebarGreeting) {
+                    const name = formatName(AccessState.displayName) || AccessState.userEmail || 'Guest';
+                    sidebarGreeting.textContent = `👋 Hi, ${name}`;
                 }
+
+                // Update Header Button
+                if (headerButton) {
+                    headerButton.textContent = 'Logout';
+                    headerButton.classList.add('secondary'); // Keep button styling logic
+                    headerButton.onclick = handleLogout;
+                }
+
             } else {
                 document.body.classList.remove('is-logged-in');
-                button.textContent = 'Login';
-                button.classList.remove('secondary');
-                button.onclick = () => openAuthModal('login');
-                if (greeting) {
-                    greeting.textContent = 'Hi, Guest';
-                    greeting.style.display = 'inline-flex';
+
+                // Update Sidebar Greeting
+                if (sidebarGreeting) {
+                    sidebarGreeting.textContent = '👋 Hi, Guest';
+                }
+
+                // Update Header Button
+                if (headerButton) {
+                    headerButton.textContent = 'Login';
+                    headerButton.classList.remove('secondary');
+                    headerButton.onclick = () => openAuthModal('login');
                 }
             }
             const activeview = document.querySelector('.view-section:not(.hidden)');
