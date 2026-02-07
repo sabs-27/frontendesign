@@ -7500,6 +7500,7 @@
                 }
 
                 const config = {
+                    credentials: 'include',
                     ...options,
                     headers
                 };
@@ -8935,7 +8936,7 @@
                 await refreshBookmarks();
             } catch (error) {
                 console.error('bookmark failed:', error);
-                alert('failed to update bookmark. please try again.');
+                alert('failed to update bookmark: ' + (error.message || error));
             }
         }
 
@@ -9790,18 +9791,8 @@
             if (url) {
                 window.history.replaceState({}, '', url);
             }
-            // Persist to localStorage
-            if (courseid) {
-                localStorage.setItem('lp_current_course', courseid);
-                if (simslug) {
-                    localStorage.setItem('lp_current_topic', simslug);
-                } else {
-                    localStorage.removeItem('lp_current_topic');
-                }
-            } else {
-                localStorage.removeItem('lp_current_course');
-                localStorage.removeItem('lp_current_topic');
-            }
+            // URL is the source of truth; no storage needed
+
         }
 
         window.handleshareclick = async function (courseid) {
@@ -9833,11 +9824,12 @@
             let course = params.get('course');
             let sim = params.get('sim');
 
-            // If not in URL, check localStorage
-            if (!course) {
-                course = localStorage.getItem('lp_current_course');
-                sim = localStorage.getItem('lp_current_topic');
-            }
+            // If not in URL, check sessionStorage
+            // REMOVED: Do not restore from storage on fresh load to prevent "opening where left off"
+            // if (!course) {
+            //    course = sessionStorage.getItem('lp_current_course');
+            //    sim = sessionStorage.getItem('lp_current_topic');
+            // }
 
             // If no course specified, show home view
             if (!course) {
@@ -10269,8 +10261,8 @@
             // Check for saved state early to prevent home view flash
             const params = new URLSearchParams(window.location.search);
             const urlCourse = params.get('course');
-            const savedCourse = localStorage.getItem('lp_current_course');
-            if (urlCourse || savedCourse) {
+            // REMOVED: const savedCourse = sessionStorage.getItem('lp_current_course');
+            if (urlCourse) {
                 // Hide home view immediately if we're restoring a course
                 const homeView = document.getElementById('view-home');
                 if (homeView) {

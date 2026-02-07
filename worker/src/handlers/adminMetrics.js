@@ -216,3 +216,65 @@ export async function handleSetupSecurityTable(env, corsHeaders) {
         return jsonResponse({ error: err.message }, 500, corsHeaders);
     }
 }
+// POST /api/admin/metrics/setup-interactions
+export async function handleSetupInteractionsTable(env, corsHeaders) {
+    try {
+        const statements = [
+            `CREATE TABLE IF NOT EXISTS simulation_bookmarks (
+                simulation_id TEXT,
+                user_id TEXT,
+                created_at TEXT DEFAULT (datetime('now')),
+                PRIMARY KEY (simulation_id, user_id)
+            )`,
+            `CREATE TABLE IF NOT EXISTS simulation_likes (
+                simulation_id TEXT,
+                user_id TEXT,
+                created_at TEXT DEFAULT (datetime('now')),
+                PRIMARY KEY (simulation_id, user_id)
+            )`,
+            `CREATE TABLE IF NOT EXISTS simulation_dislikes (
+                simulation_id TEXT,
+                user_id TEXT,
+                created_at TEXT DEFAULT (datetime('now')),
+                PRIMARY KEY (simulation_id, user_id)
+            )`,
+            `CREATE TABLE IF NOT EXISTS simulation_reports (
+                simulation_id TEXT,
+                user_id TEXT,
+                reason TEXT,
+                created_at TEXT DEFAULT (datetime('now')),
+                PRIMARY KEY (simulation_id, user_id)
+            )`,
+            `CREATE TABLE IF NOT EXISTS comments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                simulation_id TEXT NOT NULL,
+                user_id TEXT NOT NULL,
+                author_name TEXT,
+                text TEXT,
+                upvotes INTEGER DEFAULT 0,
+                created_at TEXT DEFAULT (datetime('now'))
+            )`,
+            `CREATE TABLE IF NOT EXISTS comment_likes (
+                comment_id INTEGER,
+                user_id TEXT,
+                created_at TEXT DEFAULT (datetime('now')),
+                PRIMARY KEY (comment_id, user_id)
+            )`
+        ];
+
+        // Execute sequentially
+        for (const stmt of statements) {
+            await env.DB.prepare(stmt).run();
+        }
+
+        // Add Indexes
+        try {
+            await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_comments_sim ON comments(simulation_id)').run();
+            await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON simulation_bookmarks(user_id)').run();
+        } catch (e) { console.warn('Index creation error', e); }
+
+        return jsonResponse({ success: true, message: 'Interactions tables created' }, 200, corsHeaders);
+    } catch (err) {
+        return jsonResponse({ error: err.message }, 500, corsHeaders);
+    }
+}

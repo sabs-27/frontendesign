@@ -39,9 +39,8 @@ export function validatePassword(password) {
         return { valid: false, error: 'Password is required' };
     }
 
-    // Length check
     if (password.length < 8) return { valid: false, error: 'Password must be at least 8 characters' };
-    if (password.length > 128) return { valid: false, error: 'Password must be less than 128 characters' };
+    if (password.length > 128) return { valid: false, error: 'Password too long' };
 
     return { valid: true };
 }

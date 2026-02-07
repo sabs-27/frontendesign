@@ -87,8 +87,8 @@ export async function handleAdminUploadSimulation(request, env, corsHeaders) {
         const uploadDate = new Date().toISOString();
 
         const { results } = await env.DB.prepare(`
-      INSERT INTO simulations (id, course_id, section_id, title, slug, description, has_simulation, display_order, file_path, upload_date, is_active, is_deleted)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0)
+      INSERT INTO simulations (id, course_id, section_id, title, slug, has_simulation, display_order, file_path, upload_date)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       RETURNING id
     `).bind(
             crypto.randomUUID(),
@@ -96,10 +96,9 @@ export async function handleAdminUploadSimulation(request, env, corsHeaders) {
             sectionId,
             title,
             slug,
-            '', // description
             hasSimulation ? 1 : 0,
             displayOrder,
-            r2Key, // store the R2 key as file_path
+            r2Key,
             uploadDate
         ).all();
 

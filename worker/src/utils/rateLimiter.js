@@ -11,6 +11,9 @@
  * @returns {Promise<{allowed: boolean, remaining: number, resetAt: number}>}
  */
 export async function checkRateLimit(env, key, limit, windowSeconds) {
+    // EMERGENCY: Disable rate limiting to save KV writes (Quota Exceeded)
+    return { allowed: true, remaining: limit, resetAt: Date.now() + (windowSeconds * 1000) };
+
     if (!env.RATE_LIMITS) {
         console.warn('RATE_LIMITS KV not bound. Skipping rate limit check.');
         return { allowed: true, remaining: limit, resetAt: Date.now() + (windowSeconds * 1000) };
@@ -64,28 +67,8 @@ export async function checkRateLimit(env, key, limit, windowSeconds) {
  * @returns {Promise<{allowed: boolean, error?: string, remainingAttempts?: number}>}
  */
 export async function trackFailedLogin(env, ip, email) {
-    if (!env.RATE_LIMITS) return { allowed: true };
-
-    const ipKey = `failed_login:ip:${ip}`;
-    const emailKey = `failed_login:email:${email}`;
-
-    // 1. Check IP Block
-    const ipCountVal = await env.RATE_LIMITS.get(ipKey);
-    const ipCount = ipCountVal ? parseInt(ipCountVal) : 0;
-
-    if (ipCount >= 5) {
-        return { allowed: false, error: 'Too many failed attempts. Try again in 15 minutes.' };
-    }
-
-    // 2. Check Account Lock
-    const emailCountVal = await env.RATE_LIMITS.get(emailKey);
-    const emailCount = emailCountVal ? parseInt(emailCountVal) : 0;
-
-    if (emailCount >= 10) {
-        return { allowed: false, error: 'Account temporarily locked due to excessive login failures.' };
-    }
-
-    return { allowed: true, remainingAttempts: 5 - ipCount };
+    // DEV MODE: Always allow
+    return { allowed: true };
 }
 
 /**
@@ -95,20 +78,8 @@ export async function trackFailedLogin(env, ip, email) {
  * @param {string} email 
  */
 export async function recordLoginFailure(env, ip, email) {
-    if (!env.RATE_LIMITS) return;
-
-    const ipKey = `failed_login:ip:${ip}`;
-    const emailKey = `failed_login:email:${email}`;
-
-    // Increment IP counter (15 min ttl)
-    const ipCount = (await env.RATE_LIMITS.get(ipKey) || 0) * 1 + 1;
-    await env.RATE_LIMITS.put(ipKey, ipCount.toString(), { expirationTtl: 900 }); // 15 mins
-
-    // Increment Email counter (30 min ttl)
-    const emailCount = (await env.RATE_LIMITS.get(emailKey) || 0) * 1 + 1;
-    await env.RATE_LIMITS.put(emailKey, emailCount.toString(), { expirationTtl: 1800 }); // 30 mins
-
-    console.log(`[SECURITY] Login failed. IP: ${ip} (${ipCount}/5), Email: ${email} (${emailCount}/10)`);
+    // DEV MODE: Disabled
+    return;
 }
 
 /**

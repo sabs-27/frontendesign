@@ -985,7 +985,10 @@
                     selectCourse(currentCourse, true);
                     broadcastAdminUpdate();
                 } else {
-                    const msg = d?.error || text || `Upload failed (${res.status})`;
+                    let msg = d?.error || text || `Upload failed (${res.status})`;
+                    if (typeof msg === 'object') {
+                        msg = msg.message || msg.code || JSON.stringify(msg);
+                    }
                     showToast(msg, 'error');
                 }
             } catch (err) { showToast('Error: ' + err.message, 'error') }

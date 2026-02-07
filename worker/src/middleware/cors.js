@@ -17,6 +17,9 @@ export function isAllowedOrigin(origin, env) {
     }
 
     const allowed = (env.ALLOWED_ORIGINS || '').split(',');
+    // Add production domains
+    allowed.push('https://gradstudio.org');
+    allowed.push('https://www.gradstudio.org');
     return allowed.includes(origin);
 }
 
