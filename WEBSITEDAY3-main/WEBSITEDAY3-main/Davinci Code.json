@@ -1,0 +1,542 @@
+
+{
+  "global_settings": {
+    "brand_text": "[Topic ID] [Topic Name]",
+    "tone": "80% Beginner friendly (clear, approachable basics) and 20% Mid-level (practical application). NO Senior-level.",
+    "visual_theme_strategy": "CRITICAL: The official brand color palette (e.g., AWS Orange/Dark Blue, Python Blue/Yellow) must be applied consistently to EVERY step. No step should revert to generic styling.",
+    "content_strategy": {
+      "originality_mandate": "CRITICAL: All explanations must be synthesized and rephrased. Do NOT copy text verbatim from official documentation or third-party sources.",
+      "transformation_rule": "Read the source concept -> Internalize the logic -> Explain it using a NEW analogy or original phrasing. Act as a translator, not a photocopier.",
+      "attribution": "Concepts and API names are facts (not copyrightable), but the *prose* explaining them must be original to this simulation.",
+      "theoretical_framework_policy": {
+        "mandatory": true,
+        "rule": "STRICT_COMPLETENESS_FOR_MODELS",
+        "instructions": [
+          "When visualizing standard academic frameworks (e.g., OSI 7 Layers, SDLC, HTTP Lifecycle), you MUST explicitly represent EVERY step or layer defined in the standard.",
+          "CRITICAL: Do NOT collapse, merge, or omit intermediate steps (like OSI Layers 5 & 6) for the sake of simplicity or brevity.",
+          "If a layer is less practically relevant, include it visually but mark it as 'conceptual' or provide a shorter explanation, rather than removing it entirely."
+        ]
+      }
+    },
+    "course_composition": {
+      "interactivity_target": "Strictly ~53% Interactive (8 out of 15 steps)",
+      "content_mix_rule": "Interactive steps must be interspersed with informational steps to prevent fatigue.",
+      "required_elements": {
+        "active_simulations": "45-50% (e.g., Traffic Tracing, Failover Logic, Scaling Events)",
+        "knowledge_checks": "Step 15 Mandatory (3 Questions)",
+        "static_informational": "45-50% (e.g., Concept Explanations, Mental Models)"
+      }
+    },
+    "navigation_mandate": "All buttons (Next, Previous, Initialize) must be fully functional across all steps."
+  },
+  "step_1_content_guidelines": {
+    "step_id": "step-1",
+    "card_hierarchy": {
+      "element_1_top": "H1: [Topic ID] [Topic Name] (The Main Module Title)",
+      "element_2_sub": "H2: Step 1: [Step Title] (The Specific Step Name)",
+      "element_3_body": "Intro Text + Mission Objectives Card"
+    },
+    "intro_text": {
+      "content": "[A clear, welcoming summary of what the user will learn]. [A professional statement on why this skill is valuable].",
+      "example": "In this module, you will learn how to design systems that stay online even when components fail. Resiliency is a core skill for modern cloud engineering."
+    },
+    "mission_card_content": {
+      "header_text": "🛡️ MISSION OBJECTIVES",
+      "items": [
+        "[Context-Appropriate Emoji] [Mindset Shift Objective]",
+        "[Context-Appropriate Emoji] [Key Technical Concept]",
+        "[Context-Appropriate Emoji] [Secondary Technical Concept]",
+        "[Context-Appropriate Emoji] [Comparison/Trade-off Concept]",
+        "[Context-Appropriate Emoji] [Automation/Future State Concept]"
+      ]
+    },
+    "forbidden_content": [
+      "Verbatim/Copy-pasted text from external sources",
+      "Aggressive or 'challenging' intro hooks",
+      "Time-bound learning references (e.g., 'Day X', 'Week Y')",
+      "Status: Beginner badges",
+      "The words 'Simulation' or 'Simulator' in visible UI titles or headers",
+      "Brain emojis (🧠)",
+      "Company logos / Copyrighted assets"
+    ],
+    "primary_action": {
+      "type": "button",
+      "position": "center_bottom",
+      "background_color": "{theme.accent_primary}",
+      "text_color": "#FFFFFF",
+      "border_radius": "12px",
+      "icon": "rocket",
+      "text_source": "dynamic",
+      "action": "initialize_next_step",
+      "robustness_protocol": {
+        "mandatory": true,
+        "instructions": [
+          "CRITICAL: The function triggered by this button MUST be defined on the global 'window' object (e.g., window.initializeNextStep = ...).",
+          "Use a direct 'onclick' HTML attribute (onclick='window.initializeNextStep()') rather than attaching event listeners in JS, to guarantee execution."
+        ]
+      }
+    }
+  },
+  "simulation_design_specs": {
+    "container_robustness_policy": {
+      "mandatory": true,
+      "rule": "EXPLICIT_CONTAINER_DIMENSIONS",
+      "instructions": [
+        "CRITICAL: All containers intended for dynamic JS content (e.g., grids, graph zones) MUST have explicit CSS `width` and `height` (or `min-height`) defined before runtime.",
+        "NEVER rely on child elements to define the size of a parent container if those children are generated dynamically.",
+        "Example: Always set `height: 200px` or `aspect-ratio: 1` on empty simulation divs so they do not collapse to 0px height."
+      ],
+    "domain_alignment_mandate": "Simulations must visually and functionally mirror the tools/environment of the specific topic. Do NOT force 'architecture diagrams' on coding or data topics.",
+    "interaction_diversity_mandate": "CRITICAL: Simulations must employ diverse interaction patterns beyond simple visualization. Use Inputs, Sliders, Drag-and-Drop, Toggles, and Code Editors appropriate to the specific domain.",
+    "simulation_visual_fidelity_policy": {
+      "mandatory": true,
+      "rule": "VISUAL_SYNC_MANDATE",
+      "instructions": [
+        "CRITICAL: Every logical step in a simulation (e.g., 'SYN Sent') MUST be paired with a visual CSS transition (e.g., element.style.left changes).",
+        "DEFINITION: A simulation is defined as 'Broken' if it only updates text logs without moving UI elements or changing colors.",
+        "SYNC REQUIREMENT: Text log updates must occur inside `setTimeout` callbacks that match the duration of the visual animations."
+      ]
+    },
+    "archetypes": {
+      "coding_topics": {
+        "visual_metaphor": "The IDE / Debugger / Terminal",
+        "interaction_pattern": "Input -> Logic Processing -> Output/State Change",
+        "examples": [
+          "Step-by-step Code Execution (highlighting current line)",
+          "Variable State/Memory Inspection (visualizing lists/arrays changing)",
+          "REPL-style input/output simulations (User types code -> System responds)"
+        ]
+      },
+      "data_topics": {
+        "visual_metaphor": "The Spreadsheet / Dashboard / Query Builder",
+        "interaction_pattern": "Source Data -> Transformation Operation -> Result Set",
+        "examples": [
+          "Visualizing SQL Joins (Venn diagrams or merging tables)",
+          "Data Pipeline Flows (ETL transformations)",
+          "Interactive Chart updates based on parameter sliders/toggles"
+        ]
+      },
+      "system_topics": {
+        "visual_metaphor": "The Whiteboard / Topology Map",
+        "interaction_pattern": "Component A -> Network Path -> Component B",
+        "examples": [
+          "Traffic flow tracing (Packets moving between nodes)",
+          "Server state changes (Healthy vs Unhealthy via toggle)",
+          "Failover and Scaling events (Triggered by load sliders)"
+        ]
+      }
+    }
+  },
+  "ui_component_specs": {
+    "top_header_spec": {
+      "mandatory": true,
+      "position": "FIXED_TOP",
+      "content": "[Topic ID] [Topic Name]",
+      "instructions": [
+        "The Header Bar must be explicitly set to 'position: fixed; top: 0;'.",
+        "It must span 'width: 100%'.",
+        "It must always display the Brand Text (e.g., ID: 1.1 AWS Resiliency Design) on the left.",
+        "The main content container must have 'padding-top' equal to header height + 20px to prevent occlusion."
+      ]
+    },
+    "navigation_bar_spec": {
+      "mandatory": true,
+      "position": "FIXED_BOTTOM",
+      "instructions": [
+        "The footer containing Next/Previous buttons must be explicitly set to 'position: fixed; bottom: 0;'.",
+        "It must span 'width: 100%'.",
+        "It must have a solid background color (white or theme-dark) to obscure scrolling content behind it.",
+        "The main content container must have 'padding-bottom' equal to the footer height + 20px to prevent content occlusion."
+      ]
+    },
+    "step_1_layout_spec": {
+      "step_number": 1,
+      "step_type": "intro",
+      "global_alignment": "center",
+      "status_badge": {
+        "position": "top_center",
+        "shape": "pill",
+        "background_color": "{theme.accent_primary}",
+        "text_color": "#FFFFFF",
+        "text_source": "dynamic"
+      },
+      "hero_section": {
+        "alignment": "center",
+        "title": {
+          "font_size": "2.5rem",
+          "font_weight": "bold",
+          "color": "{theme.primary_text}",
+          "text_source": "[Topic ID] [Topic Name]"
+        },
+        "subtitle": {
+          "font_size": "1.75rem",
+          "color": "{theme.secondary_text}",
+          "text_source": "Step 1: [Step Title]"
+        },
+        "highlight_statement": {
+          "font_weight": "semibold",
+          "color": "{theme.accent_primary}",
+          "text_source": "dynamic"
+        }
+      },
+      "objective_card": {
+        "background_color": "#1F2937",
+        "border_radius": "16px",
+        "shadow": "soft",
+        "alignment": "left (internal list items)",
+        "header": {
+          "icon_color": "{theme.accent_secondary}",
+          "title": {
+            "text": "MISSION OBJECTIVES",
+            "uppercase": true,
+            "letter_spacing": "wide",
+            "color": "{theme.accent_secondary}"
+          }
+        },
+        "objectives_list": {
+          "layout": "vertical",
+          "spacing": "16px",
+          "item": {
+            "icon_color": "{theme.accent_secondary}",
+            "text_color": "#FFFFFF",
+            "text_source": "dynamic"
+          }
+        }
+      },
+      "primary_action": {
+        "type": "button",
+        "position": "center_bottom",
+        "background_color": "{theme.accent_primary}",
+        "text_color": "#FFFFFF",
+        "border_radius": "12px",
+        "icon": "rocket",
+        "text_source": "dynamic",
+        "action": "initialize_next_step"
+      }
+    },
+    "static_step_design_spec": {
+      "mandatory": true,
+      "visual_style": "Card-based / Modular",
+      "instructions": [
+        "Do NOT use plain paragraphs or 'walls of text'.",
+        "Break information into 'Concept Cards' with icons or emojis.",
+        "Use 2-column grids for comparisons (e.g., Old Way vs New Way).",
+        "Use styled 'Info Boxes' for key takeaways.",
+        "Ensure high readability with generous whitespace."
+      ]
+    },
+    "step_15_layout_spec": {
+      "mandatory": true,
+      "step_number": 15,
+      "step_type": "knowledge_check",
+      "header_style": "Simple Text (No 'ID: 15' prefix)",
+      "title_format": "Step 15: [Title]",
+      "intro_text": "Let's verify your knowledge before you start building for real.",
+      "layout_constraint": "COMPACTNESS MANDATE: The quiz and resources must fit on a single standard laptop screen without excessive scrolling. Use two-column layout if necessary.",
+      "quiz_container": {
+        "style": "Clean card container (White background, subtle shadow)",
+        "questions": {
+          "count": "EXACTLY 3",
+          "type": "Multiple Choice (Radio Buttons)",
+          "numbering": "1., 2., 3."
+        },
+        "interaction_policy": {
+        "mandatory": true,
+        "rule": "GLOBAL_SCOPE_AND_INLINE_EVENTS",
+        "instructions": [
+          "CRITICAL EXECUTION FIX: The quiz function MUST be attached to the global 'window' object...",
+          "HTML IMPLEMENTATION: You MUST use inline 'onclick' attributes...",
+          "DOM ROBUSTNESS: Every quiz option MUST have a unique ID...",
+          
+          
+          "ALLOW CORRECTION: The function MUST allow the user to select a different option, clearing the previous selection's state before applying the new one."
+        ]
+        }
+      },
+      "resources_footer": {
+        "mandatory": true,
+        "placement": "Immediately below the quiz card",
+        "header": "📚 Official Resources",
+        "content": "3-5 distinct official documentation links",
+        "style": "Simple list with theme-colored links"
+      },
+      "completion_action": {
+        "mandatory": true,
+        "element": "Restart Module Button",
+        "placement": "below_resources",
+        "instructions": "Include a button labeled '↺ Restart Module' that resets the current step to 1 and clears all simulation states."
+      }
+    }
+  },
+  "theme_system": {
+    "mode": "light",
+    "background": "#FFFFFF",
+    "primary_text": "#111827",
+    "secondary_text": "#4B5563",
+    "topic_color_mapping": {
+      "python": {
+        "accent_primary": "#3776AB",
+        "accent_secondary": "#FFD43B"
+      },
+      "aws": {
+        "accent_primary": "#FF9900",
+        "accent_secondary": "#232F3E"
+      },
+      "nodejs": {
+        "accent_primary": "#3C873A",
+        "accent_secondary": "#68A063"
+      },
+      "angular": {
+        "accent_primary": "#DD0031",
+        "accent_secondary": "#C3002F"
+      }
+    },
+    "fallback": {
+      "accent_primary": "#2563EB",
+      "accent_secondary": "#93C5FD"
+    },
+    "rules": {
+      "dark_theme_allowed": false,
+      "background_must_be_white": true,
+      "accent_usage": "titles_badges_buttons_only"
+    }
+  },
+  "technical_constraints": {
+    "visual_asset_policy": {
+      "mandatory": true,
+      "rule": "NO_EXTERNAL_IMAGES_STRICT_CSS_ONLY",
+      "instructions": [
+        "CRITICAL PROHIBITION: Do NOT use <img> tags with external sources (e.g., no picsum.photos, no unsplash, no placehold.co).",
+        "REASONING: External image seeds (like 'table') result in random, contextually incorrect images (e.g., a forest instead of a database grid).",
+        "REQUIREMENT: All visualizations (database tables, server topology, architectural diagrams) must be constructed using HTML/CSS/JS primitives.",
+        "IMPLEMENTATION: Use HTML Tables (<table>), CSS Grid/Flexbox with borders, and colored Divs to create visual representations.",
+        "ICONS: Use standard Unicode Emojis (e.g., 🗄️, ☁️, 💾) or inline SVGs only. No external icon libraries."
+      ]
+    },
+    "code_quality_and_syntax": {
+      "mandatory": true,
+      "javascript_dom_manipulation": {
+        "rule": "STRICT_CAMEL_CASE_FOR_CSS",
+        "instructions": [
+          "CRITICAL: When accessing element.style in JavaScript, ALWAYS use camelCase properties (e.g., 'style.backgroundColor', 'style.alignItems').",
+          "NEVER use hyphenated CSS properties in JavaScript (e.g., 'style.background-color' is syntax error).",
+          "Variable declarations must use 'const' or 'let', avoid 'var'."
+        ]
+      },
+      "script_execution": {
+        "instructions": [
+          "Ensure the script tag is placed at the end of the body.",
+          "Ensure global functions (navigateSteps, etc.) are defined in the global scope, not nested inside window.onload unless assigned to window explicitly."
+        ]
+      }
+    },
+    "structure_requirements": {
+      "steps_definition": {
+        "mandatory": true,
+        "rule": "EXACTLY_15_STEPS",
+        "instructions": [
+          "The solution must be broken into exactly 15 sequential steps.",
+          "Steps must be clearly numbered from 1 to 15.",
+          "No step may be skipped, merged, or subdivided.",
+          "Do not auto-advance between steps."
+        ]
+      },
+      "heading_identification": {
+        "id_numbering": {
+          "mandatory": true,
+          "definition": "Topic ID is for the module (e.g., 1.1). Steps are just numbered 1-15.",
+          "instructions": [
+            "Brand Header: '[Topic ID] [Topic Name]'",
+            "Step 1 Title: '[Topic ID] [Topic Name]'",
+            "Step 1 Subtitle: 'Step 1: [Step Title]'",
+            "Other Steps: 'Step X: [Step Title]'",
+            "Do NOT use 'ID: X' for individual steps in headers (except Brand Bar)."
+          ]
+        }
+      }
+    },
+    "ui_requirements": {
+      "responsiveness": {
+        "mandatory": true,
+        "instructions": [
+          "Use CSS media queries for mobile screens (max-width: 768px).",
+          "Stack layout vertically on small screens.",
+          "Resize text, cards, and containers for mobile readability.",
+          "Avoid horizontal scrolling on mobile."
+        ]
+      },
+      "touch_optimization": {
+        "mandatory": true,
+        "instructions": [
+          "Increase button size for touch interaction (minimum 44px height).",
+          "Ensure adequate spacing between clickable elements.",
+          "Prevent accidental taps by avoiding dense UI on mobile."
+        ]
+      },
+      "readability": {
+        "mandatory": true,
+        "instructions": [
+          "Allow scrolling after interactions.",
+          "Do not collapse explanations after simulation runs.",
+          "Users must be able to re-read full content freely."
+        ]
+      }
+    },
+    "navigation_control": {
+      "auto_advance_policy": {
+        "mandatory": true,
+        "rule": "USER_CONTROLLED_ONLY",
+        "instructions": [
+          "Do NOT automatically move to the next step after a simulation runs.",
+          "Do NOT automatically move to the next step after an option is selected.",
+          "User must remain on the current step after interaction."
+        ]
+      },
+      "allowed_navigation_triggers": [
+        "Next button click",
+        "Previous button click",
+        "Swipe left gesture",
+        "Swipe right gesture"
+      ],
+      "disallowed_navigation_triggers": [
+        "Simulation completion",
+        "Option selection",
+        "Animation end",
+        "Command execution",
+        "Timer-based transitions"
+      ]
+    },
+    "gesture_support": {
+      "mandatory": true,
+      "instructions": [
+        "Implement swipe left to move to next step.",
+        "Implement swipe right to move to previous step.",
+        "Use touchstart and touchend event listeners.",
+        "Ensure swipe gestures do not interfere with vertical scrolling.",
+        "Provide a subtle swipe hint for mobile users."
+      ],
+      "conflict_prevention_policy": {
+        "mandatory": true,
+        "rule": "SMART_SWIPE_DETECTION",
+        "instructions": [
+          "CRITICAL: The swipe gesture logic MUST check the `event.target`.",
+          "IF the touch starts on a button, input, slider, or any element inside a class='sim-box' or class='interactive', the swipe navigation MUST be ignored.",
+          "Navigation gestures should ONLY trigger when touching the main background or non-interactive text areas.",
+          "Add `e.stopPropagation()` to simulation controls to prevent bubbling up to the swipe listener."
+        ]
+      }
+    },
+    "interaction_behavior": {
+      "option_selection": {
+        "mandatory": true,
+        "instructions": [
+          "Selecting an option must only update content within the same step.",
+          "Option selection must NOT trigger step progression.",
+          "Allow users to review all options and explanations before moving on."
+        ]
+      }
+    },
+    "simulation_control": {
+      "ui_mandatory_elements": [
+        "Action Button (Run/Simulate/Execute)",
+        "Replay/Reset Button (Must be present for ALL simulations)"
+      ],
+      "execution_behavior": {
+        "mandatory": true,
+        "instructions": [
+          "Running a simulation must NOT change the current step.",
+          "Simulation output must persist until the user navigates away."
+        ]
+      },
+      "replay_behavior": {
+        "mandatory": true,
+        "definition": "Replay resets state but stays on the same step.",
+        "instructions": [
+          "Replay clears output and resets UI state.",
+          "Replay does NOT auto-run the simulation.",
+          "Replay does NOT advance steps.",
+          "User must explicitly click Run again."
+        ]
+      },
+      "state_management": {
+        "mandatory": true,
+        "instructions": [
+          "Separate reset logic from execution logic.",
+          "Do not trigger animations or commands on reset.",
+          "Wait for explicit user input after Replay."
+        ]
+      }
+    },
+    "resources_section": {
+      "mandatory": true,
+      "placement": "end_of_output_in_step_15",
+      "instructions": [
+        "The Resources section MUST appear in Step 15.",
+        "It must be placed immediately AFTER the Knowledge Check/Quiz.",
+        "List official documentation links only.",
+        "Do not mix resources with explanation text.",
+        "Use bullet points for each resource."
+      ]
+    },
+    "explicit_constraints": {
+      "do_not": [
+        "Do not auto-advance steps.",
+        "Do not assume desktop-only interaction.",
+        "Do not assume Replay means autoplay.",
+        "Do not omit mobile responsiveness.",
+        "Do not omit the Resources section.",
+        "Do not allow headings/topics without an explicit Step ID number."
+      ]
+    },
+    "completion_check": {
+      "before_finishing": [
+        "Confirm there are exactly 15 steps.",
+        "Confirm Step 1 layout (H1 Module Title -> H2 Step Title).",
+        "Confirm Step 15 has the mandatory 3-question quiz.",
+        "Confirm Resources are listed at the bottom of Step 15.",
+        "Verify mobile layout responsiveness.",
+        "Test swipe navigation on mobile.",
+        "Ensure no auto-advance after interactions.",
+        "Ensure Replay resets without running.",
+        "Ensure users can review options without step changes."
+      ]
+    }
+  },
+  "safety_and_debugging_guardrails": {
+    "universal_crash_handler": {
+      "mandatory": true,
+      "priority": "CRITICAL",
+      "rule": "VISIBLE_ERROR_REPORTING",
+      "instructions": [
+        "MUST be the first code in the <script> tag: Define `window.onerror`.",
+        "The handler MUST create a visible HTML element (fixed position, red background, z-index: 10000) that displays the `message`, `source`, and `lineno` of any error.",
+        "Rationale: If any unforeseen error occurs (infinite possibilities), this ensures the user sees the error message instead of a blank screen."
+      ]
+    },
+    "defensive_coding_policy": {
+      "mandatory": true,
+      "rule": "ASSUME_FAILURE",
+      "instructions": [
+        "NEVER assume a DOM element exists. ALWAYS use: `const el = document.getElementById('x'); if (el) { ... }`.",
+        "NEVER assume JSON.parse succeeds. ALWAYS wrap in `try { ... } catch (e) { ... }`.",
+        "Check for `undefined` variables before accessing their properties (use optional chaining `?.` where possible)."
+      ]
+    },
+    "syntax_safety": {
+      "mandatory": true,
+      "rule": "ESCAPE_SEQUENCES",
+      "instructions": [
+        "When generating HTML strings in JS, escape template literals (`\\${var}`) to prevent premature execution errors.",
+        "Escape backslashes in regex or file paths correctly."
+      ]
+    },
+    "state_isolation": {
+      "mandatory": true,
+      "rule": "NO_GLOBAL_POLLUTION",
+      "instructions": [
+        "Prefix all step-specific variables (e.g., `step1_timer`, `step3_counter`) to prevent variable collision between steps.",
+        "Clear all intervals and event listeners when navigating between steps."
+      ]
+    }
+  }
+}

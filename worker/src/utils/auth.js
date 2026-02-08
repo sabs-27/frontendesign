@@ -1,7 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { AuthError } from './constants.js';
 
-const ACCESS_EXPIRY = '15m';
+const ACCESS_EXPIRY = '7d';
 const REFRESH_EXPIRY = '7d';
 
 export async function generateTokens(user, env) {
@@ -57,7 +57,7 @@ export async function verifyRefreshToken(token, env) {
 export function createRefreshCookie(token) {
     // 7 days in seconds
     const maxAge = 7 * 24 * 60 * 60;
-    return `refresh_token=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAge}`;
+    return `refresh_token=${token}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${maxAge}`;
 }
 
 export function clearRefreshCookie() {

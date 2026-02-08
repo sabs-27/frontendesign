@@ -1,0 +1,28 @@
+name = "learning-platform-api"
+main = "src/index.js"
+compatibility_date = "2024-01-20"
+workers_dev = true
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "learning-platform-db"
+database_id = "b1f24bfd-4ca5-4c2b-94af-8037cd68422f"
+
+# KV Namespace binding
+[[kv_namespaces]]
+binding = "KV"
+id = "e5dc25fdeb9d42eb8947287323cf7027"
+
+# R2 Bucket binding
+[[r2_buckets]]
+binding = "R2"
+bucket_name = "learning-simulations"
+
+[vars]
+ENVIRONMENT = "production"
+MAX_CACHE_TTL = "300"
+
+# Scheduled job for syncing KV to D1
+#[[triggers.crons]]
+#cron = "0 3 * * *"

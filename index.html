@@ -6926,6 +6926,203 @@
             order: 3 !important;
         }
         }
+
+        /* AUTH MODAL STYLES */
+        .auth-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .auth-modal-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .auth-modal {
+            background: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            transform: scale(0.95);
+            transition: transform 0.2s ease;
+            margin: 20px;
+        }
+
+        .auth-modal-overlay.show .auth-modal {
+            transform: scale(1);
+        }
+
+        .auth-modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .auth-modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .auth-modal-close {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .auth-modal-close:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .auth-tabs {
+            display: flex;
+            padding: 4px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .auth-tab.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+            background: #ffffff;
+        }
+
+        .auth-modal-body {
+            padding: 24px;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .auth-form input {
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .auth-form input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .auth-primary {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .auth-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .auth-divider {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+            color: #94a3b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .auth-divider::before {
+            left: 0;
+        }
+
+        .auth-divider::after {
+            right: 0;
+        }
+
+        .auth-google {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .auth-google:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .auth-footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .auth-footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 
@@ -7343,55 +7540,27 @@
                                     <span>Grad Studio</span>
                                 </div>
                                 <p class="footer-desc">
-                                    Empowering the next generation of cloud engineers with interactive, hands-on
-                                    simulations.
-                                    Master complex technologies in a risk-free environment.
+                                    Empowering the next generation of cloud engineers.
                                 </p>
-                                <div class="social-links">
-                                    <div class="social-icon"><i class="fa-brands fa-twitter"></i></div>
-                                    <div class="social-icon"><i class="fa-brands fa-linkedin-in"></i></div>
-                                    <div class="social-icon"><i class="fa-brands fa-github"></i></div>
-                                    <div class="social-icon"><i class="fa-brands fa-discord"></i></div>
-                                </div>
-                            </div>
-
-                            <div class="footer-links-column">
-                                <h4>Platform</h4>
-                                <ul>
-                                    <li><a class="footer-link">Browse Library</a></li>
-                                    <li><a class="footer-link">Learning Paths</a></li>
-                                    <li><a class="footer-link">Community</a></li>
-                                    <li><a class="footer-link">Pricing</a></li>
-                                </ul>
                             </div>
 
                             <div class="footer-links-column">
                                 <h4>Company</h4>
                                 <ul>
-                                    <li><a class="footer-link">About Us</a></li>
-                                    <li><a class="footer-link">Careers</a></li>
-                                    <li><a class="footer-link">Blog</a></li>
-                                    <li><a class="footer-link">Partners</a></li>
+                                    <li><a href="/about.html" class="footer-link">About</a></li>
+                                    <li><a href="/contact.html" class="footer-link">Contact</a></li>
                                 </ul>
                             </div>
 
                             <div class="footer-links-column">
-                                <h4>Support</h4>
+                                <h4>Legal</h4>
                                 <ul>
-                                    <li><a class="footer-link">Help Center</a></li>
-                                    <li><a class="footer-link">API Documentation</a></li>
-                                    <li><a class="footer-link">System Status</a></li>
-                                    <li><a class="footer-link">Contact Support</a></li>
+                                    <li><a href="/legal/privacy.html" class="footer-link">Privacy Policy</a></li>
+                                    <li><a href="/legal/terms.html" class="footer-link">Terms of Service</a></li>
+                                    <li><a href="/legal/cookies.html" class="footer-link">Cookie Policy</a></li>
+                                    <li><a href="/legal/cookie-preferences.html" class="footer-link">Cookie
+                                            Preferences</a></li>
                                 </ul>
-                            </div>
-                        </div>
-
-                        <div class="footer-bottom">
-                            <span>&copy; 2026 Grad Studio Inc. All rights reserved.</span>
-                            <div class="footer-bottom-links">
-                                <a class="footer-link">Privacy Policy</a>
-                                <a class="footer-link">Terms of Service</a>
-                                <a class="footer-link">Cookie Settings</a>
                             </div>
                         </div>
                     </footer>
@@ -9046,7 +9215,11 @@
                 await refreshBookmarks();
             } catch (error) {
                 console.error('bookmark failed:', error);
-                alert('failed to update bookmark: ' + (error.message || error));
+
+                // Silent failure or gentle toast - NO POPUP
+                if (window.showBookmarkToast) {
+                    showBookmarkToast(courseid, 'Please login to bookmark');
+                }
             }
         }
 
@@ -10900,6 +11073,229 @@
             // Set initial state
             history.replaceState({ level: 'home' }, '', window.location.href);
             window.currentNavLevel = 'home';
+        });
+    </script>
+    <!-- AUTH MODAL -->
+    <div class="auth-modal-overlay" id="auth-modal">
+        <div class="auth-modal" role="dialog" aria-modal="true">
+            <div class="auth-modal-header">
+                <div class="auth-modal-title" id="auth-modal-title">Welcome Back</div>
+                <button class="auth-modal-close" onclick="closeAuthModal()">✕</button>
+            </div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="auth-tab-login" onclick="switchAuthMode('login')">Login</button>
+                <button class="auth-tab" id="auth-tab-register" onclick="switchAuthMode('register')">Register</button>
+            </div>
+            <div class="auth-modal-body">
+                <form class="auth-form" id="auth-form">
+                    <input type="text" id="auth-display-name" placeholder="Display name (optional)"
+                        style="display: none;" />
+                    <input type="email" id="auth-email" placeholder="Email" required />
+                    <input type="password" id="auth-password" placeholder="Password" required />
+                    <input type="password" id="auth-confirm-password" placeholder="Confirm password"
+                        style="display: none;" />
+                    <button type="submit" class="auth-primary" id="auth-submit">Login</button>
+                </form>
+                <div class="auth-divider">or</div>
+                <button class="auth-google" onclick="handleGoogleAuth()" id="auth-google-btn">Continue with
+                    Google</button>
+                <div class="auth-footer" id="auth-footer">New here? <a href="#"
+                        onclick="switchAuthMode('register'); return false;">Register</a></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AUTH LOGIC RESTORATION
+
+        function openAuthModal(mode = 'login') {
+            const modal = document.getElementById('auth-modal');
+            if (modal) {
+                modal.classList.add('show');
+                switchAuthMode(mode);
+            }
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            if (modal) modal.classList.remove('show');
+        }
+
+        function switchAuthMode(mode) {
+            const loginTab = document.getElementById('auth-tab-login');
+            const registerTab = document.getElementById('auth-tab-register');
+            const title = document.getElementById('auth-modal-title');
+            const submitBtn = document.getElementById('auth-submit');
+            const footer = document.getElementById('auth-footer');
+
+            const displayNameInput = document.getElementById('auth-display-name');
+            const confirmPassInput = document.getElementById('auth-confirm-password');
+
+            if (mode === 'login') {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                title.textContent = 'Welcome Back';
+                submitBtn.textContent = 'Login';
+                if (footer) footer.innerHTML = 'New here? <a href="#" onclick="switchAuthMode(\'register\'); return false;">Register</a>';
+
+                if (displayNameInput) displayNameInput.style.display = 'none';
+                if (confirmPassInput) confirmPassInput.style.display = 'none';
+
+                if (displayNameInput) displayNameInput.required = false;
+                if (confirmPassInput) confirmPassInput.required = false;
+            } else {
+                loginTab.classList.remove('active');
+                registerTab.classList.add('active');
+                title.textContent = 'Create Account';
+                submitBtn.textContent = 'Create Account';
+                if (footer) footer.innerHTML = 'Already have an account? <a href="#" onclick="switchAuthMode(\'login\'); return false;">Login</a>';
+
+                if (displayNameInput) displayNameInput.style.display = 'block';
+                if (confirmPassInput) confirmPassInput.style.display = 'block';
+
+                if (displayNameInput) displayNameInput.required = true;
+                if (confirmPassInput) confirmPassInput.required = true;
+            }
+        }
+
+        // Handle Google Auth directly via redirect to worker endpoint
+        function handleGoogleAuth() {
+            window.location.href = '/api/auth/google/start';
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('auth-submit');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            const isRegister = document.getElementById('auth-tab-register').classList.contains('active');
+
+            try {
+                let response;
+                if (isRegister) {
+                    const displayName = document.getElementById('auth-display-name').value;
+                    const confirmPass = document.getElementById('auth-confirm-password').value;
+
+                    if (password !== confirmPass) {
+                        alert("Passwords do not match");
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = originalText;
+                        return;
+                    }
+
+                    response = await window.learningapi.api.register({
+                        email,
+                        password,
+                        display_name: displayName
+                    });
+                } else {
+                    response = await window.learningapi.api.login({
+                        email,
+                        password
+                    });
+                }
+
+                if (response && response.token) {
+                    setAuthState({
+                        token: response.token,
+                        email: response.user?.email,
+                        displayName: response.user?.display_name,
+                        hasFullAccess: true
+                    });
+                    closeAuthModal();
+                    renderAuthButton();
+                    // Reload to update UI state fully
+                    window.location.reload();
+                }
+            } catch (error) {
+                console.error("Auth error:", error);
+                alert(error.message || "Authentication failed");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        }
+
+        // Initialize event listeners when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            const authForm = document.getElementById('auth-form');
+            if (authForm) authForm.addEventListener('submit', handleAuthSubmit);
+        });
+
+        // Expose functions globally
+        window.openAuthModal = openAuthModal;
+        window.closeAuthModal = closeAuthModal;
+        window.switchAuthMode = switchAuthMode;
+        window.handleGoogleAuth = handleGoogleAuth;
+
+        // AUTH STATE MANAGEMENT
+        window.authState = {
+            token: localStorage.getItem('auth_token'),
+            user: JSON.parse(localStorage.getItem('auth_user') || 'null'),
+            displayName: localStorage.getItem('auth_display_name')
+        };
+
+        window.setAuthState = function (newState) {
+            if (newState.token) {
+                localStorage.setItem('auth_token', newState.token);
+                localStorage.setItem('auth_user', JSON.stringify({ email: newState.email, display_name: newState.displayName }));
+                localStorage.setItem('auth_display_name', newState.displayName || '');
+                window.authState = {
+                    token: newState.token,
+                    user: { email: newState.email, display_name: newState.displayName },
+                    displayName: newState.displayName
+                };
+            } else {
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('auth_user');
+                localStorage.removeItem('auth_display_name');
+                window.authState = { token: null, user: null, displayName: null };
+            }
+            renderAuthButton();
+        };
+
+        window.renderAuthButton = function () {
+            const authWrap = document.getElementById('auth-button-wrap');
+            if (!authWrap) return;
+
+            if (window.authState.token) {
+                // User is logged in
+                const displayName = window.authState.displayName || window.authState.user?.email?.split('@')[0] || 'User';
+                authWrap.innerHTML = `
+                    <div class="user-profile-menu" style="position: relative; display: inline-block;">
+                        <button class="auth-btn profile-btn" onclick="toggleProfileMenu()" style="display: flex; align-items: center; gap: 8px;">
+                            <div class="avatar-circle" style="width: 24px; height: 24px; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px;">
+                                ${displayName.charAt(0).toUpperCase()}
+                            </div>
+                            <span class="user-name">${displayName}</span>
+                        </button>
+                        <div id="profile-dropdown" class="profile-dropdown" style="display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 8px; min-width: 150px; z-index: 50;">
+                            <div class="dropdown-item" onclick="setAuthState({}); window.location.reload();" style="padding: 8px 12px; cursor: pointer; color: #ef4444; border-radius: 4px;">: Logout</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // User is logged out
+                authWrap.innerHTML = `
+                    <button class="auth-btn" id="auth-main-button" onclick="openAuthModal('login')">Login</button>
+                `;
+            }
+        };
+
+        window.toggleProfileMenu = function () {
+            const dropdown = document.getElementById('profile-dropdown');
+            if (dropdown) {
+                dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+            }
+        };
+
+        // Initialize button on load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAuthButton();
         });
     </script>
 </body>
