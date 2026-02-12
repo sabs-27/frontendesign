@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Grad Studio</title>
+</head>
+
+<body>
+    <h1>Testing Grad Studio Scripts</h1>
+    <div id="dynamic-course-views"></div>
+    <div id="dynamic-categories"></div>
+    <div id="view-home" class="view-section"></div>
+    <aside id="main-sidebar"></aside>
+    <div id="sidebar-overlay"></div>
+
+    <!-- Load GradStudio.html content logic (mocking the structure) -->
+    <script>
+        // Mocking necessary elements and globals
+        document.body.innerHTML += '<div class="main-content"></div>';
+
+        // Error trap
+        window.onerror = function (msg, url, line) {
+            console.error(`Error: ${msg} at ${line}`);
+            document.body.innerHTML += `<p style="color:red">Error: ${msg} at ${line}</p>`;
+        };
+    </script>
+
+    <!-- We can't easily "import" the HTML file's script without fetching it. 
+         Instead, let's rely on the user opening GradStudio.html directly. 
+         But to be safe, let's create a script that checks for syntax errors in GradStudio.html 
+         by reading it and trying to eval the script tags. -->
+</body>
+
+</html>

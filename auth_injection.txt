@@ -1,0 +1,145 @@
+
+<!-- AUTH MODAL HTML -->
+<div id="auth-modal" class="auth-modal-overlay">
+    <div class="auth-box">
+        <button class="auth-box-close" onclick="toggleAuthModal(false)">×</button>
+        <div class="auth-box-header">
+            <h2 class="auth-box-title">Welcome back</h2>
+        </div>
+        
+        <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchAuthMode('login')" id="tab-login">Log in</button>
+            <button class="auth-tab" onclick="switchAuthMode('register')" id="tab-register">Sign up</button>
+        </div>
+
+        <div id="auth-error" style="color: #d1242f; font-size: 13px; margin-bottom: 12px; display: none;"></div>
+
+        <form class="auth-form" onsubmit="handleAuthSubmit(event)">
+            <div id="name-field" style="display: none;">
+                <input type="text" class="auth-input" name="name" placeholder="Full Name">
+            </div>
+            <input type="email" class="auth-input" name="email" placeholder="Email address" required>
+            <input type="password" class="auth-input" name="password" placeholder="Password" required>
+            
+            <button type="submit" class="auth-btn-primary" id="auth-submit-btn">Log in</button>
+        </form>
+
+        <div class="auth-separator">
+            <span>OR</span>
+        </div>
+
+        <button class="auth-btn-google" onclick="triggerGoogleLogin()">
+            <svg viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
+                <g transform="matrix(1, 0, 0, 1, 0, 0)">
+                    <path d="M21.35,11.1H12v3.8h5.6c-0.5,2.1-2.4,3.4-5.6,3.4c-3.3,0-6-2.7-6-6s2.7-6,6-6c1.5,0,2.8,0.5,3.8,1.4l2.9-2.9C17.2,2.4,14.8,1.5,12,1.5c-5.8,0-10.5,4.7-10.5,10.5S6.2,22.5,12,22.5c6,0,10-4.3,10-10.4C22,11.7,21.8,11.4,21.35,11.1z" fill="#4285F4"></path>
+                    <path d="M2.5,10c-0.2,0.7-0.4,1.4-0.4,2.2s0.2,1.5,0.4,2.2l3-2.5C5.2,11.4,5.2,10.7,5.5,10L2.5,10z" fill="#FBBC05"></path>
+                    <path d="M12,5.4c1.6,0,3,0.5,4.1,1.5l2.9-2.9C17.3,2.4,14.8,1.5,12,1.5C7.9,1.5,4.4,3.9,2.5,7l3,2.5C6.4,7.1,9,5.4,12,5.4z" fill="#EA4335"></path>
+                    <path d="M12,18.6c-3,0-5.6-1.7-6.5-4.2l-3,2.5c1.9,3.1,5.4,5.6,9.5,5.6c4.7,0,8.6-3.1,10-7.6l-4.4-0.6C16.8,16.5,14.6,18.6,12,18.6z" fill="#34A853"></path>
+                </g>
+            </svg>
+            Continue with Google
+        </button>
+
+        <div class="auth-footer-link">
+            <span id="auth-footer-text">New to Grad Studio?</span>
+            <a href="#" onclick="switchAuthMode('register'); return false;" id="auth-footer-action">Create an account</a>
+        </div>
+    </div>
+</div>
+
+<!-- AUTH SCRIPT -->
+<script>
+    // AUTH STATE
+    let currentAuthMode = 'login';
+    let user = null;
+
+    function toggleAuthModal(show) {
+        const modal = document.getElementById('auth-modal');
+        if (show) {
+            modal.style.display = 'flex';
+            // Reset state when opening
+            switchAuthMode('login');
+        } else {
+            modal.style.display = 'none';
+        }
+    }
+
+    function switchAuthMode(mode) {
+        currentAuthMode = mode;
+        
+        // Tab Styles
+        document.getElementById('tab-login').className = mode === 'login' ? 'auth-tab active' : 'auth-tab';
+        document.getElementById('tab-register').className = mode === 'register' ? 'auth-tab active' : 'auth-tab';
+
+        // Form Content
+        document.getElementById('name-field').style.display = mode === 'register' ? 'block' : 'none';
+        document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Log in' : 'Create account';
+        
+        // Header & Footer
+        document.querySelector('.auth-box-title').textContent = mode === 'login' ? 'Welcome back' : 'Create account';
+        
+        if (mode === 'login') {
+            document.getElementById('auth-footer-text').textContent = "New to Grad Studio?";
+            document.getElementById('auth-footer-action').textContent = "Create an account";
+            document.getElementById('auth-footer-action').onclick = () => switchAuthMode('register');
+        } else {
+            document.getElementById('auth-footer-text').textContent = "Already have an account?";
+            document.getElementById('auth-footer-action').textContent = "Log in";
+            document.getElementById('auth-footer-action').onclick = () => switchAuthMode('login');
+        }
+
+        // Clear errors
+        document.getElementById('auth-error').style.display = 'none';
+    }
+
+    async function handleAuthSubmit(e) {
+        e.preventDefault();
+        const form = e.target;
+        const email = form.email.value;
+        const password = form.password.value;
+        const name = form.name?.value;
+        const endpoint = currentAuthMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+
+        const submitBtn = document.getElementById('auth-submit-btn');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Please wait...';
+        submitBtn.disabled = true;
+
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, name })
+            });
+            
+            const data = await res.json();
+            
+            if (res.ok) {
+                // Success
+                toggleAuthModal(false);
+                // Reload to update UI state (simple way)
+                window.location.reload();
+            } else {
+                throw new Error(data.error || 'Authentication failed');
+            }
+        } catch (err) {
+            const errorDiv = document.getElementById('auth-error');
+            errorDiv.textContent = err.message;
+            errorDiv.style.display = 'block';
+        } finally {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }
+    }
+
+    function triggerGoogleLogin() {
+        window.location.href = '/api/auth/google';
+    }
+
+    // Check if user is logged in (simple check)
+    // In a real app, you'd check a cookie or local storage, 
+    // or the server would inject the user state.
+    // For now, we rely on the server rendering "Hi, [Name]" if logged in,
+    // which this static file might not handle without API calls.
+    // We will assume the worker handles the initial state injection or we fetch it.
+</script>

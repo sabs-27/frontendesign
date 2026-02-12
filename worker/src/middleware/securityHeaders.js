@@ -10,7 +10,7 @@ export function addSecurityHeaders(response) {
     // Restrict sources to self, safe defaults
     // Adapting for API: 'none' for default, but allow connect/img/media if needed.
     // Since this is an API, we can be strict.
-    newHeaders.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    newHeaders.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://accounts.google.com https://www.googleapis.com; frame-src 'self' https://accounts.google.com; base-uri 'self'; form-action 'self'");
 
     // Prevent MIME sniffing
     newHeaders.set('X-Content-Type-Options', 'nosniff');

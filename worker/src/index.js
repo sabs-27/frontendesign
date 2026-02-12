@@ -1392,18 +1392,18 @@ async function handleGetCourse(courseId, request, env, corsHeaders) {
         sim.has_simulation,
         sim.display_order as sim_order,
         sim.upload_date,
-        COALESCE(st.views, 0) as views,
-        COALESCE(st.likes, 0) as likes,
-        COALESCE(st.dislikes, 0) as dislikes,
-        COALESCE(st.reports, 0) as reports
-      FROM courses c
-      LEFT JOIN sections sec ON c.id = sec.course_id
-      LEFT JOIN simulations sim ON sec.id = sim.section_id
-      LEFT JOIN statistics st ON sim.id = st.simulation_id
-      WHERE c.id = ? AND c.is_active = 1 AND c.is_deleted = 0
-      ORDER BY sec.display_order, sim.display_order
-    `).bind(courseId).all());
-  }
+          COALESCE(st.views, 0) as views,
+          COALESCE(st.likes, 0) as likes,
+          COALESCE(st.dislikes, 0) as dislikes,
+          0 as reports
+        FROM courses c
+        LEFT JOIN sections sec ON c.id = sec.course_id
+        LEFT JOIN simulations sim ON sec.id = sim.section_id
+        LEFT JOIN statistics st ON sim.id = st.simulation_id
+        WHERE c.id = ? AND c.is_active = 1 AND c.is_deleted = 0
+        ORDER BY sec.display_order, sim.display_order
+      `).bind(courseId).all());
+    }
 
   if (results.length === 0) {
     // Check if course exists but has no data
